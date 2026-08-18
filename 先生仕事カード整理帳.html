@@ -1,0 +1,2653 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="中学校教員向けの仕事カード整理ツール。頭の中の仕事を30秒でカード化し、期限・重要度・次の一歩まで整理します。">
+<meta name="theme-color" content="#4f6ef7">
+<title>先生仕事カード整理帳</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗂️</text></svg>">
+<style>
+/* ===========================================================
+   先生仕事カード整理帳 — スタイル
+   ポップで見分けやすい配色。色の役割は2つ。
+     ・カードの色（左の帯・★・重要度バッジ）＝ 重要度
+     ・列と 📅 の色                          ＝ 期限（赤→黄→青→緑）
+   =========================================================== */
+
+:root {
+  --ink: #232a3d;
+  --ink-sub: #5c6580;
+  --ink-weak: #8c94ab;
+  --line: #e4e7f2;
+  --surface: #ffffff;
+
+  --brand: #4f6ef7;
+  --brand-2: #8257f0;
+  --brand-ink: #3b53d6;
+
+  /* 期限（列）の色 */
+  --today: #f43f5e;   --today-ink: #b3123a;  --today-bg: #fff0f3;
+  --week: #f59e0b;    --week-ink: #96590b;   --week-bg: #fff8e8;
+  --later: #3b82f6;   --later-ink: #1d4ed8;  --later-bg: #eef4ff;
+  --done: #10b981;    --done-ink: #05714f;   --done-bg: #e9fbf3;
+
+  --radius: 16px;
+  --shadow: 0 2px 6px rgba(35, 42, 61, .07), 0 8px 18px -12px rgba(35, 42, 61, .3);
+  --shadow-hi: 0 10px 28px -8px rgba(35, 42, 61, .35);
+  --shadow-pop: 0 16px 40px -10px rgba(35, 42, 61, .45);
+}
+
+/* 重要度の色（カード側） */
+.imp-1 { --imp: #a78bfa; --imp-soft: #f1ecff; --imp-ink: #5b3fc4; }
+.imp-2 { --imp: #34d399; --imp-soft: #ddfaef; --imp-ink: #06775a; }
+.imp-3 { --imp: #3b82f6; --imp-soft: #e7effe; --imp-ink: #2148b8; }
+.imp-4 { --imp: #fb923c; --imp-soft: #ffeeda; --imp-ink: #9a4a06; }
+.imp-5 { --imp: #fb2f60; --imp-soft: #ffe3ec; --imp-ink: #bf0f42; }
+
+* { box-sizing: border-box; }
+
+/* .btn などの display 指定に負けないようにする */
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: 0 16px 72px;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 500px at 8% -10%, #dfe9ff 0%, rgba(223, 233, 255, 0) 60%),
+    radial-gradient(800px 500px at 100% 0%, #ffe6f0 0%, rgba(255, 230, 240, 0) 55%),
+    radial-gradient(900px 600px at 50% 110%, #e2fbef 0%, rgba(226, 251, 239, 0) 60%),
+    #f5f7fd;
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic",
+    "Noto Sans JP", Meiryo, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+h1, h2, h3, p, ol, ul { margin: 0; }
+
+/* ---------- ヘッダー ---------- */
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 22px 0 14px;
+}
+
+.app-title {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  background: linear-gradient(92deg, var(--brand) 0%, var(--brand-2) 55%, #f0568f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.app-tagline {
+  margin-top: 3px;
+  color: var(--ink-sub);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- ボタン ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(35, 42, 61, .06);
+  transition: transform .12s, box-shadow .12s, background-color .12s, border-color .12s;
+}
+
+.btn:hover { transform: translateY(-1px); border-color: #cdd4ea; box-shadow: var(--shadow); }
+.btn:active { transform: translateY(1px); box-shadow: none; }
+
+.btn--primary {
+  border-color: transparent;
+  background: linear-gradient(120deg, var(--brand) 0%, var(--brand-2) 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px -6px rgba(79, 110, 247, .85);
+}
+.btn--primary:hover { box-shadow: 0 10px 22px -8px rgba(79, 110, 247, .95); }
+
+.btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-sub);
+  box-shadow: none;
+}
+.btn--ghost:hover { background: rgba(255, 255, 255, .8); }
+
+:where(button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid rgba(79, 110, 247, .5);
+  outline-offset: 2px;
+}
+
+/* ---------- メニュー ---------- */
+
+.menu { position: relative; }
+.menu > summary { list-style: none; padding: 0 14px; font-size: 18px; line-height: 1; }
+.menu > summary::-webkit-details-marker { display: none; }
+
+.menu__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  min-width: 250px;
+  padding: 7px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-pop);
+}
+
+.menu__item {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.menu__item:hover { background: #eef2ff; color: var(--brand-ink); }
+
+/* ---------- ツールバー ---------- */
+
+.toolbar {
+  max-width: 1500px;
+  margin: 0 auto 16px;
+  padding: 13px 16px;
+  background: rgba(255, 255, 255, .85);
+  border: 1.5px solid #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+}
+
+.toolbar__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.toolbar__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 11px;
+  color: var(--ink-sub);
+  font-size: 13px;
+  font-weight: 600;
+}
+.toolbar__summary b { color: var(--ink); font-weight: 800; }
+.toolbar__summary .warn { color: var(--today-ink); font-weight: 800; }
+.toolbar__summary .hint { color: var(--brand-ink); font-weight: 700; }
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field--search { flex: 1 1 220px; min-width: 170px; }
+
+.field__label { color: var(--ink-sub); font-size: 12px; font-weight: 800; }
+.field__hint { color: var(--ink-weak); font-weight: 600; margin-left: 6px; }
+
+.req {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--today);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+input[type="text"], input[type="search"], input[type="date"], select, textarea {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+input:hover, select:hover, textarea:hover { border-color: #ccd4ee; }
+textarea { line-height: 1.7; resize: vertical; }
+
+.chip-toggle {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-sub);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .12s, box-shadow .12s;
+}
+.chip-toggle:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.chip-toggle[aria-pressed="true"] {
+  border-color: transparent;
+  background: linear-gradient(120deg, #ffb020, #ff7a45);
+  color: #fff;
+  box-shadow: 0 6px 16px -6px rgba(255, 122, 69, .9);
+}
+#filter-important[aria-pressed="true"] {
+  background: linear-gradient(120deg, #fb2f60, #f0568f);
+  box-shadow: 0 6px 16px -6px rgba(251, 47, 96, .9);
+}
+
+/* ---------- ボード ---------- */
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 1500px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border: 1.5px solid #fff;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.column--today { background: linear-gradient(180deg, #ffe9ee, #fff6f8 180px); }
+.column--week  { background: linear-gradient(180deg, #fff1d6, #fffaef 180px); }
+.column--later { background: linear-gradient(180deg, #e4eeff, #f4f8ff 180px); }
+.column--done  { background: linear-gradient(180deg, #dcf9ec, #f2fdf8 180px); }
+
+.column__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 12px;
+}
+
+.column__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.column--today .column__title { background: linear-gradient(120deg, #fb2f60, #ff7676); }
+.column--week  .column__title { background: linear-gradient(120deg, #f59e0b, #fbbf24); }
+.column--later .column__title { background: linear-gradient(120deg, #3b82f6, #60a5fa); }
+.column--done  .column__title { background: linear-gradient(120deg, #10b981, #34d399); }
+
+.column__count {
+  min-width: 30px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-sub);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(35, 42, 61, .1);
+}
+
+.column__meta {
+  margin-left: auto;
+  color: var(--ink-sub);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.column__drop {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-height: 72px;
+  padding: 5px;
+  border-radius: 14px;
+  transition: background-color .12s, box-shadow .12s;
+}
+
+.column__drop.is-over {
+  background: rgba(255, 255, 255, .9);
+  box-shadow: inset 0 0 0 3px var(--brand);
+}
+
+.column__empty {
+  padding: 18px 8px;
+  border: 2px dashed rgba(255, 255, 255, .95);
+  border-radius: 14px;
+  color: var(--ink-sub);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.column__empty b { display: block; font-size: 22px; margin-bottom: 2px; }
+
+/* ---------- カード ---------- */
+
+.card {
+  position: relative;
+  padding: 11px 13px 9px;
+  background:
+    linear-gradient(180deg, var(--imp-soft, #f2f5ff) 0, rgba(255, 255, 255, 0) 74px),
+    var(--surface);
+  border: 1.5px solid var(--line);
+  border-left: 7px solid var(--imp, #3b82f6);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: grab;
+  transition: transform .12s, box-shadow .12s;
+}
+
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hi); }
+.card:active { cursor: grabbing; }
+
+.card.imp-5 { box-shadow: 0 0 0 1.5px #ffc9d9, var(--shadow); }
+
+.card--done {
+  --imp: #86e2bd;
+  --imp-soft: #edfbf4;
+  border-left-color: var(--done);
+  opacity: .92;
+}
+.card--done .card__title { color: var(--ink-sub); text-decoration: line-through; }
+
+.card.is-dragging { opacity: .3; }
+
+.card__ghost {
+  position: fixed;
+  z-index: 100;
+  width: 290px;
+  margin: 0;
+  pointer-events: none;
+  transform: rotate(-2deg) scale(1.03);
+  box-shadow: var(--shadow-pop);
+  opacity: .97;
+}
+
+.card__parent {
+  margin-bottom: 4px;
+  color: var(--ink-weak);
+  font-size: 11.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.card__banner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.card__imp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--imp-soft);
+  color: var(--imp-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.card__imp .stars { color: var(--imp); font-size: 12px; letter-spacing: -.5px; }
+.card--done .card__imp { background: #eef1f7; color: var(--ink-sub); }
+.card--done .card__imp .stars { color: var(--ink-weak); }
+
+.card__score {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f0f3fb;
+  color: var(--ink-sub);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: help;
+}
+.card.imp-5 .card__score { background: var(--imp-soft); color: var(--imp-ink); }
+
+.card__title {
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #eef1f8;
+  color: var(--ink-sub);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tag--today { background: var(--today-bg); color: var(--today-ink); box-shadow: inset 0 0 0 1.5px #ffd0dc; }
+.tag--week  { background: var(--week-bg);  color: var(--week-ink);  box-shadow: inset 0 0 0 1.5px #fbe3ae; }
+.tag--later { background: var(--later-bg); color: var(--later-ink); box-shadow: inset 0 0 0 1.5px #cfe0fd; }
+.tag--done  { background: var(--done-bg);  color: var(--done-ink);  box-shadow: inset 0 0 0 1.5px #b6ebd4; }
+.tag--sub   { background: #f3ecff; color: #6b3fd4; }
+
+.card__next {
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: #eef3ff;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.card__next b { color: var(--brand); font-weight: 900; }
+.card__next--empty {
+  background: #fff7e6;
+  color: #96590b;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.card__progress { margin-top: 9px; color: var(--ink-sub); font-size: 11.5px; font-weight: 700; }
+.card__bar {
+  height: 7px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: #e8ecf6;
+  overflow: hidden;
+}
+.card__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34d399, #10b981);
+  transition: width .3s;
+}
+
+.card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1.5px dashed #eceffa;
+}
+
+.card__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: auto;
+  padding: 4px 9px 4px 5px;
+  border-radius: 999px;
+  background: #f2f5fc;
+  color: var(--ink-sub);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color .12s;
+}
+.card__done:hover { background: var(--done-bg); color: var(--done-ink); }
+.card__done input { width: 17px; height: 17px; accent-color: var(--done); cursor: pointer; }
+.card--done .card__done { background: var(--done-bg); color: var(--done-ink); }
+
+.icon-btn {
+  min-width: 30px;
+  min-height: 32px;
+  padding: 0 5px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-sub);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform .12s, background-color .12s;
+}
+.icon-btn:hover { background: #eef2ff; border-color: var(--line); transform: translateY(-1px); }
+.icon-btn--danger:hover { background: var(--today-bg); border-color: #ffd0dc; }
+
+.card__move {
+  width: 72px;                /* 「移動…」だけ見えれば十分。列幅を圧迫させない */
+  min-height: 32px;
+  padding: 2px 4px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink-sub);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 完了したときの小さなお祝い */
+@keyframes card-pop {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.05) rotate(-.6deg); }
+  100% { transform: scale(1); }
+}
+.card--celebrate { animation: card-pop .5s ease; }
+
+@keyframes spark-fly {
+  0%   { transform: translate(0, 0) scale(.6); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(1.15); opacity: 0; }
+}
+.spark {
+  position: fixed;
+  z-index: 150;
+  font-size: 17px;
+  pointer-events: none;
+  animation: spark-fly .75s ease-out forwards;
+}
+
+/* ---------- ダイアログ ---------- */
+
+.dialog {
+  width: min(580px, calc(100vw - 20px));
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+}
+.dialog::backdrop { background: rgba(28, 34, 54, .5); backdrop-filter: blur(2px); }
+
+.dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-height: min(85vh, 900px);
+  padding: 22px;
+  overflow-y: auto;
+}
+
+.dialog__title { font-size: 19px; font-weight: 800; }
+.dialog__lead { color: var(--ink-sub); font-size: 13px; font-weight: 600; }
+
+.dialog__error {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--today-bg);
+  color: var(--today-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dialog__actions {
+  position: sticky;
+  bottom: -22px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 4px -22px -22px;
+  padding: 14px 22px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, .5), #fff 45%);
+}
+
+.fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fieldset > .field__label { display: block; margin-bottom: 7px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+
+/* 直下の span だけ。子孫セレクタにすると中の .stars まで塗ってしまう */
+.chip > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-sub);
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform .12s, box-shadow .12s;
+}
+.chip:hover > span { transform: translateY(-1px); box-shadow: var(--shadow); }
+
+.chip input:checked + span {
+  border-color: transparent;
+  background: linear-gradient(120deg, var(--brand), var(--brand-2));
+  color: #fff;
+  box-shadow: 0 6px 16px -7px rgba(79, 110, 247, .95);
+}
+.chip input:focus-visible + span { outline: 3px solid rgba(79, 110, 247, .5); outline-offset: 2px; }
+.chip > span small { margin-left: auto; opacity: .85; font-size: 11.5px; font-weight: 700; }
+
+/* 重要度チップは重要度カラーで塗る */
+.chip--imp > span .stars { font-size: 15px; letter-spacing: -.5px; color: var(--imp); }
+.chip--imp input:checked + span {
+  background: var(--imp);
+  box-shadow: 0 6px 16px -7px var(--imp);
+}
+.chip--imp input:checked + span .stars { color: #fff; }
+
+.field--date { margin-top: 10px; }
+
+.checkline {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.checkline input { width: 18px; height: 18px; accent-color: var(--brand); }
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+}
+.checklist label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 6px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.checklist label:hover { background: #eef2ff; }
+.checklist input { width: 18px; height: 18px; accent-color: var(--brand); }
+
+.split__parent {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #eef3ff;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+/* ---------- テンプレート ---------- */
+
+.template-list { display: flex; flex-direction: column; gap: 9px; }
+
+.template-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(120deg, #fbfcff, #fff);
+  transition: transform .12s, box-shadow .12s;
+}
+.template-card:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.template-card__body { flex: 1; min-width: 0; }
+.template-card__name { font-weight: 800; font-size: 14.5px; }
+.template-card__items { color: var(--ink-sub); font-size: 12.5px; font-weight: 600; overflow-wrap: anywhere; }
+
+.template-new { border-top: 1.5px dashed var(--line); padding-top: 14px; }
+.template-new > summary { cursor: pointer; font-size: 14px; font-weight: 800; color: var(--brand-ink); }
+.template-new__form { display: flex; flex-direction: column; gap: 13px; margin-top: 13px; }
+
+/* ---------- 使い方 ---------- */
+
+.help-list { padding-left: 1.2em; display: flex; flex-direction: column; gap: 9px; font-size: 14px; }
+.help-sub { font-size: 14.5px; font-weight: 800; margin-top: 6px; }
+.help-note { color: var(--ink-sub); font-size: 13px; font-weight: 600; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 7px; }
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border-left: 6px solid var(--imp);
+  background: var(--imp-soft);
+  color: var(--imp-ink);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+/* ---------- トースト ---------- */
+
+.toast-area {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: min(540px, calc(100vw - 20px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+@keyframes toast-in {
+  from { transform: translateY(14px) scale(.96); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #2b3350, #3a3f63);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: var(--shadow-pop);
+  pointer-events: auto;
+  animation: toast-in .22s ease-out;
+}
+.toast span { flex: 1; }
+.toast button {
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .95);
+  color: #2b3350;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.toast button:hover { background: #fff; transform: translateY(-1px); }
+
+/* ---------- 補足 ---------- */
+
+.footnote {
+  max-width: 1500px;
+  margin: 24px auto 0;
+  color: var(--ink-weak);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* ---------- レスポンシブ ---------- */
+
+@media (max-width: 1180px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  body { padding: 0 10px 76px; }
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .app-header { padding-top: 16px; }
+  .app-title { font-size: 20px; }
+  .app-header__actions { width: 100%; }
+  #btn-add { flex: 1; }
+  .field--search { flex-basis: 100%; }
+  .card__ghost { width: min(320px, 84vw); }
+  .dialog__form { padding: 18px; }
+  .dialog__actions { margin: 4px -18px -18px; padding: 12px 18px; bottom: -18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .card:hover, .btn:hover, .chip:hover > span { transform: none; }
+}
+
+@media print {
+  .app-header__actions, .toolbar, .card__foot, .footnote, .toast-area, .card__score {
+    display: none !important;
+  }
+  body { background: #fff; padding: 0; }
+  .board { grid-template-columns: repeat(2, 1fr); }
+  .column { box-shadow: none; border: 1px solid #ccc; }
+  .card { break-inside: avoid; box-shadow: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-header__main">
+    <h1 class="app-title">先生仕事カード整理帳</h1>
+    <p class="app-tagline">頭の中の仕事を30秒で整理。今日やることを迷わない。</p>
+  </div>
+  <div class="app-header__actions">
+    <button type="button" id="btn-add" class="btn btn--primary">＋ 新しい仕事を追加</button>
+    <button type="button" id="btn-template" class="btn">📋 テンプレート</button>
+    <details class="menu" id="app-menu">
+      <summary class="btn" title="その他のメニュー" aria-label="その他のメニュー">⋯</summary>
+      <div class="menu__panel">
+        <button type="button" id="btn-export" class="menu__item">⬇️ バックアップを保存（JSON）</button>
+        <button type="button" id="btn-import" class="menu__item">⬆️ バックアップを読み込む</button>
+        <button type="button" id="btn-clear-done" class="menu__item">🧹 完了カードをすべて削除</button>
+        <button type="button" id="btn-help" class="menu__item">❔ 使い方</button>
+      </div>
+    </details>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+  </div>
+</header>
+
+<section class="toolbar" aria-label="絞り込み">
+  <div class="toolbar__row">
+    <label class="field field--search">
+      <span class="field__label">検索</span>
+      <input type="search" id="filter-text" placeholder="仕事名・次の一歩で検索" autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="field__label">カテゴリー</span>
+      <select id="filter-category"><option value="">すべて</option></select>
+    </label>
+    <button type="button" id="filter-quick" class="chip-toggle" aria-pressed="false">⏱ 5分でできる仕事</button>
+    <button type="button" id="filter-important" class="chip-toggle" aria-pressed="false">🔴 重要だけ（★4以上）</button>
+    <button type="button" id="filter-reset" class="btn btn--ghost" hidden>絞り込みを解除</button>
+  </div>
+  <p class="toolbar__summary" id="summary" aria-live="polite"></p>
+</section>
+
+<main class="board" id="board" aria-label="仕事ボード"></main>
+
+<p class="footnote">
+  データはこのブラウザ（localStorage）だけに保存されます。学校の共用PCで使うときは、
+  帰るときに <strong>バックアップを保存</strong> しておくと安心です。
+</p>
+
+<!-- カード入力・編集 -->
+<dialog id="card-dialog" class="dialog">
+  <form method="dialog" id="card-form" class="dialog__form">
+    <h2 class="dialog__title" id="card-dialog-title">新しい仕事を追加</h2>
+
+    <label class="field">
+      <span class="field__label">仕事名 <span class="req">必須</span></span>
+      <input type="text" id="f-title" maxlength="80" required placeholder="例）文化祭準備 / 保護者電話 / 授業プリント作成">
+    </label>
+
+    <fieldset class="fieldset">
+      <legend class="field__label">カテゴリー</legend>
+      <div class="chips" id="f-category"></div>
+    </fieldset>
+
+    <fieldset class="fieldset">
+      <legend class="field__label">期限</legend>
+      <div class="chips" id="f-deadline-preset"></div>
+      <label class="field field--date">
+        <span class="field__label">日付指定</span>
+        <input type="date" id="f-deadline-date">
+      </label>
+    </fieldset>
+
+    <fieldset class="fieldset">
+      <legend class="field__label">重要度</legend>
+      <div class="chips" id="f-importance"></div>
+    </fieldset>
+
+    <fieldset class="fieldset">
+      <legend class="field__label">所要時間</legend>
+      <div class="chips" id="f-time"></div>
+    </fieldset>
+
+    <label class="field">
+      <span class="field__label">次の一歩<span class="field__hint">「まず何をするか」を1つだけ</span></span>
+      <input type="text" id="f-next" maxlength="60" placeholder="例）昨年度資料を確認する" list="next-suggestions">
+      <datalist id="next-suggestions">
+        <option value="昨年度資料を確認する"></option>
+        <option value="関係の先生に一言相談する"></option>
+        <option value="使う書類を印刷する"></option>
+        <option value="日程を決める"></option>
+        <option value="名簿を用意する"></option>
+      </datalist>
+    </label>
+
+    <p class="dialog__error" id="card-error" role="alert" hidden></p>
+
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--ghost" data-close>キャンセル</button>
+      <button type="submit" class="btn btn--primary" id="card-submit">この内容でカードを作る</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 仕事の分解 -->
+<dialog id="split-dialog" class="dialog">
+  <form method="dialog" id="split-form" class="dialog__form">
+    <h2 class="dialog__title">仕事を分解する</h2>
+    <p class="dialog__lead">大きい仕事は、<strong>今日15分で手が付く大きさ</strong>まで割ります。1行に1つ書いてください。</p>
+    <p class="split__parent" id="split-parent"></p>
+    <div class="chips" id="split-suggest"></div>
+    <label class="field">
+      <span class="field__label">小さい仕事（1行に1つ）</span>
+      <textarea id="split-items" rows="6" placeholder="日程確認&#10;資料準備&#10;生徒確認&#10;話す内容整理"></textarea>
+    </label>
+    <label class="field">
+      <span class="field__label">小さい仕事の所要時間の目安</span>
+      <select id="split-time"></select>
+    </label>
+    <label class="checkline">
+      <input type="checkbox" id="split-save-template">
+      <span>この分解をテンプレートとして保存する</span>
+    </label>
+    <p class="dialog__error" id="split-error" role="alert" hidden></p>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--ghost" data-close>キャンセル</button>
+      <button type="submit" class="btn btn--primary">カードに分けて追加</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- テンプレート -->
+<dialog id="template-dialog" class="dialog">
+  <div class="dialog__form">
+    <h2 class="dialog__title">テンプレートから追加</h2>
+    <p class="dialog__lead">毎年・毎学期くり返す仕事は、選ぶだけでカードにできます。</p>
+    <div class="template-list" id="template-list"></div>
+
+    <details class="template-new">
+      <summary>＋ 自分のテンプレートを作る</summary>
+      <form id="template-form" class="template-new__form">
+        <label class="field">
+          <span class="field__label">テンプレート名</span>
+          <input type="text" id="t-name" maxlength="30" required placeholder="例）新学期準備">
+        </label>
+        <label class="field">
+          <span class="field__label">仕事（1行に1つ）</span>
+          <textarea id="t-items" rows="4" required placeholder="座席表作成&#10;係決め&#10;学級目標づくり"></textarea>
+        </label>
+        <label class="field">
+          <span class="field__label">カテゴリー</span>
+          <select id="t-category"></select>
+        </label>
+        <div class="dialog__actions">
+          <button type="submit" class="btn btn--primary">テンプレートを保存</button>
+        </div>
+      </form>
+    </details>
+
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--ghost" data-close>閉じる</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- テンプレート適用 -->
+<dialog id="apply-dialog" class="dialog">
+  <form method="dialog" id="apply-form" class="dialog__form">
+    <h2 class="dialog__title" id="apply-title">テンプレートを追加</h2>
+    <fieldset class="fieldset">
+      <legend class="field__label">追加する仕事</legend>
+      <div class="checklist" id="apply-items"></div>
+    </fieldset>
+    <label class="field">
+      <span class="field__label">期限</span>
+      <select id="apply-deadline"></select>
+    </label>
+    <label class="field">
+      <span class="field__label">重要度</span>
+      <select id="apply-importance"></select>
+    </label>
+    <label class="checkline">
+      <input type="checkbox" id="apply-parent">
+      <span>まとめ役の親カードも作る</span>
+    </label>
+    <p class="dialog__error" id="apply-error" role="alert" hidden></p>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--ghost" data-close>キャンセル</button>
+      <button type="submit" class="btn btn--primary">カードを追加</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 使い方 -->
+<dialog id="help-dialog" class="dialog">
+  <div class="dialog__form">
+    <h2 class="dialog__title">使い方</h2>
+    <ol class="help-list">
+      <li><strong>思いついたら足す。</strong> ＋ボタンで仕事名だけ入れてもOK。期限は「今日／明日／今週／来週」から選ぶだけです。</li>
+      <li><strong>カードは自動で並ぶ。</strong> 期限・重要度・所要時間・放置日数から優先度を計算し、上にあるカードほど先にやるべき仕事です。</li>
+      <li><strong>次の一歩を書く。</strong> 「文化祭準備」では動けません。「昨年度資料を確認する」まで書けば、空き時間に手が動きます。</li>
+      <li><strong>動かす。</strong> カードはドラッグで列を移動できます（スマホ・タブレットは長押し、または「移動」から）。</li>
+      <li><strong>空き時間は⏱5分でできる仕事。</strong> 5分の空きで片付く仕事だけが並びます。</li>
+    </ol>
+    <h3 class="help-sub">色の見方</h3>
+    <p class="help-note"><strong>カードの色（左の帯・★・バッジ）は重要度</strong>です。</p>
+    <div class="legend">
+      <span class="legend__item imp-5">★★★★★ 最重要</span>
+      <span class="legend__item imp-4">★★★★ 高</span>
+      <span class="legend__item imp-3">★★★ 普通</span>
+      <span class="legend__item imp-2">★★ 低</span>
+      <span class="legend__item imp-1">★ いつでも</span>
+    </div>
+    <p class="help-note"><strong>列と 📅 の色は期限</strong>です。赤＝期限が迫る／黄＝今週／青＝予定／緑＝完了。</p>
+
+    <h3 class="help-sub">優先度の計算</h3>
+    <p class="help-note">期限（期限切れ60／今日50／明日40／今週30／来週15／それ以降5）＋重要度（★1つ6点）＋所要時間（長いほど最大10点＝早く着手すべき）＋放置日数（1日2点・最大20点）。</p>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--ghost" data-close>閉じる</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast-area" id="toast-area" aria-live="polite"></div>
+
+<script>
+/* ===========================================================
+   先生仕事カード整理帳 — アプリ本体
+   依存ライブラリなし。ビルド不要。localStorage に保存します。
+   =========================================================== */
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------
+     1. 定数
+     --------------------------------------------------------- */
+
+  var STORAGE_KEY = 'shigoto-card:v1';
+
+  var CATEGORIES = [
+    { value: '授業',     icon: '📖' },
+    { value: '学級経営', icon: '👥' },
+    { value: '生徒対応', icon: '🙋' },
+    { value: '保護者対応', icon: '📞' },
+    { value: '校務',     icon: '🗂' },
+    { value: '行事',     icon: '🎪' },
+    { value: '部活動',   icon: '🏃' },
+    { value: 'その他',   icon: '📌' }
+  ];
+
+  var IMPORTANCE = [
+    { value: 5, label: '最重要' },
+    { value: 4, label: '高' },
+    { value: 3, label: '普通' },
+    { value: 2, label: '低' },
+    { value: 1, label: 'いつでも' }
+  ];
+
+  var TIMES = [
+    { value: 5,   label: '5分' },
+    { value: 10,  label: '10分' },
+    { value: 15,  label: '15分' },
+    { value: 30,  label: '30分' },
+    { value: 60,  label: '1時間' },
+    { value: 120, label: '2時間以上' }
+  ];
+
+  var DEADLINE_PRESETS = [
+    { value: 'today',    label: '今日' },
+    { value: 'tomorrow', label: '明日' },
+    { value: 'thisweek', label: '今週' },
+    { value: 'nextweek', label: '来週' },
+    { value: 'date',     label: '日付指定' }
+  ];
+
+  var COLUMNS = [
+    { key: 'today', icon: '🔥', title: '今日やる', emptyIcon: '🍵', empty: '今日やる仕事はありません。' },
+    { key: 'week',  icon: '📅', title: '今週やる', emptyIcon: '🗓', empty: '今週の予定はまだありません。' },
+    { key: 'later', icon: '📆', title: '来週以降', emptyIcon: '🌱', empty: '先の仕事はここに置きます。' },
+    { key: 'done',  icon: '✅', title: '完了',     emptyIcon: '🎉', empty: '終わった仕事がここに並びます。' }
+  ];
+
+  var BUILTIN_TEMPLATES = [
+    { id: 'tpl-term-end', name: '学期末', category: '校務', builtin: true,
+      items: ['成績確認', '所見作成', '通知表確認', '保護者連絡'] },
+    { id: 'tpl-sansha', name: '三者面談', category: '保護者対応', builtin: true,
+      items: ['日程調整', '資料準備', '生徒情報確認'] },
+    { id: 'tpl-event', name: '行事準備', category: '行事', builtin: true,
+      items: ['昨年度資料確認', '日程確認', '役割分担'] }
+  ];
+
+  var TIME_POINTS = { 5: 2, 10: 3, 15: 4, 30: 6, 60: 8, 120: 10 };
+  var WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+  /* ---------------------------------------------------------
+     2. 日付ユーティリティ
+     --------------------------------------------------------- */
+
+  function today() {
+    var d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function addDays(date, n) {
+    var d = new Date(date.getTime());
+    d.setDate(d.getDate() + n);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function toISO(date) {
+    var m = String(date.getMonth() + 1).padStart(2, '0');
+    var d = String(date.getDate()).padStart(2, '0');
+    return date.getFullYear() + '-' + m + '-' + d;
+  }
+
+  function fromISO(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    var p = iso.split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    d.setHours(0, 0, 0, 0);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  /** iso が今日から何日後か（過去はマイナス）。無効なら null。 */
+  function daysUntil(iso) {
+    var d = fromISO(iso);
+    if (!d) return null;
+    return Math.round((d.getTime() - today().getTime()) / 86400000);
+  }
+
+  function mondayOf(date) {
+    return addDays(date, -((date.getDay() + 6) % 7));
+  }
+
+  /** 期限プリセットを実際の日付(ISO)に変換する。 */
+  function presetToISO(preset) {
+    var t = today();
+    if (preset === 'today') return toISO(t);
+    if (preset === 'tomorrow') return toISO(addDays(t, 1));
+    if (preset === 'thisweek') {
+      var friday = addDays(mondayOf(t), 4);
+      if (friday < t) friday = addDays(mondayOf(t), 6);    // 金曜を過ぎていれば日曜まで
+      if (friday < t) friday = t;                          // 日曜なら今日
+      return toISO(friday);
+    }
+    if (preset === 'nextweek') return toISO(addDays(mondayOf(t), 11)); // 来週の金曜
+    return '';
+  }
+
+  function fmtDate(iso) {
+    var d = fromISO(iso);
+    if (!d) return '';
+    return (d.getMonth() + 1) + '/' + d.getDate() + '(' + WEEKDAYS[d.getDay()] + ')';
+  }
+
+  function fmtMinutes(total) {
+    if (!total) return '0分';
+    if (total < 60) return total + '分';
+    var h = Math.floor(total / 60);
+    var m = total % 60;
+    return h + '時間' + (m ? m + '分' : '');
+  }
+
+  /* ---------------------------------------------------------
+     3. データ（localStorage）
+     --------------------------------------------------------- */
+
+  var state = { cards: [], templates: [] };
+  var filters = { text: '', category: '', quick: false, important: false };
+  var storageOK = true;
+
+  function newId() {
+    return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function sanitizeCard(raw) {
+    if (!raw || typeof raw !== 'object' || typeof raw.title !== 'string') return null;
+    var title = raw.title.trim();
+    if (!title) return null;
+    var categoryOK = CATEGORIES.some(function (c) { return c.value === raw.category; });
+    var importance = Number(raw.importance);
+    var time = Number(raw.time);
+    return {
+      id: typeof raw.id === 'string' && raw.id ? raw.id : newId(),
+      title: title.slice(0, 80),
+      category: categoryOK ? raw.category : 'その他',
+      deadline: fromISO(raw.deadline) ? raw.deadline : '',
+      importance: importance >= 1 && importance <= 5 ? Math.round(importance) : 3,
+      time: TIME_POINTS[time] ? time : 15,
+      status: raw.status === 'done' ? 'done' : 'todo',
+      nextAction: typeof raw.nextAction === 'string' ? raw.nextAction.trim().slice(0, 60) : '',
+      createdDate: fromISO(raw.createdDate) ? raw.createdDate : toISO(today()),
+      completedDate: fromISO(raw.completedDate) ? raw.completedDate : '',
+      parentId: typeof raw.parentId === 'string' ? raw.parentId : null
+    };
+  }
+
+  function sanitizeTemplate(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var name = typeof raw.name === 'string' ? raw.name.trim() : '';
+    var items = Array.isArray(raw.items)
+      ? raw.items.map(function (s) { return String(s).trim(); }).filter(Boolean).slice(0, 30)
+      : [];
+    if (!name || !items.length) return null;
+    var categoryOK = CATEGORIES.some(function (c) { return c.value === raw.category; });
+    return {
+      id: typeof raw.id === 'string' && raw.id ? raw.id : 't' + newId(),
+      name: name.slice(0, 30),
+      items: items,
+      category: categoryOK ? raw.category : 'その他',
+      builtin: false
+    };
+  }
+
+  function load() {
+    var raw;
+    try {
+      raw = window.localStorage.getItem(STORAGE_KEY);
+    } catch (e) {
+      storageOK = false;
+      return;
+    }
+    if (!raw) return;
+    var data;
+    try {
+      data = JSON.parse(raw);
+    } catch (e) {
+      return;
+    }
+    applyData(data);
+  }
+
+  function applyData(data) {
+    if (!data || typeof data !== 'object') return false;
+    var cards = Array.isArray(data.cards) ? data.cards.map(sanitizeCard).filter(Boolean) : [];
+    var ids = {};
+    cards.forEach(function (c) { ids[c.id] = true; });
+    cards.forEach(function (c) {
+      if (c.parentId && (!ids[c.parentId] || c.parentId === c.id)) c.parentId = null;
+    });
+    state.cards = cards;
+    // templates を持たないファイルを読み込んだときは、今のテンプレートを消さない
+    if (Array.isArray(data.templates)) {
+      state.templates = data.templates.map(sanitizeTemplate).filter(Boolean);
+    }
+    return true;
+  }
+
+  function save() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        version: 1, cards: state.cards, templates: state.templates
+      }));
+    } catch (e) {
+      if (storageOK) {
+        storageOK = false;
+        toast('保存できませんでした。ブラウザの設定（プライベートモードなど）をご確認ください。');
+      }
+    }
+  }
+
+  /** 変更前の状態を控えておき、「元に戻す」を可能にする。 */
+  function snapshot() {
+    return JSON.stringify({ cards: state.cards, templates: state.templates });
+  }
+
+  function restore(snap) {
+    applyData(JSON.parse(snap));
+    save();
+    render();
+  }
+
+  function commit() {
+    save();
+    render();
+  }
+
+  function findCard(id) {
+    for (var i = 0; i < state.cards.length; i++) {
+      if (state.cards[i].id === id) return state.cards[i];
+    }
+    return null;
+  }
+
+  function childrenOf(id) {
+    return state.cards.filter(function (c) { return c.parentId === id; });
+  }
+
+  function allTemplates() {
+    return BUILTIN_TEMPLATES.concat(state.templates);
+  }
+
+  /* ---------------------------------------------------------
+     4. 優先順位の計算
+     期限 ＋ 重要度 ＋ 所要時間 ＋ 未処理日数
+     --------------------------------------------------------- */
+
+  function priority(card) {
+    var parts = {};
+    var d = daysUntil(card.deadline);
+
+    if (d === null) parts.deadline = 0;
+    else if (d < 0) parts.deadline = 60;
+    else if (d === 0) parts.deadline = 50;
+    else if (d === 1) parts.deadline = 40;
+    else if (d <= 7) parts.deadline = 30;
+    else if (d <= 14) parts.deadline = 15;
+    else parts.deadline = 5;
+
+    parts.importance = card.importance * 6;
+    parts.time = TIME_POINTS[card.time] || 0;
+
+    var created = fromISO(card.createdDate);
+    var age = created ? Math.round((today().getTime() - created.getTime()) / 86400000) : 0;
+    parts.age = Math.max(0, Math.min(20, age * 2));
+
+    parts.total = parts.deadline + parts.importance + parts.time + parts.age;
+    return parts;
+  }
+
+  function bucketOf(card) {
+    if (card.status === 'done') return 'done';
+    var d = daysUntil(card.deadline);
+    if (d === null) return 'later';
+    if (d <= 0) return 'today';
+    if (d <= 7) return 'week';
+    return 'later';
+  }
+
+  /* ---------------------------------------------------------
+     5. DOM ヘルパー
+     --------------------------------------------------------- */
+
+  function el(tag, opts, children) {
+    var node = document.createElement(tag);
+    opts = opts || {};
+    Object.keys(opts).forEach(function (key) {
+      var v = opts[key];
+      if (key === 'class') node.className = v;
+      else if (key === 'text') node.textContent = v;
+      else if (key === 'html') node.innerHTML = v;
+      else if (key === 'dataset') Object.keys(v).forEach(function (k) { node.dataset[k] = v[k]; });
+      else if (key in node && key !== 'list') node[key] = v;
+      else node.setAttribute(key, v);
+    });
+    (children || []).forEach(function (c) {
+      if (c) node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return node;
+  }
+
+  function $(sel) { return document.querySelector(sel); }
+
+  function categoryIcon(value) {
+    for (var i = 0; i < CATEGORIES.length; i++) {
+      if (CATEGORIES[i].value === value) return CATEGORIES[i].icon;
+    }
+    return '📌';
+  }
+
+  function timeLabel(minutes) {
+    for (var i = 0; i < TIMES.length; i++) {
+      if (TIMES[i].value === minutes) return TIMES[i].label;
+    }
+    return minutes + '分';
+  }
+
+  function importanceLabel(v) {
+    for (var i = 0; i < IMPORTANCE.length; i++) {
+      if (IMPORTANCE[i].value === v) return IMPORTANCE[i].label;
+    }
+    return '普通';
+  }
+
+  function stars(n) {
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+  }
+
+  /* ---------------------------------------------------------
+     6. トースト
+     --------------------------------------------------------- */
+
+  /**
+   * トーストの置き場所。ダイアログを開いている間は、その中（最前面レイヤー）に
+   * 移しておかないと「元に戻す」が押せなくなる。
+   */
+  function toastArea() {
+    var area = $('#toast-area');
+    var dialogs = document.querySelectorAll('dialog[open]');
+    var host = dialogs.length ? dialogs[dialogs.length - 1] : document.body;
+    if (area.parentNode !== host) host.appendChild(area);
+    return area;
+  }
+
+  function toast(message, action) {
+    var area = toastArea();
+    var node = el('div', { class: 'toast' }, [el('span', { text: message })]);
+    var timer;
+    function close() {
+      clearTimeout(timer);
+      if (node.parentNode) node.parentNode.removeChild(node);
+    }
+    if (action) {
+      var btn = el('button', { type: 'button', text: action.label });
+      btn.addEventListener('click', function () { close(); action.run(); });
+      node.appendChild(btn);
+    }
+    area.appendChild(node);
+    timer = setTimeout(close, action ? 8000 : 3600);
+  }
+
+  /* ---------------------------------------------------------
+     7. 画面の描画
+     --------------------------------------------------------- */
+
+  function matchesFilters(card) {
+    if (filters.quick && card.time > 5) return false;
+    if (filters.important && card.importance < 4) return false;
+    if (filters.category && card.category !== filters.category) return false;
+    if (filters.text) {
+      var q = filters.text.toLowerCase();
+      var hay = (card.title + ' ' + card.nextAction + ' ' + card.category).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+
+  function sortCards(list) {
+    return list.slice().sort(function (a, b) {
+      if (a.status === 'done' && b.status === 'done') {
+        return (b.completedDate || '').localeCompare(a.completedDate || '');
+      }
+      var pa = priority(a).total, pb = priority(b).total;
+      if (pb !== pa) return pb - pa;
+      var da = a.deadline || '9999-12-31', db = b.deadline || '9999-12-31';
+      if (da !== db) return da.localeCompare(db);
+      return (a.createdDate || '').localeCompare(b.createdDate || '');
+    });
+  }
+
+  function deadlineTag(card) {
+    if (card.status === 'done') {
+      return { text: card.completedDate ? fmtDate(card.completedDate) + ' 完了' : '完了', tone: 'done' };
+    }
+    var d = daysUntil(card.deadline);
+    if (d === null) return { text: '期限なし', tone: 'later' };
+    if (d < 0) return { text: '⚠ 期限切れ ' + (-d) + '日', tone: 'today' };
+    if (d === 0) return { text: '今日 ' + fmtDate(card.deadline), tone: 'today' };
+    if (d === 1) return { text: '明日 ' + fmtDate(card.deadline), tone: 'week' };
+    if (d <= 7) return { text: fmtDate(card.deadline) + ' あと' + d + '日', tone: 'week' };
+    return { text: fmtDate(card.deadline) + ' あと' + d + '日', tone: 'later' };
+  }
+
+  function buildCard(card) {
+    var bucket = bucketOf(card);
+    var score = priority(card);
+    var node = el('article', {
+      class: 'card card--' + bucket + ' imp-' + card.importance,
+      dataset: { id: card.id, imp: String(card.importance) },
+      tabindex: '0'
+    });
+
+    if (card.parentId) {
+      var parent = findCard(card.parentId);
+      if (parent) node.appendChild(el('p', { class: 'card__parent', text: '└ ' + parent.title }));
+    }
+
+    var banner = el('div', { class: 'card__banner' }, [
+      el('span', { class: 'card__imp', title: '重要度：' + importanceLabel(card.importance) }, [
+        el('span', { class: 'stars', text: stars(card.importance) }),
+        el('span', { text: importanceLabel(card.importance) })
+      ])
+    ]);
+    if (card.status !== 'done') {
+      banner.appendChild(el('span', {
+        class: 'card__score',
+        text: '優先 ' + score.total,
+        title: '期限 ' + score.deadline + ' ＋ 重要度 ' + score.importance +
+               ' ＋ 所要時間 ' + score.time + ' ＋ 放置 ' + score.age + ' ＝ ' + score.total
+      }));
+    }
+    node.appendChild(banner);
+    node.appendChild(el('h3', { class: 'card__title', text: card.title }));
+
+    var dl = deadlineTag(card);
+    var meta = el('div', { class: 'card__meta' }, [
+      el('span', { class: 'tag', text: categoryIcon(card.category) + ' ' + card.category }),
+      el('span', { class: 'tag tag--' + dl.tone, text: '📅 ' + dl.text }),
+      el('span', { class: 'tag', text: '⏱ ' + timeLabel(card.time) })
+    ]);
+    var kids = childrenOf(card.id);
+    if (kids.length) {
+      var doneKids = kids.filter(function (k) { return k.status === 'done'; }).length;
+      meta.appendChild(el('span', {
+        class: 'tag tag--sub',
+        text: '🔀 分解 ' + doneKids + '/' + kids.length
+      }));
+    }
+    node.appendChild(meta);
+
+    if (card.status !== 'done') {
+      if (card.nextAction) {
+        node.appendChild(el('div', { class: 'card__next' }, [
+          el('b', { text: '▶' }),
+          el('span', { text: card.nextAction })
+        ]));
+      } else {
+        node.appendChild(el('div', { class: 'card__next card__next--empty' }, [
+          el('b', { text: '▶' }),
+          el('span', { text: '次の一歩が未記入（まず何をする？）' })
+        ]));
+      }
+    }
+
+    if (kids.length) {
+      var pct = Math.round(kids.filter(function (k) { return k.status === 'done'; }).length / kids.length * 100);
+      var bar = el('div', { class: 'card__bar' }, [el('span')]);
+      bar.firstChild.style.width = pct + '%';
+      node.appendChild(el('div', { class: 'card__progress' }, [
+        el('span', { text: '小さい仕事の進み具合 ' + pct + '%' }), bar
+      ]));
+    }
+
+    var doneBox = el('input', { type: 'checkbox', checked: card.status === 'done' });
+    doneBox.dataset.act = 'done';
+    var foot = el('div', { class: 'card__foot' }, [
+      el('label', { class: 'card__done' }, [doneBox, el('span', { text: '完了' })])
+    ]);
+
+    if (card.status !== 'done') {
+      var move = el('select', { class: 'card__move', title: 'この仕事を別の列へ移動' });
+      move.dataset.act = 'move';
+      move.appendChild(el('option', { value: '', text: '移動…' }));
+      COLUMNS.forEach(function (col) {
+        if (col.key === 'done' || col.key === bucket) return;
+        move.appendChild(el('option', { value: col.key, text: col.icon + ' ' + col.title + 'へ' }));
+      });
+      foot.appendChild(move);
+    }
+
+    ['✏️|edit|編集する', '🔀|split|仕事を小さく分解する', '🗑|delete|削除する'].forEach(function (spec) {
+      var p = spec.split('|');
+      if (p[1] === 'split' && card.status === 'done') return;
+      var btn = el('button', {
+        type: 'button',
+        class: 'icon-btn' + (p[1] === 'delete' ? ' icon-btn--danger' : ''),
+        text: p[0], title: p[2], 'aria-label': p[2] + '：' + card.title
+      });
+      btn.dataset.act = p[1];
+      foot.appendChild(btn);
+    });
+
+    node.appendChild(foot);
+    return node;
+  }
+
+  /** 再描画でフォーカスが飛ばないように、操作中の場所を覚えておく。 */
+  function captureFocus() {
+    var active = document.activeElement;
+    if (!active || !active.closest) return null;
+    var cardEl = active.closest('.card');
+    if (!cardEl) return null;
+    return { id: cardEl.dataset.id, act: active.dataset ? active.dataset.act : '' };
+  }
+
+  function restoreFocus(saved) {
+    if (!saved) return;
+    var cardEl = document.querySelector('.card[data-id="' + saved.id + '"]');
+    if (!cardEl) return;
+    var target = saved.act ? cardEl.querySelector('[data-act="' + saved.act + '"]') : cardEl;
+    (target || cardEl).focus({ preventScroll: true });
+  }
+
+  function render() {
+    var board = $('#board');
+    var saved = captureFocus();
+    var visible = state.cards.filter(matchesFilters);
+    var groups = { today: [], week: [], later: [], done: [] };
+    visible.forEach(function (c) { groups[bucketOf(c)].push(c); });
+
+    board.textContent = '';
+    COLUMNS.forEach(function (col) {
+      var list = sortCards(groups[col.key]);
+      var minutes = list.reduce(function (sum, c) { return sum + c.time; }, 0);
+
+      var head = el('div', { class: 'column__head' }, [
+        el('h2', { class: 'column__title', text: col.icon + ' ' + col.title }),
+        el('span', { class: 'column__count', text: list.length + '件' })
+      ]);
+      if (col.key !== 'done' && list.length) {
+        head.appendChild(el('span', { class: 'column__meta', text: '目安 ' + fmtMinutes(minutes) }));
+      }
+
+      var drop = el('div', { class: 'column__drop', dataset: { bucket: col.key } });
+      if (!list.length) {
+        drop.appendChild(el('p', { class: 'column__empty' }, [
+          el('b', { text: col.emptyIcon }),
+          document.createTextNode(col.empty)
+        ]));
+      } else {
+        var shown = col.key === 'done' ? list.slice(0, 50) : list;
+        shown.forEach(function (c) { drop.appendChild(buildCard(c)); });
+        if (list.length > shown.length) {
+          drop.appendChild(el('p', {
+            class: 'column__empty',
+            text: 'ほか ' + (list.length - shown.length) + '件（古い完了カードは非表示）'
+          }));
+        }
+      }
+
+      board.appendChild(el('section', { class: 'column column--' + col.key }, [head, drop]));
+    });
+
+    renderSummary();
+    restoreFocus(saved);
+  }
+
+  /* ---------------------------------------------------------
+     7-2. 完了したときの小さなお祝い
+     --------------------------------------------------------- */
+
+  function reducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function celebrate(cardId) {
+    var cardEl = document.querySelector('.card[data-id="' + cardId + '"]');
+    if (!cardEl || reducedMotion()) return;
+    cardEl.classList.add('card--celebrate');
+    setTimeout(function () { cardEl.classList.remove('card--celebrate'); }, 600);
+
+    var rect = cardEl.getBoundingClientRect();
+    var marks = ['🎉', '✨', '⭐️', '🎊', '💮', '👏'];
+    for (var i = 0; i < 6; i++) {
+      var spark = el('span', { class: 'spark', text: marks[i % marks.length], 'aria-hidden': 'true' });
+      var angle = (Math.PI / 5) * i + Math.PI;      // 上向きに広がる
+      spark.style.left = (rect.left + rect.width / 2) + 'px';
+      spark.style.top = (rect.top + 18) + 'px';
+      spark.style.setProperty('--tx', Math.round(Math.cos(angle) * 70) + 'px');
+      spark.style.setProperty('--ty', Math.round(Math.sin(angle) * 60) + 'px');
+      document.body.appendChild(spark);
+      (function (node) {
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 900);
+      })(spark);
+    }
+  }
+
+  function renderSummary() {
+    var todoCards = state.cards.filter(function (c) { return c.status !== 'done'; });
+    var count = { today: 0, week: 0, later: 0, done: 0 };
+    var overdue = 0, todayMinutes = 0;
+    state.cards.forEach(function (c) {
+      var b = bucketOf(c);
+      count[b]++;
+      if (b === 'today') {
+        todayMinutes += c.time;
+        if (daysUntil(c.deadline) < 0) overdue++;
+      }
+    });
+
+    var summary = $('#summary');
+    summary.textContent = '';
+    summary.appendChild(el('b', { text: '今日やる ' + count.today + '件' }));
+    summary.appendChild(el('span', { text: '（目安 ' + fmtMinutes(todayMinutes) + '）' }));
+    summary.appendChild(el('span', { text: '／ 今週 ' + count.week + '件' }));
+    summary.appendChild(el('span', { text: '／ 来週以降 ' + count.later + '件' }));
+    summary.appendChild(el('span', { text: '／ 完了 ' + count.done + '件' }));
+    if (overdue) {
+      summary.appendChild(el('b', { class: 'warn', text: '⚠ 期限切れ ' + overdue + '件' }));
+    }
+    if (!todoCards.length) {
+      summary.appendChild(el('span', { class: 'hint', text: 'まずは頭の中の仕事を1つ、カードにしてみましょう。' }));
+    }
+
+    var active = !!(filters.text || filters.category || filters.quick || filters.important);
+    if (active) {
+      var visible = state.cards.filter(matchesFilters).length;
+      summary.appendChild(el('b', { class: 'hint', text: '🔎 絞り込み中：' + visible + '件を表示' }));
+    }
+    $('#filter-reset').hidden = !active;
+  }
+
+  /* ---------------------------------------------------------
+     8. カードの操作
+     --------------------------------------------------------- */
+
+  /** ドロップ先の列に合わせて期限・状態を変える。 */
+  function moveToBucket(card, bucket) {
+    var current = bucketOf(card);
+    if (current === bucket) return false;
+    var t = today();
+
+    if (bucket === 'done') {
+      card.status = 'done';
+      card.completedDate = toISO(t);
+      return true;
+    }
+
+    card.status = 'todo';
+    card.completedDate = '';
+
+    if (bucket === 'today') {
+      // 完了から戻したときに期限がまだ先なら、今日に引き寄せる
+      var d = daysUntil(card.deadline);
+      if (d === null || d > 0) card.deadline = toISO(t);
+    } else if (bucket === 'week') {
+      var dw = daysUntil(card.deadline);
+      if (dw === null || dw < 1 || dw > 7) {
+        var preset = fromISO(presetToISO('thisweek'));
+        if (!preset || preset <= t) preset = addDays(t, 3);
+        card.deadline = toISO(preset);
+      }
+    } else if (bucket === 'later') {
+      var dl = daysUntil(card.deadline);
+      if (dl === null || dl < 8) {
+        var next = fromISO(presetToISO('nextweek'));
+        var min = addDays(t, 8);
+        card.deadline = toISO(next && next > min ? next : min);
+      }
+    }
+    return true;
+  }
+
+  function setDone(card, done) {
+    if (done) {
+      card.status = 'done';
+      card.completedDate = toISO(today());
+    } else {
+      card.status = 'todo';
+      card.completedDate = '';
+      if (daysUntil(card.deadline) === null) card.deadline = toISO(today());
+    }
+  }
+
+  /** 子カードがすべて完了したら、親も完了にするか声をかける。 */
+  function checkParentCompletion(card) {
+    if (!card.parentId) return;
+    var parent = findCard(card.parentId);
+    if (!parent || parent.status === 'done') return;
+    var kids = childrenOf(parent.id);
+    if (!kids.length || kids.some(function (k) { return k.status !== 'done'; })) return;
+    toast('「' + parent.title + '」の小さい仕事がすべて完了しました。', {
+      label: '親も完了にする',
+      run: function () {
+        var snap = snapshot();
+        setDone(parent, true);
+        commit();
+        toast('「' + parent.title + '」を完了にしました。', {
+          label: '元に戻す', run: function () { restore(snap); }
+        });
+      }
+    });
+  }
+
+  function deleteCard(card) {
+    var snap = snapshot();
+    var kids = childrenOf(card.id);
+    state.cards = state.cards.filter(function (c) { return c.id !== card.id; });
+    kids.forEach(function (k) { k.parentId = null; });
+    commit();
+    toast('「' + card.title + '」を削除しました。' +
+      (kids.length ? '（小さい仕事 ' + kids.length + '件は残しました）' : ''), {
+      label: '元に戻す', run: function () { restore(snap); }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     9. 入力・編集ダイアログ
+     --------------------------------------------------------- */
+
+  var editingId = null;
+
+  function buildChoiceChips(container, name, options, opts) {
+    opts = opts || {};
+    container.textContent = '';
+    options.forEach(function (o) {
+      var input = el('input', { type: 'radio', name: name, value: String(o.value) });
+      var label = el('label', { class: 'chip' + (o.className ? ' ' + o.className : '') }, [
+        input,
+        el('span', {}, [
+          o.starsText ? el('span', { class: 'stars', text: o.starsText }) : null,
+          o.label ? document.createTextNode(o.label) : null,
+          o.sub ? el('small', { text: o.sub }) : null
+        ])
+      ]);
+      container.appendChild(label);
+      if (opts.onChange) input.addEventListener('change', opts.onChange);
+    });
+  }
+
+  function setRadio(name, value) {
+    var input = document.querySelector('input[name="' + name + '"][value="' + value + '"]');
+    if (input) input.checked = true;
+  }
+
+  function getRadio(name) {
+    var input = document.querySelector('input[name="' + name + '"]:checked');
+    return input ? input.value : '';
+  }
+
+  function initCardForm() {
+    buildChoiceChips($('#f-category'), 'cat', CATEGORIES.map(function (c) {
+      return { value: c.value, label: c.icon + ' ' + c.value };
+    }));
+
+    buildChoiceChips($('#f-deadline-preset'), 'dl', DEADLINE_PRESETS.map(function (p) {
+      return {
+        value: p.value,
+        label: p.label,
+        sub: p.value === 'date' ? '' : fmtDate(presetToISO(p.value))
+      };
+    }), {
+      onChange: function () {
+        if (getRadio('dl') !== 'date') $('#f-deadline-date').value = '';
+      }
+    });
+
+    buildChoiceChips($('#f-importance'), 'imp', IMPORTANCE.map(function (i) {
+      return {
+        value: i.value,
+        label: i.label,
+        starsText: stars(i.value),
+        className: 'chip--imp imp-' + i.value
+      };
+    }));
+
+    buildChoiceChips($('#f-time'), 'tm', TIMES.map(function (t) {
+      return { value: t.value, label: t.label };
+    }));
+
+    $('#f-deadline-date').addEventListener('change', function () {
+      if (this.value) setRadio('dl', 'date');
+    });
+  }
+
+  function openCardDialog(card) {
+    editingId = card ? card.id : null;
+    $('#card-dialog-title').textContent = card ? '仕事カードを編集' : '新しい仕事を追加';
+    $('#card-submit').textContent = card ? 'この内容で保存' : 'この内容でカードを作る';
+    $('#card-error').hidden = true;
+
+    // 期限プリセットの表示日付を今日基準で更新
+    Array.prototype.forEach.call($('#f-deadline-preset').querySelectorAll('.chip'), function (chip) {
+      var value = chip.querySelector('input').value;
+      var small = chip.querySelector('small');
+      if (small) small.textContent = fmtDate(presetToISO(value));
+    });
+
+    $('#f-title').value = card ? card.title : '';
+    $('#f-next').value = card ? card.nextAction : '';
+    setRadio('cat', card ? card.category : 'その他');
+    setRadio('imp', card ? card.importance : 3);
+    setRadio('tm', card ? card.time : 15);
+
+    var dateInput = $('#f-deadline-date');
+    dateInput.value = '';
+    if (card && card.deadline) {
+      var preset = DEADLINE_PRESETS.filter(function (p) {
+        return p.value !== 'date' && presetToISO(p.value) === card.deadline;
+      })[0];
+      if (preset) {
+        setRadio('dl', preset.value);
+      } else {
+        setRadio('dl', 'date');
+        dateInput.value = card.deadline;
+      }
+    } else if (card) {
+      setRadio('dl', 'date');   // 期限なしのカード：日付未入力のまま
+    } else {
+      setRadio('dl', 'today');
+    }
+
+    $('#card-dialog').showModal();
+    $('#f-title').focus();
+  }
+
+  function submitCardForm(e) {
+    var title = $('#f-title').value.trim();
+    var error = $('#card-error');
+    if (!title) {
+      e.preventDefault();
+      error.textContent = '仕事名を入れてください。ひとことで大丈夫です。';
+      error.hidden = false;
+      $('#f-title').focus();
+      return;
+    }
+
+    var preset = getRadio('dl');
+    var deadline;
+    if (preset === 'date') {
+      deadline = $('#f-deadline-date').value;
+      if (deadline && !fromISO(deadline)) deadline = '';
+    } else {
+      deadline = presetToISO(preset);
+    }
+
+    var snap = snapshot();
+    var card = editingId ? findCard(editingId) : null;
+    if (!card) {
+      card = {
+        id: newId(),
+        title: '', category: 'その他', deadline: '', importance: 3, time: 15,
+        status: 'todo', nextAction: '', createdDate: toISO(today()),
+        completedDate: '', parentId: null
+      };
+      state.cards.push(card);
+    }
+
+    card.title = title.slice(0, 80);
+    card.category = getRadio('cat') || 'その他';
+    card.deadline = deadline;
+    card.importance = Number(getRadio('imp')) || 3;
+    card.time = Number(getRadio('tm')) || 15;
+    card.nextAction = $('#f-next').value.trim().slice(0, 60);
+
+    var wasEditing = !!editingId;
+    editingId = null;
+    commit();
+    toast(wasEditing ? 'カードを更新しました。' : '「' + card.title + '」をカードにしました。', {
+      label: '元に戻す', run: function () { restore(snap); }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     10. 仕事の分解
+     --------------------------------------------------------- */
+
+  var splittingId = null;
+
+  function openSplitDialog(card) {
+    splittingId = card.id;
+    $('#split-parent').textContent = '親の仕事：' + card.title;
+    $('#split-items').value = '';
+    $('#split-save-template').checked = false;
+    $('#split-error').hidden = true;
+
+    var timeSelect = $('#split-time');
+    timeSelect.textContent = '';
+    TIMES.forEach(function (t) {
+      timeSelect.appendChild(el('option', { value: String(t.value), text: t.label }));
+    });
+    timeSelect.value = '15';
+
+    var suggest = $('#split-suggest');
+    suggest.textContent = '';
+    allTemplates().forEach(function (tpl) {
+      var btn = el('button', { type: 'button', class: 'chip-toggle', text: '＋ ' + tpl.name });
+      btn.addEventListener('click', function () {
+        var box = $('#split-items');
+        var current = box.value.trim();
+        box.value = (current ? current + '\n' : '') + tpl.items.join('\n');
+        box.focus();
+      });
+      suggest.appendChild(btn);
+    });
+
+    $('#split-dialog').showModal();
+    $('#split-items').focus();
+  }
+
+  function submitSplitForm(e) {
+    var parent = findCard(splittingId);
+    var items = $('#split-items').value.split('\n')
+      .map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 30);
+    var error = $('#split-error');
+
+    if (!parent) { error.textContent = '親の仕事が見つかりませんでした。'; error.hidden = false; e.preventDefault(); return; }
+    if (!items.length) {
+      e.preventDefault();
+      error.textContent = '小さい仕事を1つ以上書いてください。';
+      error.hidden = false;
+      return;
+    }
+
+    var snap = snapshot();
+    var time = Number($('#split-time').value) || 15;
+    var created = toISO(today());
+    items.forEach(function (title) {
+      state.cards.push({
+        id: newId(),
+        title: title.slice(0, 80),
+        category: parent.category,
+        deadline: parent.deadline,
+        importance: parent.importance,
+        time: time,
+        status: 'todo',
+        nextAction: '',
+        createdDate: created,
+        completedDate: '',
+        parentId: parent.id
+      });
+    });
+
+    if (!parent.nextAction) parent.nextAction = items[0];
+
+    if ($('#split-save-template').checked) {
+      state.templates.push({
+        id: 't' + newId(), name: parent.title.slice(0, 30),
+        items: items, category: parent.category, builtin: false
+      });
+    }
+
+    splittingId = null;
+    commit();
+    toast(items.length + '件の小さい仕事に分けました。', {
+      label: '元に戻す', run: function () { restore(snap); }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     11. テンプレート
+     --------------------------------------------------------- */
+
+  var applyingTemplate = null;
+
+  function renderTemplateList() {
+    var list = $('#template-list');
+    list.textContent = '';
+    allTemplates().forEach(function (tpl) {
+      var useBtn = el('button', { type: 'button', class: 'btn btn--primary', text: '使う' });
+      useBtn.addEventListener('click', function () {
+        $('#template-dialog').close();
+        openApplyDialog(tpl);
+      });
+
+      var row = el('div', { class: 'template-card' }, [
+        el('div', { class: 'template-card__body' }, [
+          el('p', { class: 'template-card__name', text: categoryIcon(tpl.category) + ' ' + tpl.name }),
+          el('p', { class: 'template-card__items', text: tpl.items.join('・') })
+        ]),
+        useBtn
+      ]);
+
+      if (!tpl.builtin) {
+        var del = el('button', {
+          type: 'button', class: 'icon-btn icon-btn--danger', text: '🗑',
+          title: 'テンプレートを削除', 'aria-label': tpl.name + ' を削除'
+        });
+        del.addEventListener('click', function () {
+          var snap = snapshot();
+          state.templates = state.templates.filter(function (t) { return t.id !== tpl.id; });
+          save();
+          renderTemplateList();
+          toast('テンプレート「' + tpl.name + '」を削除しました。', {
+            label: '元に戻す',
+            run: function () { restore(snap); renderTemplateList(); }
+          });
+        });
+        row.appendChild(del);
+      }
+      list.appendChild(row);
+    });
+  }
+
+  function openApplyDialog(tpl) {
+    applyingTemplate = tpl;
+    $('#apply-title').textContent = 'テンプレート「' + tpl.name + '」を追加';
+    $('#apply-error').hidden = true;
+
+    var box = $('#apply-items');
+    box.textContent = '';
+    tpl.items.forEach(function (item, i) {
+      var cb = el('input', { type: 'checkbox', checked: true, value: String(i) });
+      box.appendChild(el('label', {}, [cb, el('span', { text: item })]));
+    });
+
+    var dl = $('#apply-deadline');
+    dl.textContent = '';
+    DEADLINE_PRESETS.filter(function (p) { return p.value !== 'date'; }).forEach(function (p) {
+      dl.appendChild(el('option', {
+        value: p.value, text: p.label + '（' + fmtDate(presetToISO(p.value)) + '）'
+      }));
+    });
+    dl.value = 'thisweek';
+
+    var imp = $('#apply-importance');
+    imp.textContent = '';
+    IMPORTANCE.forEach(function (i) {
+      imp.appendChild(el('option', { value: String(i.value), text: stars(i.value) + ' ' + i.label }));
+    });
+    imp.value = '3';
+
+    $('#apply-parent').checked = false;
+    $('#apply-dialog').showModal();
+  }
+
+  function submitApplyForm(e) {
+    var tpl = applyingTemplate;
+    if (!tpl) return;
+    var checked = Array.prototype.filter.call(
+      $('#apply-items').querySelectorAll('input[type="checkbox"]'),
+      function (cb) { return cb.checked; }
+    ).map(function (cb) { return tpl.items[Number(cb.value)]; });
+
+    if (!checked.length) {
+      e.preventDefault();
+      $('#apply-error').textContent = '追加する仕事を1つ以上選んでください。';
+      $('#apply-error').hidden = false;
+      return;
+    }
+
+    var snap = snapshot();
+    var deadline = presetToISO($('#apply-deadline').value);
+    var importance = Number($('#apply-importance').value) || 3;
+    var created = toISO(today());
+    var parentId = null;
+
+    if ($('#apply-parent').checked) {
+      var parent = {
+        id: newId(), title: tpl.name, category: tpl.category, deadline: deadline,
+        importance: importance, time: 60, status: 'todo', nextAction: checked[0],
+        createdDate: created, completedDate: '', parentId: null
+      };
+      state.cards.push(parent);
+      parentId = parent.id;
+    }
+
+    checked.forEach(function (title) {
+      state.cards.push({
+        id: newId(), title: title, category: tpl.category, deadline: deadline,
+        importance: importance, time: 30, status: 'todo', nextAction: '',
+        createdDate: created, completedDate: '', parentId: parentId
+      });
+    });
+
+    applyingTemplate = null;
+    commit();
+    toast(checked.length + '件のカードを追加しました。', {
+      label: '元に戻す', run: function () { restore(snap); }
+    });
+  }
+
+  function submitTemplateForm(e) {
+    e.preventDefault();
+    var tpl = sanitizeTemplate({
+      name: $('#t-name').value,
+      items: $('#t-items').value.split('\n'),
+      category: $('#t-category').value
+    });
+    if (!tpl) {
+      toast('テンプレート名と仕事（1行に1つ）を入れてください。');
+      return;
+    }
+    state.templates.push(tpl);
+    save();
+    renderTemplateList();
+    $('#t-name').value = '';
+    $('#t-items').value = '';
+    toast('テンプレート「' + tpl.name + '」を保存しました。');
+  }
+
+  /* ---------------------------------------------------------
+     12. バックアップ
+     --------------------------------------------------------- */
+
+  function exportData() {
+    var data = JSON.stringify({
+      version: 1, exportedAt: new Date().toISOString(),
+      cards: state.cards, templates: state.templates
+    }, null, 2);
+    var blob = new Blob([data], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = el('a', { href: url, download: 'shigoto-card-' + toISO(today()) + '.json' });
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('バックアップを保存しました。');
+  }
+
+  function importData(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data;
+      try {
+        data = JSON.parse(String(reader.result));
+      } catch (err) {
+        toast('読み込めませんでした。バックアップのJSONファイルを選んでください。');
+        return;
+      }
+      if (!data || !Array.isArray(data.cards)) {
+        toast('このファイルにはカードのデータが入っていないようです。');
+        return;
+      }
+      if (state.cards.length &&
+          !window.confirm('今あるカード ' + state.cards.length + '件を、ファイルの内容に置きかえます。よろしいですか？')) {
+        return;
+      }
+      var snap = snapshot();
+      if (applyData(data)) {
+        commit();
+        toast(state.cards.length + '件のカードを読み込みました。', {
+          label: '元に戻す', run: function () { restore(snap); }
+        });
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function clearDone() {
+    var doneCards = state.cards.filter(function (c) { return c.status === 'done'; });
+    if (!doneCards.length) { toast('完了カードはありません。'); return; }
+    if (!window.confirm('完了カード ' + doneCards.length + '件を削除します。よろしいですか？')) return;
+    var snap = snapshot();
+    var doneIds = {};
+    doneCards.forEach(function (c) { doneIds[c.id] = true; });
+    state.cards = state.cards.filter(function (c) { return !doneIds[c.id]; });
+    state.cards.forEach(function (c) { if (c.parentId && doneIds[c.parentId]) c.parentId = null; });
+    commit();
+    toast(doneCards.length + '件の完了カードを削除しました。', {
+      label: '元に戻す', run: function () { restore(snap); }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     13. ドラッグ＆ドロップ
+     マウス：少し動かすと開始 ／ タッチ：長押しで開始
+     （どちらも使えないときは、カードの「移動…」から変更できます）
+     --------------------------------------------------------- */
+
+  var drag = null;
+  var pending = null;
+  var holdTimer = null;
+
+  function beginDrag(cardEl, x, y) {
+    var rect = cardEl.getBoundingClientRect();
+    var ghost = cardEl.cloneNode(true);
+    ghost.classList.add('card__ghost');
+    ghost.style.width = rect.width + 'px';
+    ghost.style.left = rect.left + 'px';
+    ghost.style.top = rect.top + 'px';
+    document.body.appendChild(ghost);
+    cardEl.classList.add('is-dragging');
+    drag = {
+      id: cardEl.dataset.id, cardEl: cardEl, ghost: ghost,
+      dx: x - rect.left, dy: y - rect.top, drop: null
+    };
+    document.body.style.userSelect = 'none';
+    updateDrag(x, y);
+  }
+
+  function updateDrag(x, y) {
+    if (!drag) return;
+    drag.ghost.style.left = (x - drag.dx) + 'px';
+    drag.ghost.style.top = (y - drag.dy) + 'px';
+
+    var under = document.elementFromPoint(x, y);
+    var dropEl = under ? under.closest('.column__drop') : null;
+    if (dropEl !== drag.drop) {
+      if (drag.drop) drag.drop.classList.remove('is-over');
+      if (dropEl) dropEl.classList.add('is-over');
+      drag.drop = dropEl;
+    }
+
+    var margin = 90;
+    if (y < margin) window.scrollBy(0, -14);
+    else if (y > window.innerHeight - margin) window.scrollBy(0, 14);
+  }
+
+  function endDrag(commitMove) {
+    if (!drag) return;
+    var dropEl = drag.drop;
+    var id = drag.id;
+    if (drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+    drag.cardEl.classList.remove('is-dragging');
+    if (dropEl) dropEl.classList.remove('is-over');
+    document.body.style.userSelect = '';
+    drag = null;
+
+    if (!commitMove || !dropEl) return;
+    var card = findCard(id);
+    if (!card) return;
+    var bucket = dropEl.dataset.bucket;
+    var snap = snapshot();
+    if (moveToBucket(card, bucket)) {
+      commit();
+      var col = COLUMNS.filter(function (c) { return c.key === bucket; })[0];
+      toast((bucket === 'done' ? '🎉 ' : '') + '「' + card.title + '」を' + col.title + 'へ移動しました。', {
+        label: '元に戻す', run: function () { restore(snap); }
+      });
+      if (bucket === 'done') {
+        celebrate(card.id);
+        checkParentCompletion(card);
+      }
+    }
+  }
+
+  function isInteractive(target) {
+    return !!(target.closest && target.closest('button, input, select, textarea, label, a'));
+  }
+
+  function initDragAndDrop() {
+    var board = $('#board');
+
+    // --- マウス / ペン ---
+    board.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      var cardEl = e.target.closest('.card');
+      if (!cardEl || isInteractive(e.target)) return;
+      pending = { cardEl: cardEl, x: e.clientX, y: e.clientY };
+    });
+
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      if (pending && !drag) {
+        if (Math.abs(e.clientX - pending.x) + Math.abs(e.clientY - pending.y) > 6) {
+          beginDrag(pending.cardEl, e.clientX, e.clientY);
+        }
+        return;
+      }
+      if (drag) { e.preventDefault(); updateDrag(e.clientX, e.clientY); }
+    });
+
+    document.addEventListener('pointerup', function (e) {
+      if (e.pointerType === 'touch') return;
+      pending = null;
+      if (drag) endDrag(true);
+    });
+
+    document.addEventListener('pointercancel', function () {
+      pending = null;
+      if (drag) endDrag(false);
+    });
+
+    // --- タッチ（長押しでドラッグ開始） ---
+    board.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      var touch = e.touches[0];
+      var cardEl = touch.target.closest ? touch.target.closest('.card') : null;
+      if (!cardEl || isInteractive(touch.target)) return;
+      pending = { cardEl: cardEl, x: touch.clientX, y: touch.clientY };
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(function () {
+        if (pending) beginDrag(pending.cardEl, pending.x, pending.y);
+      }, 350);
+    }, { passive: true });
+
+    board.addEventListener('touchmove', function (e) {
+      var touch = e.touches[0];
+      if (!touch) return;
+      if (drag) {
+        e.preventDefault();          // ドラッグ中はスクロールさせない
+        updateDrag(touch.clientX, touch.clientY);
+        return;
+      }
+      if (pending && Math.abs(touch.clientX - pending.x) + Math.abs(touch.clientY - pending.y) > 10) {
+        clearTimeout(holdTimer);     // 動かしたときはスクロール優先
+        pending = null;
+      }
+    }, { passive: false });
+
+    board.addEventListener('touchend', function (e) {
+      clearTimeout(holdTimer);
+      pending = null;
+      if (drag) {
+        e.preventDefault();   // ドロップ位置のボタンが押されるのを防ぐ
+        endDrag(true);
+      }
+    }, { passive: false });
+    board.addEventListener('touchcancel', function () {
+      clearTimeout(holdTimer);
+      pending = null;
+      if (drag) endDrag(false);
+    });
+
+    document.addEventListener('contextmenu', function (e) {
+      if (drag) e.preventDefault();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && drag) endDrag(false);
+    });
+  }
+
+  /* ---------------------------------------------------------
+     14. イベント配線
+     --------------------------------------------------------- */
+
+  function initBoardEvents() {
+    var board = $('#board');
+
+    board.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-act]');
+      if (!btn || btn.tagName !== 'BUTTON') return;
+      var cardEl = btn.closest('.card');
+      var card = cardEl && findCard(cardEl.dataset.id);
+      if (!card) return;
+      if (btn.dataset.act === 'edit') openCardDialog(card);
+      else if (btn.dataset.act === 'split') openSplitDialog(card);
+      else if (btn.dataset.act === 'delete') deleteCard(card);
+    });
+
+    board.addEventListener('change', function (e) {
+      var target = e.target;
+      if (!target.dataset || !target.dataset.act) return;
+      var cardEl = target.closest('.card');
+      var card = cardEl && findCard(cardEl.dataset.id);
+      if (!card) return;
+
+      if (target.dataset.act === 'done') {
+        var snap = snapshot();
+        setDone(card, target.checked);
+        commit();
+        if (target.checked) {
+          celebrate(card.id);
+          toast('🎉 「' + card.title + '」を完了にしました。おつかれさまでした。', {
+            label: '元に戻す', run: function () { restore(snap); }
+          });
+          checkParentCompletion(card);
+        }
+      } else if (target.dataset.act === 'move') {
+        var bucket = target.value;
+        if (!bucket) return;
+        var snap2 = snapshot();
+        if (moveToBucket(card, bucket)) {
+          commit();
+          var col = COLUMNS.filter(function (c) { return c.key === bucket; })[0];
+          toast('「' + card.title + '」を' + col.title + 'へ移動しました。', {
+            label: '元に戻す', run: function () { restore(snap2); }
+          });
+        }
+      }
+    });
+
+    // カードにフォーカスして Enter / Space で編集
+    board.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var cardEl = e.target.closest('.card');
+      if (!cardEl || e.target !== cardEl) return;
+      var card = findCard(cardEl.dataset.id);
+      if (card) { e.preventDefault(); openCardDialog(card); }
+    });
+  }
+
+  function initDialogs() {
+    initCardForm();
+
+    $('#card-form').addEventListener('submit', submitCardForm);
+    $('#split-form').addEventListener('submit', submitSplitForm);
+    $('#apply-form').addEventListener('submit', submitApplyForm);
+    $('#template-form').addEventListener('submit', submitTemplateForm);
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-close]');
+      if (!btn) return;
+      var dlg = btn.closest('dialog');
+      if (dlg) dlg.close();
+    });
+
+    // ダイアログを閉じたら、トーストの置き場所を本体に戻す
+    Array.prototype.forEach.call(document.querySelectorAll('dialog'), function (dlg) {
+      dlg.addEventListener('close', function () {
+        var area = $('#toast-area');
+        if (!document.querySelector('dialog[open]')) document.body.appendChild(area);
+        else toastArea();
+      });
+    });
+
+    var tCategory = $('#t-category');
+    CATEGORIES.forEach(function (c) {
+      tCategory.appendChild(el('option', { value: c.value, text: c.icon + ' ' + c.value }));
+    });
+    tCategory.value = 'その他';
+  }
+
+  function initToolbar() {
+    var select = $('#filter-category');
+    CATEGORIES.forEach(function (c) {
+      select.appendChild(el('option', { value: c.value, text: c.icon + ' ' + c.value }));
+    });
+
+    var textInput = $('#filter-text');
+    textInput.addEventListener('input', function () {
+      filters.text = this.value.trim();
+      render();
+    });
+    select.addEventListener('change', function () {
+      filters.category = this.value;
+      render();
+    });
+
+    $('#filter-quick').addEventListener('click', function () {
+      filters.quick = !filters.quick;
+      this.setAttribute('aria-pressed', String(filters.quick));
+      render();
+      if (filters.quick) {
+        var n = state.cards.filter(function (c) {
+          return c.status !== 'done' && c.time <= 5;
+        }).length;
+        toast(n ? '5分でできる仕事が ' + n + '件あります。' : '5分でできる仕事は今ありません。');
+      }
+    });
+
+    $('#filter-important').addEventListener('click', function () {
+      filters.important = !filters.important;
+      this.setAttribute('aria-pressed', String(filters.important));
+      render();
+    });
+
+    $('#filter-reset').addEventListener('click', function () {
+      filters = { text: '', category: '', quick: false, important: false };
+      textInput.value = '';
+      select.value = '';
+      $('#filter-quick').setAttribute('aria-pressed', 'false');
+      $('#filter-important').setAttribute('aria-pressed', 'false');
+      render();
+    });
+  }
+
+  function initHeader() {
+    var menu = $('#app-menu');
+    function closeMenu() { menu.open = false; }
+
+    $('#btn-add').addEventListener('click', function () { openCardDialog(null); });
+    $('#btn-template').addEventListener('click', function () {
+      renderTemplateList();
+      $('#template-dialog').showModal();
+    });
+    $('#btn-export').addEventListener('click', function () { closeMenu(); exportData(); });
+    $('#btn-import').addEventListener('click', function () { closeMenu(); $('#import-file').click(); });
+    $('#btn-clear-done').addEventListener('click', function () { closeMenu(); clearDone(); });
+    $('#btn-help').addEventListener('click', function () { closeMenu(); $('#help-dialog').showModal(); });
+
+    $('#import-file').addEventListener('change', function () {
+      if (this.files && this.files[0]) importData(this.files[0]);
+      this.value = '';
+    });
+
+    document.addEventListener('click', function (e) {
+      if (menu.open && !menu.contains(e.target)) closeMenu();
+    });
+
+    // キーボードショートカット：n で新規追加
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'n' || e.ctrlKey || e.metaKey || e.altKey) return;
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      openCardDialog(null);
+    });
+  }
+
+  /** 日付が変わったら分類し直す（学校に置きっぱなしのPC対策）。 */
+  function initDayWatcher() {
+    var currentDay = toISO(today());
+    setInterval(function () {
+      var now = toISO(today());
+      if (now !== currentDay) { currentDay = now; render(); }
+    }, 60000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) {
+        var now = toISO(today());
+        if (now !== currentDay) { currentDay = now; }
+        render();
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     15. 起動
+     --------------------------------------------------------- */
+
+  function init() {
+    load();
+    initDialogs();
+    initToolbar();
+    initHeader();
+    initBoardEvents();
+    initDragAndDrop();
+    initDayWatcher();
+    render();
+    if (!storageOK) {
+      toast('このブラウザではデータを保存できません。閉じると消えてしまいます。');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

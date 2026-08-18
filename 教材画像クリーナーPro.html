@@ -1,0 +1,3048 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教材画像クリーナー Pro</title>
+<meta name="description" content="撮影した教科書画像を、授業で使える教材画像へ一瞬で変換するツール。ブラウザ内だけで処理し、画像は外部に送信しません。">
+<style>
+/* 教材画像クリーナー Pro — 画面 */
+
+:root {
+  --bg: #f4f6f9;
+  --panel: #ffffff;
+  --ink: #1d2733;
+  --ink-soft: #5a6675;
+  --line: #dde3ea;
+  --accent: #1f6feb;
+  --accent-dark: #1a5cc4;
+  --accent-soft: #e8f0fe;
+  --danger: #c0392b;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(17, 27, 40, .06), 0 6px 18px rgba(17, 27, 40, .06);
+}
+
+* { box-sizing: border-box; }
+
+/*
+ * hidden 属性を必ず効かせる。
+ * ブラウザ既定の [hidden]{display:none} は、こちらが書いた display 指定
+ * (.field の grid など)に負ける。JS で hidden を立てても消えない事故になるので、
+ * ここで一度だけ強く宣言しておく。
+ */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Meiryo", system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ------------------------------------------------------------- ヘッダー */
+
+.app-header {
+  padding: 24px 20px 8px;
+  text-align: center;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: clamp(20px, 4vw, 28px);
+  letter-spacing: .02em;
+}
+
+.tagline {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.tagline strong { color: var(--ink); }
+
+/* ------------------------------------------------------------- レイアウト */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) 1fr;
+  gap: 20px;
+  align-items: start;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 16px 20px 40px;
+}
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+
+.panel-preview { position: sticky; top: 16px; }
+
+@media (max-width: 900px) {
+  .panel-preview { position: static; }
+}
+
+.panel-title {
+  margin: 22px 0 10px;
+  font-size: 15px;
+  letter-spacing: .04em;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+
+.panel-title:first-child { margin-top: 0; }
+
+/* ------------------------------------------------------- アップロード領域 */
+
+.dropzone {
+  border: 2px dashed #b9c6d4;
+  border-radius: var(--radius);
+  background: #fbfcfe;
+  padding: 26px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.dropzone:hover,
+.dropzone:focus-visible { border-color: var(--accent); background: var(--accent-soft); outline: none; }
+
+.dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+
+.dropzone-main { margin: 0; font-size: 17px; font-weight: 600; color: var(--accent); }
+.dropzone-sub { margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); }
+
+.file-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; max-height: 240px; overflow-y: auto; }
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  background: #fff;
+}
+
+.file-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+
+.file-item img { width: 42px; height: 42px; object-fit: cover; border-radius: 4px; background: #eef1f5; flex: none; }
+
+.file-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-state { font-size: 11px; color: var(--ink-soft); flex: none; }
+.file-state.done { color: #17803d; }
+
+.file-remove {
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex: none;
+}
+
+.file-remove:hover { color: var(--danger); background: #fdecea; }
+
+.file-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.file-count { font-size: 12px; color: var(--ink-soft); }
+
+/* ------------------------------------------------------------- プリセット */
+
+.preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.preset-row-custom { margin-top: 8px; align-items: center; }
+
+.preset {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.preset:hover { border-color: var(--accent); color: var(--accent); }
+.preset.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.link-button {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 2px;
+  font-family: inherit;
+}
+
+.link-button:hover { text-decoration: underline; }
+
+/* --------------------------------------------------------------- 設定項目 */
+
+.settings { display: grid; gap: 2px; }
+
+.opt {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.opt:hover { background: #f7f9fc; }
+
+.opt input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+
+.opt-body { display: block; }
+.opt-name { display: block; font-size: 14px; font-weight: 600; }
+.opt-desc { display: block; font-size: 12px; color: var(--ink-soft); }
+
+.sub {
+  margin: -2px 0 8px 36px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+}
+
+.sub[hidden] { display: none; }
+
+.field-group { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+
+.field { display: grid; gap: 3px; font-size: 12px; color: var(--ink-soft); min-width: 140px; flex: 1; }
+
+.field select,
+.field input[type="range"] { font-family: inherit; }
+
+.field select {
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+select { font-family: inherit; }
+
+input[type="range"] { accent-color: var(--accent); width: 100%; }
+
+/* ----------------------------------------------------------------- ボタン */
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.primary,
+.save-actions button {
+  border-radius: 10px;
+  font-size: 14px;
+  padding: 11px 16px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+button.primary {
+  width: 100%;
+  margin-top: 16px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 13px 16px;
+}
+
+button.primary:hover:not(:disabled) { background: var(--accent-dark); }
+
+.save-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.save-actions button { flex: 1 1 auto; min-width: 140px; }
+.save-actions button.primary { width: auto; margin-top: 0; font-size: 14px; padding: 11px 16px; }
+.save-actions button:hover:not(:disabled):not(.primary) { border-color: var(--accent); color: var(--accent); }
+
+button:disabled { opacity: .45; cursor: not-allowed; }
+
+.hint { font-size: 12px; color: var(--ink-soft); margin: 8px 0 0; }
+
+.progress { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+.progress-bar { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+
+.hidden { display: none !important; }
+
+/* ------------------------------------------------------------- プレビュー */
+
+.preview-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.preview-head .panel-title { flex: 1; }
+
+.toggle { font-size: 12px; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.toggle input { accent-color: var(--accent); }
+
+.preview { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.preview.single { grid-template-columns: 1fr; }
+.preview.single #beforeItem { display: none; }
+
+.preview-item { margin: 0; display: grid; gap: 6px; }
+.preview-item figcaption { font-size: 12px; color: var(--ink-soft); }
+
+.preview-frame {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background:
+    linear-gradient(45deg, #eef1f5 25%, transparent 25%, transparent 75%, #eef1f5 75%) 0 0 / 16px 16px,
+    linear-gradient(45deg, #eef1f5 25%, #fff 25%, #fff 75%, #eef1f5 75%) 8px 8px / 16px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  min-height: 180px;
+}
+
+.preview-frame canvas { max-width: 100%; max-height: 62vh; height: auto; display: block; }
+
+/* 加工前の上に重ねる、範囲指定用のレイヤー */
+.canvas-stack { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+
+.edit-layer {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.edit-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: #f7f9fc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.edit-label { font-size: 12px; color: var(--ink-soft); }
+
+.mode-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.mode {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.mode:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.mode.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mode:disabled { opacity: .45; cursor: not-allowed; }
+
+.edit-tools .hint { flex-basis: 100%; margin: 0; }
+
+.meta { margin: 0; font-size: 11px; color: var(--ink-soft); }
+
+.empty-note { font-size: 13px; color: var(--ink-soft); text-align: center; padding: 8px 0 0; }
+.empty-note.hidden { display: none; }
+
+.report { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.report li {
+  font-size: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+/* ------------------------------------------------------------- フッター */
+
+.app-footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-soft);
+  padding: 0 20px 32px;
+}
+
+.app-footer p { margin: 0; }
+
+/* --------------------------------------------------------------- 印刷時 */
+
+@media print {
+  body { background: #fff; }
+  .panel-controls, .app-header, .app-footer, .preview-head, .save-actions,
+  .report, .empty-note, .meta, .hint, .panel-title { display: none !important; }
+  .layout { display: block; padding: 0; max-width: none; }
+  .panel { border: none; box-shadow: none; padding: 0; }
+  .preview { display: block; }
+  #beforeItem { display: none !important; }
+  .preview-frame { border: none; background: #fff; padding: 0; }
+  .preview-frame canvas { max-height: none; max-width: 100%; }
+  .preview-item figcaption { display: none; }
+}
+</style>
+<!-- 外部ファイルを一切読まないよう、アイコンも埋め込みで持つ -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f6feb'/%3E%3Crect x='7' y='6' width='18' height='20' rx='2' fill='%23fff'/%3E%3Cg fill='%231f6feb'%3E%3Crect x='10' y='10' width='12' height='2'/%3E%3Crect x='10' y='15' width='12' height='2'/%3E%3Crect x='10' y='20' width='8' height='2'/%3E%3C/g%3E%3C/svg%3E">
+<!-- このファイルは apps/textbook-image-cleaner/ から自動生成しています。
+     直接編集せず、元のファイルを直して tools/build.js で作り直してください。 -->
+</head>
+<body>
+
+<header class="app-header">
+  <h1>教材画像クリーナー Pro</h1>
+  <p class="tagline">撮影した教科書画像を、授業で使える教材画像へ。<strong>画像は端末の外に出ません。</strong></p>
+</header>
+
+<main class="layout">
+
+  <!-- ============================================ 左: 入力と設定 -->
+  <section class="panel panel-controls">
+
+    <h2 class="panel-title">1. 画像をアップロード</h2>
+
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="画像を選択、またはドラッグ＆ドロップ">
+      <p class="dropzone-main">画像を選択</p>
+      <p class="dropzone-sub">または ここにドラッグ＆ドロップ<br>(複数まとめて選べます / 貼り付け Ctrl+V も可)</p>
+      <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    </div>
+
+    <ul id="fileList" class="file-list" aria-label="読み込んだ画像"></ul>
+    <div class="file-actions hidden" id="fileActions">
+      <button type="button" class="link-button" id="clearFiles">すべて削除</button>
+      <span class="file-count" id="fileCount"></span>
+    </div>
+
+    <h2 class="panel-title">2. プリセット</h2>
+    <div class="preset-row">
+      <button type="button" class="preset" data-preset="handout">授業プリント用</button>
+      <button type="button" class="preset" data-preset="slide">スライド用</button>
+      <button type="button" class="preset" data-preset="ink">コピー節約用</button>
+      <button type="button" class="preset" data-preset="scan">教科書スキャン風</button>
+    </div>
+    <div class="preset-row preset-row-custom">
+      <select id="customPresetSelect" aria-label="保存したプリセット">
+        <option value="">保存したプリセット…</option>
+      </select>
+      <button type="button" class="link-button" id="savePreset">現在の設定を保存</button>
+      <button type="button" class="link-button" id="deletePreset">削除</button>
+    </div>
+
+    <h2 class="panel-title">3. 加工メニュー</h2>
+    <form id="settingsForm" class="settings">
+
+      <label class="opt">
+        <input type="checkbox" name="autoCrop">
+        <span class="opt-body">
+          <span class="opt-name">教科書画像自動トリミング</span>
+          <span class="opt-desc">机などの背景から、教科書の紙面だけを切り出します。</span>
+        </span>
+      </label>
+
+      <label class="opt">
+        <input type="checkbox" name="trimMargin" checked>
+        <span class="opt-body">
+          <span class="opt-name">余白削除</span>
+          <span class="opt-desc">周囲の何も写っていない空白を落とします。</span>
+        </span>
+      </label>
+
+      <label class="opt">
+        <input type="checkbox" name="deskew" checked>
+        <span class="opt-body">
+          <span class="opt-name">傾き補正</span>
+          <span class="opt-desc">文字行の向きから角度を検出して、まっすぐにします。</span>
+        </span>
+      </label>
+
+      <label class="opt">
+        <input type="checkbox" name="keystone">
+        <span class="opt-body">
+          <span class="opt-name">台形補正</span>
+          <span class="opt-desc">斜めから撮ってゆがんだ紙面を、正面から見た形に起こします。四隅は自動で探します。</span>
+        </span>
+      </label>
+
+      <label class="opt">
+        <input type="checkbox" name="bw" checked>
+        <span class="opt-body">
+          <span class="opt-name">白黒印刷最適化</span>
+          <span class="opt-desc">コピー機で読みやすい濃さに整えます。</span>
+        </span>
+      </label>
+      <div class="sub" data-sub="bw">
+        <label class="field">
+          <span>モード</span>
+          <select name="bwMode">
+            <option value="standard">標準</option>
+            <option value="photo">写真向け</option>
+            <option value="text" selected>文字向け(教材)</option>
+            <option value="copy">コピー節約</option>
+            <option value="debg">薄い背景削除</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="opt">
+        <input type="checkbox" name="inkSave">
+        <span class="opt-body">
+          <span class="opt-name">インク節約変換</span>
+          <span class="opt-desc">背景を白へ飛ばし、文字を残したまま濃度を下げます。</span>
+        </span>
+      </label>
+      <div class="sub" data-sub="inkSave">
+        <label class="field">
+          <span>節約の強さ <output name="inkSavingOut">50</output>%</span>
+          <input type="range" name="inkSaving" min="0" max="100" step="5" value="50">
+        </label>
+      </div>
+
+      <div class="field-group">
+        <label class="field">
+          <span>コントラスト <output name="contrastOut">0</output></span>
+          <input type="range" name="contrast" min="-60" max="60" step="1" value="0">
+        </label>
+        <label class="field">
+          <span>明るさ <output name="brightnessOut">0</output></span>
+          <input type="range" name="brightness" min="-40" max="40" step="1" value="0">
+        </label>
+      </div>
+
+      <label class="opt">
+        <input type="checkbox" name="resize">
+        <span class="opt-body">
+          <span class="opt-name">画像リサイズ</span>
+          <span class="opt-desc">スライドやプリントに貼りやすい大きさに縮めます。</span>
+        </span>
+      </label>
+      <div class="sub" data-sub="resize">
+        <label class="field">
+          <span>サイズ</span>
+          <select name="resizePreset">
+            <option value="a4land">A4横 (297×210mm)</option>
+            <option value="a4port">A4縦 (210×297mm)</option>
+            <option value="slide">スライド 16:9 (1920×1080)</option>
+            <option value="slide43">スライド 4:3 (1600×1200)</option>
+            <option value="long1600" selected>長辺1600px</option>
+            <option value="long1200">長辺1200px</option>
+            <option value="original">原寸</option>
+          </select>
+        </label>
+        <p class="hint">縮小のみ行います。元より大きくは引き伸ばしません。</p>
+      </div>
+
+      <label class="opt">
+        <input type="checkbox" name="paper">
+        <span class="opt-body">
+          <span class="opt-name">A4サイズ化</span>
+          <span class="opt-desc">用紙の中央に配置し、そのまま印刷できる状態にします。</span>
+        </span>
+      </label>
+      <div class="sub" data-sub="paper">
+        <div class="field-group">
+          <label class="field">
+            <span>用紙</span>
+            <select name="paperType">
+              <option value="a4" selected>A4</option>
+              <option value="b5">B5</option>
+              <option value="a5">A5</option>
+              <option value="letter">レター</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>向き</span>
+            <select name="paperOrientation">
+              <option value="auto" selected>自動判定</option>
+              <option value="portrait">縦</option>
+              <option value="landscape">横</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>余白</span>
+            <select name="paperMarginMm">
+              <option value="0">なし</option>
+              <option value="5" selected>5mm</option>
+              <option value="10">10mm</option>
+              <option value="15">15mm</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>解像度</span>
+            <select name="dpi">
+              <option value="150">150dpi (軽い)</option>
+              <option value="200" selected>200dpi (標準)</option>
+              <option value="300">300dpi (印刷用)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </form>
+
+    <button type="button" id="convertButton" class="primary" disabled>教材画像に変換</button>
+    <p class="hint" id="statusText">画像を読み込むと変換できます。</p>
+    <div class="progress hidden" id="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+  </section>
+
+  <!-- ============================================ 右: プレビューと保存 -->
+  <section class="panel panel-preview">
+    <div class="preview-head">
+      <h2 class="panel-title">プレビュー</h2>
+      <label class="toggle">
+        <input type="checkbox" id="compareToggle" checked>
+        <span>加工前と並べる</span>
+      </label>
+    </div>
+
+    <div class="edit-tools" id="editTools">
+      <span class="edit-label">切り出し範囲</span>
+      <div class="mode-group">
+        <button type="button" class="mode" data-mode="none">自動にまかせる</button>
+        <button type="button" class="mode" data-mode="crop">範囲を指定</button>
+        <button type="button" class="mode" data-mode="quad">四隅を指定(台形補正)</button>
+      </div>
+      <button type="button" class="link-button" id="applyRegionAll">全画像に同じ指定</button>
+      <p class="hint" id="editHint">加工前の画像を直接ドラッグして調整できます。手で指定した画像では、自動トリミングと余白削除は行いません。</p>
+    </div>
+
+    <div class="preview" id="previewArea">
+      <figure class="preview-item" id="beforeItem">
+        <figcaption>加工前</figcaption>
+        <div class="preview-frame">
+          <div class="canvas-stack">
+            <canvas id="beforeCanvas"></canvas>
+            <canvas id="editCanvas" class="edit-layer" hidden></canvas>
+          </div>
+        </div>
+        <p class="meta" id="beforeMeta">—</p>
+      </figure>
+      <figure class="preview-item">
+        <figcaption>加工後</figcaption>
+        <div class="preview-frame"><canvas id="afterCanvas"></canvas></div>
+        <p class="meta" id="afterMeta">—</p>
+      </figure>
+    </div>
+
+    <p class="empty-note" id="emptyNote">まだ画像がありません。左のエリアから読み込んでください。</p>
+    <ul class="report" id="reportList"></ul>
+
+    <h2 class="panel-title">保存</h2>
+    <div class="field-group">
+      <label class="field">
+        <span>形式</span>
+        <select id="outputFormat">
+          <option value="image/png" selected>PNG (文字がくっきり)</option>
+          <option value="image/jpeg">JPEG (軽い)</option>
+        </select>
+      </label>
+      <label class="field" id="qualityField" hidden>
+        <span>画質 <output id="qualityOut">90</output>%</span>
+        <input type="range" id="quality" min="50" max="100" step="5" value="90">
+      </label>
+    </div>
+
+    <div class="save-actions">
+      <button type="button" id="saveButton" class="primary" disabled>この画像を保存</button>
+      <button type="button" id="copyButton" disabled>画像をコピー</button>
+      <button type="button" id="saveAllButton" disabled>全部まとめて保存 (ZIP)</button>
+      <button type="button" id="pdfButton" disabled>PDFで書き出し</button>
+      <button type="button" id="mergeButton" disabled>縦につないで1枚に</button>
+      <button type="button" id="printButton" disabled>印刷</button>
+    </div>
+    <p class="hint" id="saveHint">変換すると保存できます。</p>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <p>処理はすべてブラウザ内で完結します。画像がサーバーへ送られることはありません。</p>
+</footer>
+
+<script>
+/*
+ * 教材画像クリーナー Pro — 画像解析・画素処理の中核
+ *
+ * ここには DOM も Canvas も出てこない。すべて {width, height, data(RGBA)} と
+ * グレースケール配列だけを扱う純粋関数で、ブラウザでも Node でも同じ結果になる。
+ * 幾何変換(回転・切り抜き・拡縮)は Canvas を使う pipeline.js 側の担当。
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.TICCore = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ---------------------------------------------------------------- 基本変換
+
+  /** RGBA から輝度配列(0-255, 長さ w*h)を作る。 */
+  function toGray(img) {
+    const { width: w, height: h, data } = img;
+    const gray = new Uint8ClampedArray(w * h);
+    for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+      // ITU-R BT.601。教科書の赤字・青字が黒文字と同程度に濃く出る。
+      gray[i] = (data[p] * 299 + data[p + 1] * 587 + data[p + 2] * 114) / 1000;
+    }
+    return gray;
+  }
+
+  /** 解析用にグレースケールを最大辺 maxDim まで間引く(最近傍で十分)。 */
+  function downscaleGray(gray, w, h, maxDim) {
+    const scale = Math.min(1, maxDim / Math.max(w, h));
+    if (scale >= 1) return { gray, width: w, height: h, scale: 1 };
+    const nw = Math.max(1, Math.round(w * scale));
+    const nh = Math.max(1, Math.round(h * scale));
+    const out = new Uint8ClampedArray(nw * nh);
+    for (let y = 0; y < nh; y++) {
+      const sy = Math.min(h - 1, Math.floor((y + 0.5) / scale));
+      for (let x = 0; x < nw; x++) {
+        const sx = Math.min(w - 1, Math.floor((x + 0.5) / scale));
+        out[y * nw + x] = gray[sy * w + sx];
+      }
+    }
+    return { gray: out, width: nw, height: nh, scale: nw / w };
+  }
+
+  /** グレースケールから矩形を切り出す(解析対象を紙面だけに絞るため)。 */
+  function subGray(gray, w, h, rect) {
+    const x0 = Math.max(0, Math.min(w - 1, Math.round(rect.x)));
+    const y0 = Math.max(0, Math.min(h - 1, Math.round(rect.y)));
+    const sw = Math.max(1, Math.min(w - x0, Math.round(rect.width)));
+    const sh = Math.max(1, Math.min(h - y0, Math.round(rect.height)));
+    const out = new Uint8ClampedArray(sw * sh);
+    for (let y = 0; y < sh; y++) {
+      const from = (y0 + y) * w + x0;
+      out.set(gray.subarray(from, from + sw), y * sw);
+    }
+    return { gray: out, width: sw, height: sh };
+  }
+
+  /**
+   * 大津の二値化しきい値。前景/背景の分離度が最大になる輝度を返す。
+   * 分離度が同点になる範囲(=ヒストグラムの谷そのもの)ではその中央を採る。
+   * 文字と紙のように輝度が離れている画像で、しきい値が谷の端に張り付くのを防ぐ。
+   */
+  function otsuThreshold(gray) {
+    const hist = new Float64Array(256);
+    for (let i = 0; i < gray.length; i++) hist[gray[i]]++;
+    const total = gray.length;
+    let sum = 0;
+    for (let t = 0; t < 256; t++) sum += t * hist[t];
+    let sumB = 0, wB = 0, bestSum = 0, bestCount = 1, bestVar = -1;
+    for (let t = 0; t < 256; t++) {
+      wB += hist[t];
+      if (wB === 0) continue;
+      const wF = total - wB;
+      if (wF === 0) break;
+      sumB += t * hist[t];
+      const mB = sumB / wB;
+      const mF = (sum - sumB) / wF;
+      const between = wB * wF * (mB - mF) * (mB - mF);
+      if (between > bestVar) { bestVar = between; bestSum = t; bestCount = 1; }
+      else if (between === bestVar) { bestSum += t; bestCount++; }
+    }
+    return Math.round(bestSum / bestCount);
+  }
+
+  /** 積分画像。矩形和を O(1) で引けるようにする((w+1)*(h+1))。 */
+  function integralImage(gray, w, h) {
+    const ii = new Float64Array((w + 1) * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let rowSum = 0;
+      for (let x = 0; x < w; x++) {
+        rowSum += gray[y * w + x];
+        ii[(y + 1) * (w + 1) + (x + 1)] = ii[y * (w + 1) + (x + 1)] + rowSum;
+      }
+    }
+    return ii;
+  }
+
+  /** 積分画像から矩形 [x0,x1) x [y0,y1) の平均値を得る。 */
+  function boxMean(ii, w, x0, y0, x1, y1) {
+    const stride = w + 1;
+    const a = ii[y0 * stride + x0];
+    const b = ii[y0 * stride + x1];
+    const c = ii[y1 * stride + x0];
+    const d = ii[y1 * stride + x1];
+    const area = (x1 - x0) * (y1 - y0);
+    return area > 0 ? (d - b - c + a) / area : 0;
+  }
+
+  // ---------------------------------------------------------------- 傾き検出
+
+  /**
+   * 傾き角(度)を推定する。正の値は「時計回りに傾いている」ことを表すので、
+   * 補正は -angle 回転になる。
+   *
+   * 原理: 文字行が水平に揃うと、水平方向の射影ヒストグラムが「行=高い / 行間=0」
+   * と尖る。尖り具合(Σ bin^2)が最大になる角度を探す。粗探索1度 → 微探索0.1度。
+   */
+  function estimateSkewAngle(gray, w, h, opts) {
+    const o = Object.assign({ maxAngle: 12, maxPoints: 20000, maxDim: 900, minConfidence: 1.05 }, opts || {});
+    const small = downscaleGray(gray, w, h, o.maxDim);
+    const g = small.gray, sw = small.width, sh = small.height;
+    const th = otsuThreshold(g);
+    // インク画素(暗い側)の座標だけを集める。背景が大半なので一気に軽くなる。
+    const xs = [], ys = [];
+    for (let y = 0; y < sh; y++) {
+      for (let x = 0; x < sw; x++) {
+        if (g[y * sw + x] < th) { xs.push(x); ys.push(y); }
+      }
+    }
+    const n = xs.length;
+    if (n < 200 || n > sw * sh * 0.7) return 0; // 文字が無い / 真っ黒 は補正しない
+    const step = Math.max(1, Math.ceil(n / o.maxPoints));
+    const px = [], py = [];
+    const cx = sw / 2, cy = sh / 2;
+    for (let i = 0; i < n; i += step) { px.push(xs[i] - cx); py.push(ys[i] - cy); }
+
+    const bins = Math.ceil(Math.hypot(sw, sh)) + 2;
+    const half = bins / 2;
+    const acc = new Float64Array(bins);
+
+    function score(angleDeg) {
+      const rad = (angleDeg * Math.PI) / 180;
+      const s = Math.sin(rad), c = Math.cos(rad);
+      acc.fill(0);
+      for (let i = 0; i < px.length; i++) {
+        const yr = -px[i] * s + py[i] * c + half;
+        const b = yr | 0;
+        if (b >= 0 && b < bins) acc[b]++;
+      }
+      let sum = 0;
+      for (let i = 0; i < bins; i++) sum += acc[i] * acc[i];
+      return sum;
+    }
+
+    let best = 0, bestScore = -1;
+    for (let a = -o.maxAngle; a <= o.maxAngle; a += 1) {
+      const s = score(a);
+      if (s > bestScore) { bestScore = s; best = a; }
+    }
+    const lo = Math.max(-o.maxAngle, best - 1);
+    const hi = Math.min(o.maxAngle, best + 1);
+    for (let a = lo; a <= hi; a += 0.1) {
+      const s = score(a);
+      if (s > bestScore) { bestScore = s; best = a; }
+    }
+
+    // 文字行が無い画像(写真・グラデーション・ノイズ)では、どの角度でも射影は
+    // 似たような形にしかならない。0度と比べて尖り方が伸びていなければ、
+    // それは「傾き」ではなく偶然の当たり。回さない。
+    if (bestScore < score(0) * o.minConfidence) return 0;
+
+    const angle = Math.round(best * 10) / 10;
+    return Math.abs(angle) < 0.15 ? 0 : angle; // わずかな傾きで再描画して劣化させない
+  }
+
+  // ------------------------------------------------------------ 余白 / 紙検出
+
+  /** 四辺の縁からおおよその背景輝度(中央値)を測る。 */
+  function estimateBackground(gray, w, h) {
+    const samples = [];
+    const band = Math.max(1, Math.round(Math.min(w, h) * 0.02));
+    const stepX = Math.max(1, Math.floor(w / 200));
+    const stepY = Math.max(1, Math.floor(h / 200));
+    for (let x = 0; x < w; x += stepX) {
+      for (let y = 0; y < band; y++) {
+        samples.push(gray[y * w + x], gray[(h - 1 - y) * w + x]);
+      }
+    }
+    for (let y = 0; y < h; y += stepY) {
+      for (let x = 0; x < band; x++) {
+        samples.push(gray[y * w + x], gray[y * w + (w - 1 - x)]);
+      }
+    }
+    samples.sort((a, b) => a - b);
+    return samples[samples.length >> 1] || 255;
+  }
+
+  /**
+   * 内容が写っている範囲(=余白を除いた矩形)を返す。
+   * 行/列ごとに「背景と違う画素」の数を数え、ノイズ 1 粒で範囲が広がらないよう
+   * 全体長の minRatio 以上を含む行・列だけを内容とみなす。
+   */
+  function contentBounds(gray, w, h, opts) {
+    const o = Object.assign({ tolerance: 24, minRatio: 0.004, padding: 0.004 }, opts || {});
+    const bg = estimateBackground(gray, w, h);
+    const rows = new Int32Array(h);
+    const cols = new Int32Array(w);
+    for (let y = 0; y < h; y++) {
+      const base = y * w;
+      for (let x = 0; x < w; x++) {
+        if (Math.abs(gray[base + x] - bg) > o.tolerance) { rows[y]++; cols[x]++; }
+      }
+    }
+    // 撮影時のゴミ1粒で範囲が広がらないよう、最低でも数画素の連なりを要求する
+    const rowMin = Math.max(3, Math.round(w * o.minRatio));
+    const colMin = Math.max(3, Math.round(h * o.minRatio));
+    let top = 0, bottom = h - 1, left = 0, right = w - 1;
+    while (top < h && rows[top] < rowMin) top++;
+    while (bottom > top && rows[bottom] < rowMin) bottom--;
+    while (left < w && cols[left] < colMin) left++;
+    while (right > left && cols[right] < colMin) right--;
+    if (top >= bottom || left >= right) return { x: 0, y: 0, width: w, height: h }; // 全面余白
+
+    const padX = Math.round(w * o.padding);
+    const padY = Math.round(h * o.padding);
+    left = Math.max(0, left - padX);
+    right = Math.min(w - 1, right + padX);
+    top = Math.max(0, top - padY);
+    bottom = Math.min(h - 1, bottom + padY);
+    return { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
+  }
+
+  /**
+   * 「紙(明るい大きな塊)」を探す。大津で明部を取り、最大の連結成分を返す。
+   * 外接矩形に加えて、四隅の候補も同時に拾っておく:
+   *   x+y が最小 = 左上 / 最大 = 右下、x-y が最大 = 右上 / 最小 = 左下。
+   * 紙が凸な四角形に写っていれば、これで四隅が取れる。
+   * 座標は縮小画像のもの。scale で元解像度に戻す。
+   */
+  function largestBrightComponent(gray, w, h, opts) {
+    const o = Object.assign({ maxDim: 480, minAreaRatio: 0.08 }, opts || {});
+    const small = downscaleGray(gray, w, h, o.maxDim);
+    const g = small.gray, sw = small.width, sh = small.height;
+    const th = otsuThreshold(g);
+    const bright = new Uint8Array(sw * sh);
+    let brightCount = 0;
+    for (let i = 0; i < g.length; i++) {
+      if (g[i] >= th) { bright[i] = 1; brightCount++; }
+    }
+    if (brightCount < sw * sh * o.minAreaRatio) return null; // 紙らしい明部が無い
+
+    // 連結成分ラベリング(4近傍・明示スタックで再帰を避ける)
+    const seen = new Uint8Array(sw * sh);
+    const stack = new Int32Array(sw * sh);
+    let best = null;
+    for (let start = 0; start < bright.length; start++) {
+      if (!bright[start] || seen[start]) continue;
+      let sp = 0;
+      stack[sp++] = start;
+      seen[start] = 1;
+      let area = 0, minX = sw, maxX = -1, minY = sh, maxY = -1;
+      let tl = null, tr = null, br = null, bl = null;
+      let minSum = Infinity, maxSum = -Infinity, minDiff = Infinity, maxDiff = -Infinity;
+      while (sp > 0) {
+        const idx = stack[--sp];
+        const x = idx % sw, y = (idx / sw) | 0;
+        area++;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        const sum = x + y, diff = x - y;
+        if (sum < minSum) { minSum = sum; tl = { x, y }; }
+        if (sum > maxSum) { maxSum = sum; br = { x, y }; }
+        if (diff > maxDiff) { maxDiff = diff; tr = { x, y }; }
+        if (diff < minDiff) { minDiff = diff; bl = { x, y }; }
+        if (x > 0 && bright[idx - 1] && !seen[idx - 1]) { seen[idx - 1] = 1; stack[sp++] = idx - 1; }
+        if (x < sw - 1 && bright[idx + 1] && !seen[idx + 1]) { seen[idx + 1] = 1; stack[sp++] = idx + 1; }
+        if (y > 0 && bright[idx - sw] && !seen[idx - sw]) { seen[idx - sw] = 1; stack[sp++] = idx - sw; }
+        if (y < sh - 1 && bright[idx + sw] && !seen[idx + sw]) { seen[idx + sw] = 1; stack[sp++] = idx + sw; }
+      }
+      if (!best || area > best.area) best = { area, minX, maxX, minY, maxY, corners: [tl, tr, br, bl] };
+    }
+    if (!best || best.area < sw * sh * o.minAreaRatio) return null;
+    return Object.assign(best, { scale: small.scale, width: sw, height: sh });
+  }
+
+  /**
+   * 机などの背景の上に置かれた紙面の外接矩形。
+   * 見つからない/画面ほぼ全面が紙、の場合は null(=トリミング不要)。
+   */
+  function detectPageRect(gray, w, h, opts) {
+    const o = Object.assign({ maxDim: 480, minAreaRatio: 0.08, inset: 0.006 }, opts || {});
+    const best = largestBrightComponent(gray, w, h, o);
+    if (!best) return null;
+
+    const bw = best.maxX - best.minX + 1;
+    const bh = best.maxY - best.minY + 1;
+    if (bw >= best.width * 0.97 && bh >= best.height * 0.97) return null; // すでに紙が全面
+
+    // 紙の縁の影を巻き込まないよう内側に少し寄せてから元解像度へ戻す
+    const k = 1 / best.scale;
+    const insetX = bw * o.inset, insetY = bh * o.inset;
+    const x = Math.max(0, Math.round((best.minX + insetX) * k));
+    const y = Math.max(0, Math.round((best.minY + insetY) * k));
+    const x2 = Math.min(w, Math.round((best.maxX + 1 - insetX) * k));
+    const y2 = Math.min(h, Math.round((best.maxY + 1 - insetY) * k));
+    if (x2 - x < 8 || y2 - y < 8) return null;
+    return { x, y, width: x2 - x, height: y2 - y };
+  }
+
+  /**
+   * 紙面の四隅を [左上, 右上, 右下, 左下] の順で返す(元解像度の座標)。
+   * 台形補正の入力になる。紙が見つからなければ null。
+   */
+  function detectPageQuad(gray, w, h, opts) {
+    const o = Object.assign({ maxDim: 480, minAreaRatio: 0.08 }, opts || {});
+    const best = largestBrightComponent(gray, w, h, o);
+    if (!best || best.corners.some((c) => !c)) return null;
+    const k = 1 / best.scale;
+    const quad = best.corners.map((c) => ({
+      x: Math.min(w, Math.max(0, c.x * k)),
+      y: Math.min(h, Math.max(0, c.y * k)),
+    }));
+    const size = quadSize(quad);
+    if (size.width < 16 || size.height < 16) return null;
+    return quad;
+  }
+
+  // -------------------------------------------------------------- 射影変換
+
+  /** 連立一次方程式 Ax = b をガウスの消去法(部分ピボット選択)で解く。 */
+  function solveLinearSystem(A, b) {
+    const n = b.length;
+    const m = A.map((row, i) => row.concat([b[i]]));
+    for (let col = 0; col < n; col++) {
+      let pivot = col;
+      for (let r = col + 1; r < n; r++) {
+        if (Math.abs(m[r][col]) > Math.abs(m[pivot][col])) pivot = r;
+      }
+      if (Math.abs(m[pivot][col]) < 1e-12) return null; // 特異(四隅が退化している)
+      const swap = m[col]; m[col] = m[pivot]; m[pivot] = swap;
+      const p = m[col][col];
+      for (let c = col; c <= n; c++) m[col][c] /= p;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const factor = m[r][col];
+        if (!factor) continue;
+        for (let c = col; c <= n; c++) m[r][c] -= factor * m[col][c];
+      }
+    }
+    return m.map((row) => row[n]);
+  }
+
+  /**
+   * 4点対応から射影変換(ホモグラフィ)を求める。from[i] が to[i] に写る。
+   *   u = (a x + b y + c) / (g x + h y + 1)
+   *   v = (d x + e y + f) / (g x + h y + 1)
+   * 未知数8個 = 4点 × 2式 でちょうど解ける。
+   */
+  function computeHomography(from, to) {
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const x = from[i].x, y = from[i].y, u = to[i].x, v = to[i].y;
+      A.push([x, y, 1, 0, 0, 0, -x * u, -y * u]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -x * v, -y * v]); b.push(v);
+    }
+    const s = solveLinearSystem(A, b);
+    if (!s || s.some((v) => !isFinite(v))) return null;
+    return { a: s[0], b: s[1], c: s[2], d: s[3], e: s[4], f: s[5], g: s[6], h: s[7] };
+  }
+
+  function applyHomography(H, x, y) {
+    const denom = H.g * x + H.h * y + 1;
+    if (Math.abs(denom) < 1e-12) return { x: NaN, y: NaN };
+    return {
+      x: (H.a * x + H.b * y + H.c) / denom,
+      y: (H.d * x + H.e * y + H.f) / denom,
+    };
+  }
+
+  /** 四隅から、正面化したときの妥当な出力サイズ(対辺の長い方)を決める。 */
+  function quadSize(quad) {
+    const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+    const [tl, tr, br, bl] = quad;
+    return {
+      width: Math.round(Math.max(dist(tl, tr), dist(bl, br))),
+      height: Math.round(Math.max(dist(tl, bl), dist(tr, br))),
+    };
+  }
+
+  /** 四隅が長方形からどれだけずれているか(0 = 完全な長方形)。 */
+  function quadSkewness(quad) {
+    const xs = quad.map((p) => p.x), ys = quad.map((p) => p.y);
+    const w = Math.max.apply(null, xs) - Math.min.apply(null, xs);
+    const h = Math.max.apply(null, ys) - Math.min.apply(null, ys);
+    const scale = Math.max(1, Math.max(w, h));
+    const [tl, tr, br, bl] = quad;
+    // 上辺と下辺の傾き差、左辺と右辺の傾き差を、大きさで正規化して足す
+    const dTop = Math.abs(tr.y - tl.y), dBottom = Math.abs(br.y - bl.y);
+    const dLeft = Math.abs(bl.x - tl.x), dRight = Math.abs(br.x - tr.x);
+    const widthDiff = Math.abs((tr.x - tl.x) - (br.x - bl.x));
+    const heightDiff = Math.abs((bl.y - tl.y) - (br.y - tr.y));
+    return (dTop + dBottom + dLeft + dRight + widthDiff + heightDiff) / scale;
+  }
+
+  /**
+   * 台形補正。quad(入力側の四隅 [左上,右上,右下,左下])が出力の四隅に来るよう
+   * 射影変換する。出力画素から入力画素を逆算し、双一次補間で色を拾う。
+   * 範囲外は白(印刷してもそのまま使える)。
+   */
+  function warpPerspective(img, quad, outW, outH, opts) {
+    const o = Object.assign({ background: 255 }, opts || {});
+    const w = Math.max(1, Math.round(outW));
+    const h = Math.max(1, Math.round(outH));
+    // 出力座標 → 入力座標 の向きで解く(逆写像でサンプリングするため)
+    const H = computeHomography(
+      [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }],
+      quad
+    );
+    if (!H) return null;
+    const src = img.data, sw = img.width, sh = img.height;
+    const out = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const p = (y * w + x) * 4;
+        const s = applyHomography(H, x + 0.5, y + 0.5);
+        const fx = s.x - 0.5, fy = s.y - 0.5;
+        if (!(fx >= -1 && fy >= -1 && fx <= sw && fy <= sh)) {
+          out[p] = out[p + 1] = out[p + 2] = o.background;
+          out[p + 3] = 255;
+          continue;
+        }
+        const x0 = Math.max(0, Math.min(sw - 1, Math.floor(fx)));
+        const y0 = Math.max(0, Math.min(sh - 1, Math.floor(fy)));
+        const x1 = Math.min(sw - 1, x0 + 1);
+        const y1 = Math.min(sh - 1, y0 + 1);
+        const ax = Math.max(0, Math.min(1, fx - x0));
+        const ay = Math.max(0, Math.min(1, fy - y0));
+        const i00 = (y0 * sw + x0) * 4, i10 = (y0 * sw + x1) * 4;
+        const i01 = (y1 * sw + x0) * 4, i11 = (y1 * sw + x1) * 4;
+        for (let ch = 0; ch < 3; ch++) {
+          const top = src[i00 + ch] + (src[i10 + ch] - src[i00 + ch]) * ax;
+          const bottom = src[i01 + ch] + (src[i11 + ch] - src[i01 + ch]) * ax;
+          out[p + ch] = top + (bottom - top) * ay;
+        }
+        out[p + 3] = 255;
+      }
+    }
+    return { width: w, height: h, data: out };
+  }
+
+  /** 数値以外(NaN・undefined)が紛れ込んでも、既定値に落として先へ進める。 */
+  function num(v, fallback) {
+    return Number.isFinite(v) ? v : fallback;
+  }
+
+  /** 0..1 で持っている矩形を、画像の画素座標に直す(はみ出しは内側へ寄せる)。 */
+  function resolveRect(norm, w, h) {
+    const x = Math.max(0, Math.min(1, num(norm.x, 0)));
+    const y = Math.max(0, Math.min(1, num(norm.y, 0)));
+    const width = Math.max(0, Math.min(1 - x, num(norm.width, 1 - x)));
+    const height = Math.max(0, Math.min(1 - y, num(norm.height, 1 - y)));
+    const px = Math.round(x * w);
+    const py = Math.round(y * h);
+    return {
+      x: px,
+      y: py,
+      width: Math.max(1, Math.min(w - px, Math.round(width * w))),
+      height: Math.max(1, Math.min(h - py, Math.round(height * h))),
+    };
+  }
+
+  /** 0..1 で持っている四隅を画素座標に直す。 */
+  function resolveQuad(norm, w, h) {
+    return norm.map((p, i) => ({
+      x: Math.max(0, Math.min(w, num(p.x, i === 1 || i === 2 ? 1 : 0) * w)),
+      y: Math.max(0, Math.min(h, num(p.y, i === 2 || i === 3 ? 1 : 0) * h)),
+    }));
+  }
+
+  // ---------------------------------------------------------------- 画素処理
+  // 以降は img(RGBA) を破壊的に書き換え、同じ img を返す。
+
+  function applyGrayscale(img) {
+    const d = img.data;
+    for (let p = 0; p < d.length; p += 4) {
+      const v = (d[p] * 299 + d[p + 1] * 587 + d[p + 2] * 114) / 1000;
+      d[p] = d[p + 1] = d[p + 2] = v;
+    }
+    return img;
+  }
+
+  /** コントラスト調整。amount は -100..100(0 で素通し)。 */
+  function applyContrast(img, amount) {
+    if (!amount) return img;
+    const a = Math.max(-100, Math.min(100, amount));
+    const f = (259 * (a + 255)) / (255 * (259 - a));
+    const lut = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) lut[v] = f * (v - 128) + 128;
+    return applyLut(img, lut);
+  }
+
+  /** 明るさ調整。amount は -100..100。 */
+  function applyBrightness(img, amount) {
+    if (!amount) return img;
+    const lut = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) lut[v] = v + (amount * 255) / 100;
+    return applyLut(img, lut);
+  }
+
+  /** レベル補正。black 未満は黒、white 超は白に潰し、間を gamma で曲げる。 */
+  function applyLevels(img, black, white, gamma) {
+    const lo = Math.max(0, Math.min(254, black));
+    const hi = Math.max(lo + 1, Math.min(255, white));
+    const g = gamma && gamma > 0 ? gamma : 1;
+    const lut = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) {
+      const t = Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
+      lut[v] = 255 * Math.pow(t, 1 / g);
+    }
+    return applyLut(img, lut);
+  }
+
+  function applyLut(img, lut) {
+    const d = img.data;
+    for (let p = 0; p < d.length; p += 4) {
+      d[p] = lut[d[p]];
+      d[p + 1] = lut[d[p + 1]];
+      d[p + 2] = lut[d[p + 2]];
+    }
+    return img;
+  }
+
+  /**
+   * 照明ムラ(影・グラデーション)の除去。
+   * 広めのぼかしで「その場所の紙の明るさ」を求め、それで割って平坦化する。
+   * 手持ち撮影で必ず出る影を消し、白を白に戻す。カラーのまま処理できる。
+   *
+   * 半径は大きめが既定。狭くすると、ベタ塗りの図版や写真が「その場の背景」
+   * とみなされて丸ごと白く飛ぶ。照明ムラはもともと緩やかな変化なので、
+   * 広い窓でも十分に追える。maxGain は暗部のノイズを持ち上げすぎない歯止め。
+   *
+   * 明るくするのは「紙らしい画素」だけ。周りより十分に濃い画素(文字・図版)は
+   * そのまま残す。紙だけが白へ寄るので、消えずに、かつ地色が抜ける。
+   */
+  function normalizeBackground(img, opts) {
+    const o = Object.assign(
+      { radiusRatio: 0.25, strength: 1, maxGain: 3, contentRatio: 0.8, floorRatio: 0.55 },
+      opts || {}
+    );
+    const { width: w, height: h, data: d } = img;
+    const gray = toGray(img);
+    const ii = integralImage(gray, w, h);
+    const r = Math.max(4, Math.round(Math.min(w, h) * o.radiusRatio));
+    const s = Math.max(0, Math.min(1, o.strength));
+    const band = Math.max(0.01, 0.95 - o.contentRatio); // ここを超えて明るければ完全に紙扱い
+    // 窓がすっぽりベタ面に収まると局所平均そのものが暗くなる。紙が取りうる明るさの
+    // 下限を全体から決めておき、ベタ面を「紙」と誤認しないようにする。
+    const floor = percentile(gray, 0.9) * o.floorRatio;
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+        // 局所平均を「その場の紙の明るさ」とみなす
+        const local = Math.max(boxMean(ii, w, x0, y0, x1, y1), floor);
+        const i = y * w + x;
+        const gain = local > 8 ? Math.min(o.maxGain, 255 / local) : 1;
+        const ratio = local > 8 ? gray[i] / local : 1;
+        const paperness = Math.min(1, Math.max(0, (ratio - o.contentRatio) / band));
+        const mix = 1 + (gain - 1) * s * paperness;
+        const p = i * 4;
+        d[p] *= mix;
+        d[p + 1] *= mix;
+        d[p + 2] *= mix;
+      }
+    }
+    return img;
+  }
+
+  /** 輝度のパーセンタイル(q は 0..1)。紙の明るさの目安を得るために使う。 */
+  function percentile(gray, q) {
+    const hist = new Float64Array(256);
+    for (let i = 0; i < gray.length; i++) hist[gray[i]]++;
+    const target = gray.length * Math.min(1, Math.max(0, q));
+    let acc = 0;
+    for (let v = 0; v < 256; v++) {
+      acc += hist[v];
+      if (acc >= target) return v;
+    }
+    return 255;
+  }
+
+  /**
+   * 適応的二値化(Bradley-Roth)。局所平均より t% 以上暗ければ文字。
+   * 影が残った写真でも文字だけを黒く抜ける。
+   */
+  function adaptiveThreshold(img, opts) {
+    const o = Object.assign({ windowRatio: 0.06, t: 0.12, minInk: 0 }, opts || {});
+    const { width: w, height: h, data: d } = img;
+    const gray = toGray(img);
+    const ii = integralImage(gray, w, h);
+    const r = Math.max(3, Math.round(Math.min(w, h) * o.windowRatio) >> 1);
+    const ink = Math.max(0, Math.min(255, o.minInk));
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+        const mean = boxMean(ii, w, x0, y0, x1, y1);
+        const v = gray[y * w + x] <= mean * (1 - o.t) ? ink : 255;
+        const p = (y * w + x) * 4;
+        d[p] = d[p + 1] = d[p + 2] = v;
+      }
+    }
+    return img;
+  }
+
+  /**
+   * インク節約変換。背景を白へ飛ばし、文字は残しつつ濃度を抑える。
+   * saving は 0..1。大きいほど薄く(=トナー消費が少なく)なる。
+   */
+  function inkSave(img, opts) {
+    const o = Object.assign({ saving: 0.5, keepColor: false }, opts || {});
+    if (!o.keepColor) applyGrayscale(img);
+    normalizeBackground(img, { strength: 1 });
+    const saving = Math.max(0, Math.min(1, o.saving));
+    // 背景側(明るい画素)は白へ、文字側は黒を保ちつつ最小濃度を上げる
+    const floor = 40 * saving;             // 真っ黒を避けてトナーを節約する
+    const whitePoint = 235 - 45 * saving;  // ここより明るければ紙の色とみなして白
+    const lut = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) {
+      if (v >= whitePoint) { lut[v] = 255; continue; }
+      const t = v / whitePoint;            // 0(黒) .. 1(紙)
+      const boosted = Math.pow(t, 1.6);    // 中間調を明るく寄せて塗り面積を減らす
+      lut[v] = floor + (255 - floor) * boosted;
+    }
+    return applyLut(img, lut);
+  }
+
+  /** 白黒印刷最適化。モード別に上の部品を組み合わせるだけ。 */
+  const BW_MODES = {
+    standard: { label: '標準', run: (img) => { applyGrayscale(img); applyContrast(img, 18); return img; } },
+    photo: {
+      label: '写真向け',
+      run: (img) => { applyGrayscale(img); applyLevels(img, 8, 247, 1.1); applyContrast(img, 8); return img; },
+    },
+    text: {
+      label: '文字向け(教材)',
+      run: (img) => {
+        applyGrayscale(img);
+        normalizeBackground(img, { strength: 1 });
+        applyLevels(img, 55, 205, 1);
+        applyContrast(img, 30);
+        return img;
+      },
+    },
+    copy: {
+      label: 'コピー節約',
+      run: (img) => { applyGrayscale(img); adaptiveThreshold(img, { windowRatio: 0.07, t: 0.14, minInk: 26 }); return img; },
+    },
+    debg: {
+      label: '薄い背景削除',
+      run: (img) => {
+        applyGrayscale(img);
+        normalizeBackground(img, { strength: 1 });
+        applyLevels(img, 20, 200, 1);
+        return img;
+      },
+    },
+  };
+
+  function optimizeForPrint(img, mode) {
+    const m = BW_MODES[mode] || BW_MODES.standard;
+    return m.run(img);
+  }
+
+  // ---------------------------------------------------------------- 用紙計算
+
+  const MM_PER_INCH = 25.4;
+  const PAPER_MM = {
+    a4: { width: 210, height: 297, label: 'A4' },
+    b5: { width: 182, height: 257, label: 'B5' },
+    a5: { width: 148, height: 210, label: 'A5' },
+    letter: { width: 215.9, height: 279.4, label: 'レター' },
+  };
+
+  function mmToPx(mm, dpi) {
+    return Math.round((mm / MM_PER_INCH) * dpi);
+  }
+
+  /**
+   * 用紙サイズ化のレイアウト計算。画像の縦横比から用紙の向きを自動判定し、
+   * 余白を除いた領域に収まる倍率(拡大はしない)と中央配置の座標を返す。
+   */
+  function paperLayout(imgW, imgH, opts) {
+    const o = Object.assign({ paper: 'a4', dpi: 200, marginMm: 5, orientation: 'auto', allowUpscale: true }, opts || {});
+    const paper = PAPER_MM[o.paper] || PAPER_MM.a4;
+    const dpi = Math.max(36, num(o.dpi, 200));      // これ以下は用紙が潰れる
+    let landscape;
+    if (o.orientation === 'landscape') landscape = true;
+    else if (o.orientation === 'portrait') landscape = false;
+    else landscape = imgW > imgH;
+    const pw = mmToPx(landscape ? paper.height : paper.width, dpi);
+    const ph = mmToPx(landscape ? paper.width : paper.height, dpi);
+    // 余白が用紙を食い潰さないよう、短辺の 4 割までに抑える
+    const maxMargin = Math.min(pw, ph) * 0.4;
+    const m = Math.min(maxMargin, mmToPx(Math.max(0, num(o.marginMm, 0)), dpi));
+    const availW = Math.max(1, pw - m * 2);
+    const availH = Math.max(1, ph - m * 2);
+    let scale = Math.min(availW / imgW, availH / imgH);
+    if (!o.allowUpscale) scale = Math.min(1, scale);
+    const dw = Math.max(1, Math.round(imgW * scale));
+    const dh = Math.max(1, Math.round(imgH * scale));
+    return {
+      canvasWidth: pw,
+      canvasHeight: ph,
+      x: Math.round((pw - dw) / 2),
+      y: Math.round((ph - dh) / 2),
+      width: dw,
+      height: dh,
+      landscape,
+      scale,
+    };
+  }
+
+  /** リサイズ後の寸法。長辺 maxDim に合わせる(既定では拡大しない)。 */
+  function fitSize(imgW, imgH, maxW, maxH, allowUpscale) {
+    let scale = Math.min(maxW / imgW, maxH / imgH);
+    if (!allowUpscale) scale = Math.min(1, scale);
+    return {
+      width: Math.max(1, Math.round(imgW * scale)),
+      height: Math.max(1, Math.round(imgH * scale)),
+      scale,
+    };
+  }
+
+  /** 回転後に画像全体が収まる外接矩形。 */
+  function rotatedBounds(w, h, angleDeg) {
+    const rad = (angleDeg * Math.PI) / 180;
+    const s = Math.abs(Math.sin(rad)), c = Math.abs(Math.cos(rad));
+    return {
+      width: Math.ceil(w * c + h * s),
+      height: Math.ceil(w * s + h * c),
+    };
+  }
+
+  return {
+    toGray,
+    subGray,
+    percentile,
+    downscaleGray,
+    otsuThreshold,
+    integralImage,
+    boxMean,
+    estimateSkewAngle,
+    estimateBackground,
+    contentBounds,
+    largestBrightComponent,
+    detectPageRect,
+    detectPageQuad,
+    solveLinearSystem,
+    computeHomography,
+    applyHomography,
+    quadSize,
+    quadSkewness,
+    warpPerspective,
+    resolveRect,
+    resolveQuad,
+    applyGrayscale,
+    applyContrast,
+    applyBrightness,
+    applyLevels,
+    applyLut,
+    normalizeBackground,
+    adaptiveThreshold,
+    inkSave,
+    optimizeForPrint,
+    BW_MODES,
+    PAPER_MM,
+    mmToPx,
+    paperLayout,
+    fitSize,
+    rotatedBounds,
+  };
+});
+</script>
+<script>
+/*
+ * 教材画像クリーナー Pro — 加工パイプライン
+ *
+ * 「元画像 + 設定」から「加工後の Canvas」を作る。
+ * 順番には意味がある:
+ *   手動指定 / 台形補正 → 紙面の位置を掴む → 傾き補正 → 紙の切り出し
+ *     → 余白削除 → 濃淡の加工 → リサイズ → 用紙化
+ *
+ * 台形補正が先頭なのは、ゆがんだままでは文字行の向きも紙の外形も測れないため。
+ * 起こしてしまえば、以降の処理はまっすぐな紙面を相手にできる。
+ *
+ * 角度は「紙面の中だけ」を見て測る。机ごと写った写真では、机の木目や影が
+ * 画面の大半を占めていて、そのまま測ると文字行の向きがかき消されるため。
+ * 切り出しは回転の後。斜めの紙の外接矩形には机が入り込むので、
+ * まっすぐにしてから切る方が紙にぴったり合う。
+ */
+(function (root) {
+  'use strict';
+  const Core = root.TICCore;
+
+  function createCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    return c;
+  }
+
+  /**
+   * 元画像を Canvas に写す。透明部分は必ず白で埋める。
+   * 透明のままだと輝度が 0(=真っ黒)として扱われ、余白削除も白黒化も総崩れになる。
+   * 印刷物では「透明」は白なので、ここで白にしてしまうのが正しい。
+   */
+  function canvasFromSource(src) {
+    const w = src.naturalWidth || src.width;
+    const h = src.naturalHeight || src.height;
+    const c = createCanvas(w, h);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(src, 0, 0, w, h);
+    return c;
+  }
+
+  function getImageData(canvas) {
+    return canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height);
+  }
+
+  function putImageData(canvas, imageData) {
+    canvas.getContext('2d').putImageData(imageData, 0, 0);
+    return canvas;
+  }
+
+  /** 白背景で回転。角が透明にならないので、そのまま印刷できる。 */
+  function rotateCanvas(canvas, angleDeg) {
+    if (!angleDeg) return canvas;
+    const b = Core.rotatedBounds(canvas.width, canvas.height, angleDeg);
+    const out = createCanvas(b.width, b.height);
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.translate(out.width / 2, out.height / 2);
+    ctx.rotate((angleDeg * Math.PI) / 180);
+    ctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+    return out;
+  }
+
+  function cropCanvas(canvas, rect) {
+    const x = Math.max(0, Math.min(canvas.width - 1, Math.round(rect.x)));
+    const y = Math.max(0, Math.min(canvas.height - 1, Math.round(rect.y)));
+    const w = Math.max(1, Math.min(canvas.width - x, Math.round(rect.width)));
+    const h = Math.max(1, Math.min(canvas.height - y, Math.round(rect.height)));
+    if (x === 0 && y === 0 && w === canvas.width && h === canvas.height) return canvas;
+    const out = createCanvas(w, h);
+    out.getContext('2d').drawImage(canvas, x, y, w, h, 0, 0, w, h);
+    return out;
+  }
+
+  /**
+   * 縮小。1/2 ずつ段階的に縮めてから最終サイズへ。
+   * 一気に縮めると細い文字が消えるので、教材では特に効く。
+   */
+  function resizeCanvas(canvas, targetW, targetH) {
+    let cur = canvas;
+    let w = canvas.width, h = canvas.height;
+    while (w / 2 >= targetW && h / 2 >= targetH && w > 2 && h > 2) {
+      w = Math.max(1, Math.floor(w / 2));
+      h = Math.max(1, Math.floor(h / 2));
+      const step = createCanvas(w, h);
+      const sctx = step.getContext('2d');
+      sctx.imageSmoothingEnabled = true;
+      sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(cur, 0, 0, w, h);
+      cur = step;
+    }
+    if (w === targetW && h === targetH) return cur;
+    const out = createCanvas(targetW, targetH);
+    const ctx = out.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(cur, 0, 0, targetW, targetH);
+    return out;
+  }
+
+  /** 台形補正。四隅 [左上,右上,右下,左下] が長方形になるよう射影変換する。 */
+  function perspectiveCorrect(canvas, quad, opts) {
+    const size = Core.quadSize(quad);
+    if (size.width < 8 || size.height < 8) return canvas;
+    const warped = Core.warpPerspective(getImageData(canvas), quad, size.width, size.height, opts);
+    if (!warped) return canvas; // 四隅が退化していて解けない
+    const out = createCanvas(warped.width, warped.height);
+    out.getContext('2d').putImageData(new ImageData(warped.data, warped.width, warped.height), 0, 0);
+    return out;
+  }
+
+  /** 用紙(既定は A4)の中央に配置し、指定の余白を白で確保する。 */
+  function layoutOnPaper(canvas, opts) {
+    const layout = Core.paperLayout(canvas.width, canvas.height, opts);
+    const out = createCanvas(layout.canvasWidth, layout.canvasHeight);
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, out.width, out.height);
+    const fitted = resizeCanvas(canvas, layout.width, layout.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(fitted, layout.x, layout.y, layout.width, layout.height);
+    return out;
+  }
+
+  const RESIZE_PRESETS = {
+    original: { label: '原寸', compute: (w, h) => ({ width: w, height: h }) },
+    a4land: { label: 'A4横 (297×210mm)', compute: (w, h, dpi) => fitTo(w, h, Core.mmToPx(297, dpi), Core.mmToPx(210, dpi)) },
+    a4port: { label: 'A4縦 (210×297mm)', compute: (w, h, dpi) => fitTo(w, h, Core.mmToPx(210, dpi), Core.mmToPx(297, dpi)) },
+    slide: { label: 'スライド 16:9 (1920×1080)', compute: (w, h) => fitTo(w, h, 1920, 1080) },
+    slide43: { label: 'スライド 4:3 (1600×1200)', compute: (w, h) => fitTo(w, h, 1600, 1200) },
+    long1600: { label: '長辺1600px', compute: (w, h) => fitTo(w, h, 1600, 1600) },
+    long1200: { label: '長辺1200px', compute: (w, h) => fitTo(w, h, 1200, 1200) },
+  };
+
+  function fitTo(w, h, maxW, maxH) {
+    return Core.fitSize(w, h, maxW, maxH, false);
+  }
+
+  const DEFAULT_SETTINGS = {
+    autoCrop: false,
+    keystone: false,
+    trimMargin: true,
+    deskew: true,
+    bw: true,
+    bwMode: 'text',
+    inkSave: false,
+    inkSaving: 0.5,
+    contrast: 0,
+    brightness: 0,
+    resize: false,
+    resizePreset: 'long1600',
+    paper: false,
+    paperType: 'a4',
+    paperMarginMm: 5,
+    paperOrientation: 'auto',
+    dpi: 200,
+  };
+
+  /**
+   * 加工本体。src は Image / Canvas。
+   * manual には画像ごとの手動指定を渡す:
+   *   { crop: {x,y,width,height} , quad: [{x,y}×4] } いずれも 0..1 の相対座標。
+   * 手動で範囲を決めた画像は、その指定が切り出しのすべて。
+   * 自動トリミングと余白削除は行わない(勝手に切り直さない)。
+   *
+   * 返り値には結果 Canvas と、何をどれだけ効かせたかの記録(UI 表示用)が入る。
+   */
+  function process(src, settings, manual) {
+    const s = Object.assign({}, DEFAULT_SETTINGS, settings || {});
+    const m = manual || {};
+    let canvas = canvasFromSource(src);
+    const report = { deskewAngle: 0, cropped: false, trimmed: false, steps: [] };
+
+    if (m.quad) {
+      const quad = Core.resolveQuad(m.quad, canvas.width, canvas.height);
+      const before = canvas;
+      canvas = perspectiveCorrect(canvas, quad);
+      // 四隅が潰れていると変換できずに素通しになる。やっていないことは報告しない。
+      if (canvas !== before) {
+        report.cropped = true;
+        report.steps.push('台形補正(四隅を手動指定)');
+      }
+    } else if (m.crop) {
+      const rect = Core.resolveRect(m.crop, canvas.width, canvas.height);
+      if (rect.width < canvas.width || rect.height < canvas.height) {
+        canvas = cropCanvas(canvas, rect);
+        report.cropped = true;
+        report.steps.push('指定した範囲で切り抜き');
+      }
+    } else if (s.keystone) {
+      const data = getImageData(canvas);
+      const quad = Core.detectPageQuad(Core.toGray(data), data.width, data.height);
+      // すでにほぼ長方形なら、描き直して甘くするだけなので触らない
+      if (quad && Core.quadSkewness(quad) > 0.02) {
+        const before = canvas;
+        canvas = perspectiveCorrect(canvas, quad);
+        if (canvas !== before) {
+          report.cropped = true;
+          report.steps.push('台形補正');
+        }
+      }
+    }
+
+    const manualRegion = !!(m.quad || m.crop);
+    const autoCrop = s.autoCrop && !manualRegion && !report.cropped;
+    const trimMargin = s.trimMargin && !manualRegion;
+
+    let pageRect = null;
+    if (s.deskew || autoCrop) {
+      const data = getImageData(canvas);
+      const gray = Core.toGray(data);
+      pageRect = Core.detectPageRect(gray, data.width, data.height);
+
+      if (s.deskew) {
+        const region = pageRect
+          ? Core.subGray(gray, data.width, data.height, pageRect)
+          : { gray, width: data.width, height: data.height };
+        const angle = Core.estimateSkewAngle(region.gray, region.width, region.height);
+        if (angle) {
+          canvas = rotateCanvas(canvas, -angle);
+          pageRect = null; // 回転で位置が変わるので測り直す
+          report.deskewAngle = angle;
+          report.steps.push(`傾き補正 ${angle > 0 ? '-' : '+'}${Math.abs(angle).toFixed(1)}°`);
+        }
+      }
+    }
+
+    if (autoCrop) {
+      if (!pageRect) {
+        const data = getImageData(canvas);
+        pageRect = Core.detectPageRect(Core.toGray(data), data.width, data.height);
+      }
+      if (pageRect) {
+        canvas = cropCanvas(canvas, pageRect);
+        report.cropped = true;
+        report.steps.push('教科書領域を抽出');
+      }
+    }
+
+    if (trimMargin) {
+      const data = getImageData(canvas);
+      const rect = Core.contentBounds(Core.toGray(data), data.width, data.height);
+      if (rect.width < canvas.width || rect.height < canvas.height) {
+        canvas = cropCanvas(canvas, rect);
+        report.trimmed = true;
+        report.steps.push('余白を削除');
+      }
+    }
+
+    if (s.bw || s.inkSave || s.contrast || s.brightness) {
+      const data = getImageData(canvas);
+      if (s.inkSave) {
+        Core.inkSave(data, { saving: s.inkSaving, keepColor: !s.bw });
+        report.steps.push('インク節約変換');
+      } else if (s.bw) {
+        Core.optimizeForPrint(data, s.bwMode);
+        report.steps.push(`白黒印刷最適化(${(Core.BW_MODES[s.bwMode] || Core.BW_MODES.standard).label})`);
+      }
+      if (s.brightness) Core.applyBrightness(data, s.brightness);
+      if (s.contrast) Core.applyContrast(data, s.contrast);
+      putImageData(canvas, data);
+    }
+
+    if (s.resize) {
+      const preset = RESIZE_PRESETS[s.resizePreset] || RESIZE_PRESETS.original;
+      const size = preset.compute(canvas.width, canvas.height, s.dpi);
+      if (size.width !== canvas.width || size.height !== canvas.height) {
+        canvas = resizeCanvas(canvas, size.width, size.height);
+        report.steps.push(`リサイズ ${canvas.width}×${canvas.height}px`);
+      }
+    }
+
+    if (s.paper) {
+      canvas = layoutOnPaper(canvas, {
+        paper: s.paperType,
+        dpi: s.dpi,
+        marginMm: s.paperMarginMm,
+        orientation: s.paperOrientation,
+      });
+      const paper = Core.PAPER_MM[s.paperType] || Core.PAPER_MM.a4;
+      report.steps.push(`${paper.label}サイズ化(余白${s.paperMarginMm}mm)`);
+    }
+
+    return { canvas, report };
+  }
+
+  /** 複数画像を縦につなげて 1 枚にする(教科書の見開き・連続ページ用)。 */
+  function concatVertical(canvases, opts) {
+    const o = Object.assign({ gap: 0, background: '#ffffff', align: 'width' }, opts || {});
+    if (!canvases.length) return null;
+    const width = Math.max.apply(null, canvases.map((c) => c.width));
+    const scaled = canvases.map((c) => (c.width === width ? c : resizeCanvas(c, width, Math.round((c.height * width) / c.width))));
+    const height = scaled.reduce((sum, c) => sum + c.height, 0) + o.gap * (scaled.length - 1);
+    const out = createCanvas(width, height);
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = o.background;
+    ctx.fillRect(0, 0, width, height);
+    let y = 0;
+    for (const c of scaled) {
+      ctx.drawImage(c, 0, y);
+      y += c.height + o.gap;
+    }
+    return out;
+  }
+
+  root.TICPipeline = {
+    DEFAULT_SETTINGS,
+    RESIZE_PRESETS,
+    createCanvas,
+    canvasFromSource,
+    getImageData,
+    putImageData,
+    rotateCanvas,
+    cropCanvas,
+    perspectiveCorrect,
+    resizeCanvas,
+    layoutOnPaper,
+    concatVertical,
+    process,
+  };
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script>
+/*
+ * 教材画像クリーナー Pro — 書き出し
+ *
+ * PDF も ZIP もライブラリを使わず自前で組み立てる。
+ * 外部 CDN に依存しない = 校内ネットワークが外に出られなくても、
+ * index.html をダブルクリックするだけで全機能が動く、という要件のため。
+ */
+(function (root) {
+  'use strict';
+  const Core = root.TICCore;
+
+  const PT_PER_MM = 72 / 25.4;
+
+  function canvasToBlob(canvas, type, quality) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error('画像の書き出しに失敗しました'))),
+        type || 'image/png',
+        quality
+      );
+    });
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    // クリック直後に片付けるとファイル名や中身を取りこぼすブラウザがあるので待つ
+    setTimeout(() => {
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, 10000);
+  }
+
+  async function copyCanvasToClipboard(canvas) {
+    if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+      throw new Error('このブラウザは画像のコピーに対応していません');
+    }
+    const blob = await canvasToBlob(canvas, 'image/png');
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+  }
+
+  // ------------------------------------------------------------------- PDF
+
+  function ascii(str) {
+    const out = new Uint8Array(str.length);
+    for (let i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xff;
+    return out;
+  }
+
+  function concatBytes(parts) {
+    let len = 0;
+    for (const p of parts) len += p.length;
+    const out = new Uint8Array(len);
+    let at = 0;
+    for (const p of parts) { out.set(p, at); at += p.length; }
+    return out;
+  }
+
+  function pad10(n) {
+    return String(n).padStart(10, '0');
+  }
+
+  /**
+   * 加工後 Canvas の配列から PDF(1画像=1ページ)を作る。
+   * 画像は JPEG のまま埋め込む(DCTDecode)ので再圧縮の劣化が無く、ファイルも軽い。
+   */
+  async function buildPdf(canvases, opts) {
+    const o = Object.assign(
+      { paper: 'a4', marginMm: 5, quality: 0.9, orientation: 'auto', fitPaper: true, title: '教材画像' },
+      opts || {}
+    );
+    const paper = Core.PAPER_MM[o.paper] || Core.PAPER_MM.a4;
+
+    const pages = [];
+    for (const canvas of canvases) {
+      const blob = await canvasToBlob(canvas, 'image/jpeg', o.quality);
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const landscape =
+        o.orientation === 'landscape' ? true :
+        o.orientation === 'portrait' ? false :
+        canvas.width > canvas.height;
+      let pageW, pageH, drawW, drawH, x, y;
+      if (o.fitPaper) {
+        pageW = (landscape ? paper.height : paper.width) * PT_PER_MM;
+        pageH = (landscape ? paper.width : paper.height) * PT_PER_MM;
+        const m = o.marginMm * PT_PER_MM;
+        const scale = Math.min((pageW - m * 2) / canvas.width, (pageH - m * 2) / canvas.height);
+        drawW = canvas.width * scale;
+        drawH = canvas.height * scale;
+        x = (pageW - drawW) / 2;
+        y = (pageH - drawH) / 2;
+      } else {
+        // 画像の縦横比そのままのページ(96dpi 換算)
+        drawW = pageW = (canvas.width * 72) / 96;
+        drawH = pageH = (canvas.height * 72) / 96;
+        x = 0;
+        y = 0;
+      }
+      pages.push({ bytes, width: canvas.width, height: canvas.height, pageW, pageH, drawW, drawH, x, y });
+    }
+
+    const objects = []; // 1-origin。objects[i] が オブジェクト番号 i+1 の中身
+    const pageObjNums = [];
+    const firstPageObj = 3;
+    pages.forEach((_, i) => pageObjNums.push(firstPageObj + i * 3));
+
+    objects.push(ascii('<< /Type /Catalog /Pages 2 0 R >>'));
+    objects.push(ascii(`<< /Type /Pages /Kids [${pageObjNums.map((n) => `${n} 0 R`).join(' ')}] /Count ${pages.length} >>`));
+
+    pages.forEach((p, i) => {
+      const pageNum = firstPageObj + i * 3;
+      const contentNum = pageNum + 1;
+      const imageNum = pageNum + 2;
+      objects.push(
+        ascii(
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${p.pageW.toFixed(2)} ${p.pageH.toFixed(2)}] ` +
+            `/Resources << /XObject << /Im0 ${imageNum} 0 R >> >> /Contents ${contentNum} 0 R >>`
+        )
+      );
+      const content = `q\n${p.drawW.toFixed(2)} 0 0 ${p.drawH.toFixed(2)} ${p.x.toFixed(2)} ${p.y.toFixed(2)} cm\n/Im0 Do\nQ\n`;
+      objects.push(ascii(`<< /Length ${content.length} >>\nstream\n${content}endstream`));
+      objects.push({
+        head: ascii(
+          `<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} ` +
+            `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`
+        ),
+        binary: p.bytes,
+        tail: ascii('\nendstream'),
+      });
+    });
+
+    const parts = [ascii('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')];
+    let offset = parts[0].length;
+    const offsets = [];
+    objects.forEach((obj, i) => {
+      const num = i + 1;
+      offsets.push(offset);
+      const header = ascii(`${num} 0 obj\n`);
+      const footer = ascii('\nendobj\n');
+      const body = obj instanceof Uint8Array ? [obj] : [obj.head, obj.binary, obj.tail];
+      const chunk = concatBytes([header].concat(body, [footer]));
+      parts.push(chunk);
+      offset += chunk.length;
+    });
+
+    let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (const off of offsets) xref += `${pad10(off)} 00000 n \n`;
+    xref += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${offset}\n%%EOF\n`;
+    parts.push(ascii(xref));
+
+    return new Blob([concatBytes(parts)], { type: 'application/pdf' });
+  }
+
+  // ------------------------------------------------------------------- ZIP
+
+  const CRC_TABLE = (function () {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  /** 現在時刻を MS-DOS 形式(日付/時刻の 16bit 2 語)にする。 */
+  function dosDateTime(date) {
+    const year = Math.max(1980, date.getFullYear());
+    return {
+      time: (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1),
+      date: ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate(),
+    };
+  }
+
+  /** 無圧縮(store)の ZIP を組む。JPEG/PNG はもともと圧縮済みで、縮まないため。 */
+  async function buildZip(files) {
+    const encoder = new TextEncoder();
+    // 時刻を 0 のままにすると、Windows のエクスプローラで日付が不正な値になる
+    const stamp = dosDateTime(new Date());
+    const entries = [];
+    const chunks = [];
+    let offset = 0;
+
+    for (const file of files) {
+      const nameBytes = encoder.encode(file.name);
+      const data = new Uint8Array(await file.blob.arrayBuffer());
+      const crc = crc32(data);
+      const local = new Uint8Array(30 + nameBytes.length);
+      const dv = new DataView(local.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true);      // 展開に必要なバージョン
+      dv.setUint16(6, 0x0800, true);  // ファイル名は UTF-8(日本語ファイル名対策)
+      dv.setUint16(8, 0, true);       // 無圧縮
+      dv.setUint16(10, stamp.time, true);
+      dv.setUint16(12, stamp.date, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, data.length, true);
+      dv.setUint32(22, data.length, true);
+      dv.setUint16(26, nameBytes.length, true);
+      dv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      chunks.push(local, data);
+      entries.push({ nameBytes, crc, size: data.length, offset });
+      offset += local.length + data.length;
+    }
+
+    const centralStart = offset;
+    for (const e of entries) {
+      const central = new Uint8Array(46 + e.nameBytes.length);
+      const dv = new DataView(central.buffer);
+      dv.setUint32(0, 0x02014b50, true);
+      dv.setUint16(4, 20, true);
+      dv.setUint16(6, 20, true);
+      dv.setUint16(8, 0x0800, true);
+      dv.setUint16(10, 0, true);      // 無圧縮
+      dv.setUint16(12, stamp.time, true);
+      dv.setUint16(14, stamp.date, true);
+      dv.setUint32(16, e.crc, true);
+      dv.setUint32(20, e.size, true);
+      dv.setUint32(24, e.size, true);
+      dv.setUint16(28, e.nameBytes.length, true);
+      dv.setUint32(42, e.offset, true);
+      central.set(e.nameBytes, 46);
+      chunks.push(central);
+      offset += central.length;
+    }
+
+    const end = new Uint8Array(22);
+    const dv = new DataView(end.buffer);
+    dv.setUint32(0, 0x06054b50, true);
+    dv.setUint16(8, entries.length, true);
+    dv.setUint16(10, entries.length, true);
+    dv.setUint32(12, offset - centralStart, true);
+    dv.setUint32(16, centralStart, true);
+    chunks.push(end);
+
+    return new Blob(chunks, { type: 'application/zip' });
+  }
+
+  root.TICExport = {
+    canvasToBlob,
+    downloadBlob,
+    copyCanvasToClipboard,
+    buildPdf,
+    buildZip,
+    crc32,
+    dosDateTime,
+  };
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script>
+/*
+ * 教材画像クリーナー Pro — 画面の制御
+ */
+(function () {
+  'use strict';
+
+  const Core = window.TICCore;
+  const Pipeline = window.TICPipeline;
+  const Exporter = window.TICExport;
+
+  // スマホ写真は 4000px 超もあるが、A4 300dpi でも 2480×3508px。
+  // 解析(積分画像)のメモリと待ち時間の方が実害になるので、読み込み時に上限をかける。
+  const MAX_WORK_DIM = 3000;
+  const PREVIEW_MAX_DIM = 1400;
+  const STORAGE_KEY = 'tic-pro/settings';
+  const PRESET_KEY = 'tic-pro/custom-presets';
+
+  const state = {
+    items: [],
+    selectedId: null,
+    nextId: 1,
+    busy: false,
+  };
+
+  const el = {
+    dropzone: document.getElementById('dropzone'),
+    fileInput: document.getElementById('fileInput'),
+    fileList: document.getElementById('fileList'),
+    fileActions: document.getElementById('fileActions'),
+    fileCount: document.getElementById('fileCount'),
+    clearFiles: document.getElementById('clearFiles'),
+    form: document.getElementById('settingsForm'),
+    convert: document.getElementById('convertButton'),
+    status: document.getElementById('statusText'),
+    progress: document.getElementById('progress'),
+    progressBar: document.getElementById('progressBar'),
+    compareToggle: document.getElementById('compareToggle'),
+    previewArea: document.getElementById('previewArea'),
+    beforeCanvas: document.getElementById('beforeCanvas'),
+    afterCanvas: document.getElementById('afterCanvas'),
+    beforeMeta: document.getElementById('beforeMeta'),
+    afterMeta: document.getElementById('afterMeta'),
+    emptyNote: document.getElementById('emptyNote'),
+    reportList: document.getElementById('reportList'),
+    outputFormat: document.getElementById('outputFormat'),
+    qualityField: document.getElementById('qualityField'),
+    quality: document.getElementById('quality'),
+    qualityOut: document.getElementById('qualityOut'),
+    save: document.getElementById('saveButton'),
+    copy: document.getElementById('copyButton'),
+    saveAll: document.getElementById('saveAllButton'),
+    pdf: document.getElementById('pdfButton'),
+    merge: document.getElementById('mergeButton'),
+    print: document.getElementById('printButton'),
+    saveHint: document.getElementById('saveHint'),
+    editTools: document.getElementById('editTools'),
+    editCanvas: document.getElementById('editCanvas'),
+    editHint: document.getElementById('editHint'),
+    applyRegionAll: document.getElementById('applyRegionAll'),
+    customPresetSelect: document.getElementById('customPresetSelect'),
+    savePreset: document.getElementById('savePreset'),
+    deletePreset: document.getElementById('deletePreset'),
+  };
+
+  // ------------------------------------------------------------- プリセット
+
+  const BUILTIN_PRESETS = {
+    handout: {
+      label: '授業プリント用',
+      settings: {
+        autoCrop: false, keystone: false, trimMargin: true, deskew: true,
+        bw: true, bwMode: 'text', inkSave: false,
+        contrast: 10, brightness: 0,
+        resize: false, resizePreset: 'long1600',
+        paper: true, paperType: 'a4', paperOrientation: 'auto', paperMarginMm: 5, dpi: 200,
+      },
+    },
+    slide: {
+      label: 'スライド用',
+      settings: {
+        autoCrop: true, keystone: false, trimMargin: true, deskew: true,
+        bw: false, bwMode: 'photo', inkSave: false,
+        contrast: 8, brightness: 4,
+        resize: true, resizePreset: 'slide',
+        paper: false, paperType: 'a4', paperOrientation: 'auto', paperMarginMm: 5, dpi: 200,
+      },
+    },
+    ink: {
+      label: 'コピー節約用',
+      settings: {
+        autoCrop: false, keystone: false, trimMargin: true, deskew: true,
+        bw: true, bwMode: 'copy', inkSave: true, inkSaving: 0.6,
+        contrast: 0, brightness: 0,
+        resize: false, resizePreset: 'long1600',
+        paper: true, paperType: 'a4', paperOrientation: 'auto', paperMarginMm: 5, dpi: 200,
+      },
+    },
+    scan: {
+      label: '教科書スキャン風',
+      settings: {
+        autoCrop: true, keystone: true, trimMargin: true, deskew: true,
+        bw: true, bwMode: 'debg', inkSave: false,
+        contrast: 15, brightness: 0,
+        resize: false, resizePreset: 'long1600',
+        paper: false, paperType: 'a4', paperOrientation: 'auto', paperMarginMm: 5, dpi: 200,
+      },
+    },
+  };
+
+  function loadCustomPresets() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(PRESET_KEY) || '{}');
+      // "null" や配列が入っていても、そこで画面ごと止めない
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveCustomPresets(presets) {
+    try {
+      localStorage.setItem(PRESET_KEY, JSON.stringify(presets));
+    } catch (e) {
+      /* プライベートモードなどで保存できなくても機能自体は使える */
+    }
+  }
+
+  function refreshPresetSelect(selected) {
+    const presets = loadCustomPresets();
+    const names = Object.keys(presets);
+    el.customPresetSelect.innerHTML = '<option value="">保存したプリセット…</option>';
+    for (const name of names) {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      el.customPresetSelect.appendChild(opt);
+    }
+    el.customPresetSelect.value = selected && presets[selected] ? selected : '';
+    el.customPresetSelect.disabled = names.length === 0;
+    el.deletePreset.disabled = names.length === 0;
+  }
+
+  // --------------------------------------------------------------- 設定入出力
+
+  function readSettings() {
+    const f = el.form.elements;
+    return {
+      autoCrop: f.autoCrop.checked,
+      keystone: f.keystone.checked,
+      trimMargin: f.trimMargin.checked,
+      deskew: f.deskew.checked,
+      bw: f.bw.checked,
+      bwMode: f.bwMode.value,
+      inkSave: f.inkSave.checked,
+      inkSaving: Number(f.inkSaving.value) / 100,
+      contrast: Number(f.contrast.value),
+      brightness: Number(f.brightness.value),
+      resize: f.resize.checked,
+      resizePreset: f.resizePreset.value,
+      paper: f.paper.checked,
+      paperType: f.paperType.value,
+      paperOrientation: f.paperOrientation.value,
+      paperMarginMm: Number(f.paperMarginMm.value),
+      dpi: Number(f.dpi.value),
+    };
+  }
+
+  function writeSettings(s) {
+    const f = el.form.elements;
+    const set = (name, value) => {
+      const input = f[name];
+      if (!input || value === undefined) return;
+      if (input.type === 'checkbox') input.checked = !!value;
+      else input.value = String(value);
+    };
+    set('autoCrop', s.autoCrop);
+    set('keystone', s.keystone);
+    set('trimMargin', s.trimMargin);
+    set('deskew', s.deskew);
+    set('bw', s.bw);
+    set('bwMode', s.bwMode);
+    set('inkSave', s.inkSave);
+    if (s.inkSaving !== undefined) set('inkSaving', Math.round(s.inkSaving * 100));
+    set('contrast', s.contrast);
+    set('brightness', s.brightness);
+    set('resize', s.resize);
+    set('resizePreset', s.resizePreset);
+    set('paper', s.paper);
+    set('paperType', s.paperType);
+    set('paperOrientation', s.paperOrientation);
+    set('paperMarginMm', s.paperMarginMm);
+    set('dpi', s.dpi);
+    syncFormUi();
+  }
+
+  function persistSettings() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(readSettings()));
+    } catch (e) {
+      /* 保存できなくても動作に影響はない */
+    }
+  }
+
+  function restoreSettings() {
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    } catch (e) {
+      saved = null;
+    }
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) writeSettings(saved);
+    else syncFormUi();
+  }
+
+  /** チェックの状態に合わせて詳細設定の開閉と数値表示を合わせる。 */
+  function syncFormUi() {
+    const f = el.form.elements;
+    document.querySelectorAll('.sub').forEach((sub) => {
+      const owner = f[sub.dataset.sub];
+      sub.hidden = !(owner && owner.checked);
+    });
+    f.inkSavingOut.value = f.inkSaving.value;
+    f.contrastOut.value = f.contrast.value;
+    f.brightnessOut.value = f.brightness.value;
+    // インク節約は白黒最適化の代わりに効くので、同時選択時はモード指定を伏せる
+    const bwSub = document.querySelector('.sub[data-sub="bw"]');
+    if (bwSub && f.bw.checked) bwSub.hidden = f.inkSave.checked;
+
+    const current = JSON.stringify(readSettings());
+    document.querySelectorAll('.preset').forEach((btn) => {
+      const preset = BUILTIN_PRESETS[btn.dataset.preset];
+      const merged = JSON.stringify(Object.assign(readSettings(), preset.settings));
+      btn.classList.toggle('active', merged === current);
+    });
+  }
+
+  // ----------------------------------------------------------- 画像の読み込み
+
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(`${file.name} を読み込めませんでした`)); };
+      img.src = url;
+    });
+  }
+
+  /** 作業解像度の上限に収める。以降の処理と待ち時間がここで決まる。 */
+  function toWorkCanvas(img) {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    const source = Pipeline.canvasFromSource(img);
+    if (Math.max(w, h) <= MAX_WORK_DIM) return source;
+    const size = Core.fitSize(w, h, MAX_WORK_DIM, MAX_WORK_DIM, false);
+    return Pipeline.resizeCanvas(source, size.width, size.height);
+  }
+
+  async function addFiles(fileList) {
+    const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+    if (!files.length) return;
+    setStatus(`${files.length}枚を読み込み中…`);
+    for (const file of files) {
+      try {
+        const img = await loadImage(file);
+        const source = toWorkCanvas(img);
+        const id = state.nextId++;
+        state.items.push({
+          id,
+          name: file.name || `画像${id}.png`,
+          source,
+          thumb: makeThumb(source),
+          result: null,
+          report: null,
+          crop: null,
+          quad: null,
+        });
+      } catch (e) {
+        setStatus(e.message);
+      }
+    }
+    if (state.selectedId === null && state.items.length) state.selectedId = state.items[0].id;
+    renderFileList();
+    renderPreview();
+    updateButtons();
+    setStatus(`${state.items.length}枚を読み込みました。加工メニューを選んで「教材画像に変換」を押してください。`);
+  }
+
+  function makeThumb(canvas) {
+    const size = Core.fitSize(canvas.width, canvas.height, 84, 84, false);
+    const thumb = Pipeline.resizeCanvas(canvas, size.width, size.height);
+    return thumb.toDataURL('image/jpeg', 0.7);
+  }
+
+  // ------------------------------------------------------------------- 描画
+
+  function renderFileList() {
+    const scroll = el.fileList.scrollTop;
+    el.fileList.innerHTML = '';
+    for (const item of state.items) {
+      const li = document.createElement('li');
+      li.className = 'file-item' + (item.id === state.selectedId ? ' selected' : '');
+      li.tabIndex = 0;
+
+      const img = document.createElement('img');
+      img.src = item.thumb;
+      img.alt = '';
+
+      const name = document.createElement('span');
+      name.className = 'file-name';
+      name.textContent = item.name;
+      name.title = item.name;
+
+      const stateLabel = document.createElement('span');
+      stateLabel.className = 'file-state' + (item.result ? ' done' : '');
+      const region = item.quad ? '四隅指定' : item.crop ? '範囲指定' : '';
+      stateLabel.textContent = (item.result ? '変換済' : '未変換') + (region ? ` / ${region}` : '');
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'file-remove';
+      remove.textContent = '×';
+      remove.title = 'この画像を外す';
+      remove.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        removeItem(item.id);
+      });
+
+      li.append(img, name, stateLabel, remove);
+      const select = () => {
+        state.selectedId = item.id;
+        renderFileList();
+        renderPreview();
+        updateButtons();
+      };
+      li.addEventListener('click', select);
+      li.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(); }
+      });
+      el.fileList.appendChild(li);
+    }
+    el.fileList.scrollTop = scroll;
+    el.fileActions.classList.toggle('hidden', state.items.length === 0);
+    el.fileCount.textContent = state.items.length ? `${state.items.length}枚` : '';
+  }
+
+  function removeItem(id) {
+    state.items = state.items.filter((i) => i.id !== id);
+    if (state.selectedId === id) state.selectedId = state.items.length ? state.items[0].id : null;
+    renderFileList();
+    renderPreview();
+    updateButtons();
+  }
+
+  function selectedItem() {
+    return state.items.find((i) => i.id === state.selectedId) || null;
+  }
+
+  function drawPreview(target, canvas) {
+    const ctx = target.getContext('2d');
+    if (!canvas) {
+      target.width = target.height = 1;
+      ctx.clearRect(0, 0, 1, 1);
+      return;
+    }
+    const size = Core.fitSize(canvas.width, canvas.height, PREVIEW_MAX_DIM, PREVIEW_MAX_DIM, false);
+    target.width = size.width;
+    target.height = size.height;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(canvas, 0, 0, size.width, size.height);
+  }
+
+  function renderPreview() {
+    const item = selectedItem();
+    el.emptyNote.classList.toggle('hidden', !!item);
+    el.previewArea.classList.toggle('hidden', !item);
+    el.reportList.innerHTML = '';
+
+    if (!item) {
+      drawPreview(el.beforeCanvas, null);
+      drawPreview(el.afterCanvas, null);
+      el.beforeMeta.textContent = '—';
+      el.afterMeta.textContent = '—';
+      renderEditLayer();
+      return;
+    }
+
+    drawPreview(el.beforeCanvas, item.source);
+    el.beforeMeta.textContent = `${item.source.width} × ${item.source.height} px`;
+
+    if (item.result) {
+      drawPreview(el.afterCanvas, item.result);
+      const mm = describeMm(item.result, readSettings());
+      el.afterMeta.textContent = `${item.result.width} × ${item.result.height} px${mm}`;
+      for (const step of item.report.steps) {
+        const li = document.createElement('li');
+        li.textContent = step;
+        el.reportList.appendChild(li);
+      }
+      if (!item.report.steps.length) {
+        const li = document.createElement('li');
+        li.textContent = '加工なし(元のまま)';
+        el.reportList.appendChild(li);
+      }
+    } else {
+      drawPreview(el.afterCanvas, null);
+      el.afterMeta.textContent = '未変換';
+    }
+    renderEditLayer();
+  }
+
+  // ------------------------------------------------- 切り出し範囲の手動指定
+  // 範囲は画像に対する 0..1 の相対座標で持つ。プレビューの表示倍率や
+  // 画面の大きさが変わっても、同じ場所を指し続けるため。
+
+  const HANDLE_RADIUS = 16; // 掴める距離(プレビュー画素)。指でも掴めるよう広め
+  const MIN_CROP = 0.03;    // これ以上は小さくしない
+  const CROP_HANDLES = [
+    { id: 'nw', fx: 0, fy: 0 }, { id: 'n', fx: 0.5, fy: 0 }, { id: 'ne', fx: 1, fy: 0 },
+    { id: 'e', fx: 1, fy: 0.5 }, { id: 'se', fx: 1, fy: 1 }, { id: 's', fx: 0.5, fy: 1 },
+    { id: 'sw', fx: 0, fy: 1 }, { id: 'w', fx: 0, fy: 0.5 },
+  ];
+
+  let drag = null;
+
+  /** 選択中の画像の指定から、いまのモードを決める。 */
+  function currentMode() {
+    const item = selectedItem();
+    if (!item) return 'none';
+    if (item.quad) return 'quad';
+    if (item.crop) return 'crop';
+    return 'none';
+  }
+
+  /** 範囲指定の初期値。自動検出の結果から始めると、微調整だけで済む。 */
+  function defaultCrop(item) {
+    const data = Pipeline.getImageData(item.source);
+    const rect = Core.contentBounds(Core.toGray(data), data.width, data.height);
+    const full = rect.width >= data.width * 0.98 && rect.height >= data.height * 0.98;
+    if (full) return { x: 0.08, y: 0.08, width: 0.84, height: 0.84 };
+    return {
+      x: rect.x / data.width,
+      y: rect.y / data.height,
+      width: rect.width / data.width,
+      height: rect.height / data.height,
+    };
+  }
+
+  function defaultQuad(item) {
+    const data = Pipeline.getImageData(item.source);
+    const quad = Core.detectPageQuad(Core.toGray(data), data.width, data.height);
+    if (quad) return quad.map((p) => ({ x: p.x / data.width, y: p.y / data.height }));
+    return [{ x: 0.08, y: 0.08 }, { x: 0.92, y: 0.08 }, { x: 0.92, y: 0.92 }, { x: 0.08, y: 0.92 }];
+  }
+
+  function setMode(mode) {
+    const item = selectedItem();
+    if (!item) return;
+    if (mode === 'crop') {
+      item.crop = item.crop || defaultCrop(item);
+      item.quad = null;
+    } else if (mode === 'quad') {
+      item.quad = item.quad || defaultQuad(item);
+      item.crop = null;
+    } else {
+      item.crop = null;
+      item.quad = null;
+    }
+    if (mode !== 'none') el.compareToggle.checked = true; // 加工前が見えないと調整できない
+    el.previewArea.classList.toggle('single', !el.compareToggle.checked);
+    renderFileList();
+    renderPreview();
+  }
+
+  function renderEditLayer() {
+    const item = selectedItem();
+    const mode = currentMode();
+    const canvas = el.editCanvas;
+
+    document.querySelectorAll('.mode').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mode === mode);
+      btn.disabled = !item;
+    });
+    el.applyRegionAll.disabled = !item || mode === 'none' || state.items.length < 2;
+
+    const visible = !!item && mode !== 'none' && el.compareToggle.checked;
+    canvas.hidden = !visible;
+    if (!visible) return;
+
+    canvas.width = el.beforeCanvas.width;
+    canvas.height = el.beforeCanvas.height;
+    const w = canvas.width, h = canvas.height;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.lineWidth = Math.max(2, w / 400);
+    ctx.strokeStyle = '#1f6feb';
+    ctx.fillStyle = 'rgba(10, 22, 40, .45)';
+
+    if (mode === 'crop') {
+      const r = item.crop;
+      const x = r.x * w, y = r.y * h, cw = r.width * w, ch = r.height * h;
+      // 外側を暗くして、残る範囲を分かりやすくする
+      ctx.fillRect(0, 0, w, y);
+      ctx.fillRect(0, y + ch, w, h - y - ch);
+      ctx.fillRect(0, y, x, ch);
+      ctx.fillRect(x + cw, y, w - x - cw, ch);
+      ctx.strokeRect(x, y, cw, ch);
+      for (const handle of CROP_HANDLES) {
+        drawHandle(ctx, x + cw * handle.fx, y + ch * handle.fy, w);
+      }
+    } else {
+      const pts = item.quad.map((p) => ({ x: p.x * w, y: p.y * h }));
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.fill('evenodd');
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.stroke();
+      for (const p of pts) drawHandle(ctx, p.x, p.y, w);
+    }
+  }
+
+  function drawHandle(ctx, x, y, width) {
+    const r = Math.max(5, width / 90);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(10, 22, 40, .45)';
+  }
+
+  /** 画面座標をプレビュー画素の座標に直す。 */
+  function pointerPos(ev) {
+    const rect = el.editCanvas.getBoundingClientRect();
+    return {
+      x: ((ev.clientX - rect.left) / rect.width) * el.editCanvas.width,
+      y: ((ev.clientY - rect.top) / rect.height) * el.editCanvas.height,
+    };
+  }
+
+  function onEditPointerDown(ev) {
+    const item = selectedItem();
+    const mode = currentMode();
+    if (!item || mode === 'none') return;
+    const w = el.editCanvas.width, h = el.editCanvas.height;
+    const p = pointerPos(ev);
+    const reach = HANDLE_RADIUS * (w / el.editCanvas.getBoundingClientRect().width || 1);
+
+    if (mode === 'crop') {
+      const r = item.crop;
+      const x = r.x * w, y = r.y * h, cw = r.width * w, ch = r.height * h;
+      let picked = null;
+      for (const handle of CROP_HANDLES) {
+        const hx = x + cw * handle.fx, hy = y + ch * handle.fy;
+        if (Math.hypot(p.x - hx, p.y - hy) <= reach) { picked = handle.id; break; }
+      }
+      if (picked) drag = { type: 'crop-handle', id: picked };
+      else if (p.x > x && p.x < x + cw && p.y > y && p.y < y + ch) {
+        drag = { type: 'crop-move', dx: p.x - x, dy: p.y - y };
+      } else {
+        drag = { type: 'crop-new', ox: p.x, oy: p.y }; // 何も無いところからは引き直し
+      }
+    } else {
+      let nearest = -1, best = Infinity;
+      item.quad.forEach((q, i) => {
+        const d = Math.hypot(p.x - q.x * w, p.y - q.y * h);
+        if (d < best) { best = d; nearest = i; }
+      });
+      if (best > reach * 2) return; // 遠すぎるときは何もしない(誤操作防止)
+      drag = { type: 'quad', index: nearest };
+    }
+    el.editCanvas.setPointerCapture(ev.pointerId);
+    onEditPointerMove(ev);
+  }
+
+  function onEditPointerMove(ev) {
+    if (!drag) return;
+    const item = selectedItem();
+    if (!item) return;
+    ev.preventDefault();
+    const w = el.editCanvas.width, h = el.editCanvas.height;
+    const p = pointerPos(ev);
+    const nx = Math.max(0, Math.min(1, p.x / w));
+    const ny = Math.max(0, Math.min(1, p.y / h));
+
+    if (drag.type === 'quad') {
+      item.quad[drag.index] = { x: nx, y: ny };
+    } else if (drag.type === 'crop-move') {
+      const r = item.crop;
+      r.x = Math.max(0, Math.min(1 - r.width, (p.x - drag.dx) / w));
+      r.y = Math.max(0, Math.min(1 - r.height, (p.y - drag.dy) / h));
+    } else if (drag.type === 'crop-new') {
+      const x0 = Math.max(0, Math.min(1, drag.ox / w)), y0 = Math.max(0, Math.min(1, drag.oy / h));
+      item.crop = {
+        x: Math.min(x0, nx),
+        y: Math.min(y0, ny),
+        width: Math.max(MIN_CROP, Math.abs(nx - x0)),
+        height: Math.max(MIN_CROP, Math.abs(ny - y0)),
+      };
+    } else {
+      const r = item.crop;
+      let left = r.x, top = r.y, right = r.x + r.width, bottom = r.y + r.height;
+      if (drag.id.includes('n')) top = Math.min(ny, bottom - MIN_CROP);
+      if (drag.id.includes('s')) bottom = Math.max(ny, top + MIN_CROP);
+      if (drag.id.includes('w')) left = Math.min(nx, right - MIN_CROP);
+      if (drag.id.includes('e')) right = Math.max(nx, left + MIN_CROP);
+      item.crop = { x: left, y: top, width: right - left, height: bottom - top };
+    }
+    renderEditLayer();
+  }
+
+  function onEditPointerUp(ev) {
+    if (!drag) return;
+    drag = null;
+    if (el.editCanvas.hasPointerCapture(ev.pointerId)) el.editCanvas.releasePointerCapture(ev.pointerId);
+    renderFileList();
+    if (state.items.some((i) => i.result)) {
+      setStatus('範囲を変えました。もう一度「教材画像に変換」を押すと反映されます。');
+    }
+  }
+
+  function applyRegionToAll() {
+    const item = selectedItem();
+    if (!item) return;
+    const copyRect = (r) => (r ? Object.assign({}, r) : null);
+    const copyQuad = (q) => (q ? q.map((p) => ({ x: p.x, y: p.y })) : null);
+    for (const other of state.items) {
+      if (other === item) continue;
+      other.crop = copyRect(item.crop);
+      other.quad = copyQuad(item.quad);
+    }
+    renderFileList();
+    setStatus(`同じ範囲を ${state.items.length}枚すべてに適用しました。`);
+  }
+
+  function describeMm(canvas, settings) {
+    if (!settings.paper) return '';
+    const dpi = settings.dpi || 200;
+    const w = ((canvas.width / dpi) * 25.4).toFixed(0);
+    const h = ((canvas.height / dpi) * 25.4).toFixed(0);
+    return ` (約${w}×${h}mm / ${dpi}dpi)`;
+  }
+
+  function setStatus(text) {
+    el.status.textContent = text;
+  }
+
+  function updateButtons() {
+    const hasItems = state.items.length > 0;
+    const converted = state.items.filter((i) => i.result);
+    const current = selectedItem();
+    el.convert.disabled = !hasItems || state.busy;
+    el.save.disabled = !(current && current.result) || state.busy;
+    el.copy.disabled = !(current && current.result) || state.busy;
+    el.print.disabled = !(current && current.result) || state.busy;
+    el.saveAll.disabled = converted.length < 1 || state.busy;
+    el.pdf.disabled = converted.length < 1 || state.busy;
+    el.merge.disabled = converted.length < 2 || state.busy;
+    el.saveHint.textContent = converted.length
+      ? `変換済み ${converted.length}枚 / 全${state.items.length}枚`
+      : '変換すると保存できます。';
+  }
+
+  // ------------------------------------------------------------------- 変換
+
+  function nextFrame() {
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  async function convertAll() {
+    if (state.busy || !state.items.length) return;
+    state.busy = true;
+    updateButtons();
+    const settings = readSettings();
+    persistSettings();
+    el.progress.classList.remove('hidden');
+
+    const started = performance.now();
+    // 変換中に画像を消されても崩れないよう、対象をここで固定する
+    const queue = state.items.slice();
+    let done = 0;
+    try {
+      for (let i = 0; i < queue.length; i++) {
+        const item = queue[i];
+        if (!state.items.includes(item)) continue; // 途中で外された
+        setStatus(`変換中… (${i + 1}/${queue.length}) ${item.name}`);
+        el.progressBar.style.width = `${(i / queue.length) * 100}%`;
+        await nextFrame(); // 表示を更新してから重い処理に入る
+        try {
+          const out = Pipeline.process(item.source, settings, { crop: item.crop, quad: item.quad });
+          item.result = out.canvas;
+          item.report = out.report;
+        } catch (e) {
+          item.result = null;
+          item.report = null;
+          setStatus(`${item.name} の変換に失敗しました: ${e.message}`);
+        }
+        done++;
+        renderFileList();
+        if (item.id === state.selectedId) renderPreview();
+      }
+      el.progressBar.style.width = '100%';
+      const sec = ((performance.now() - started) / 1000).toFixed(1);
+      setStatus(`${done}枚を変換しました (${sec}秒)。`);
+    } finally {
+      // ここを通らないと、以後すべてのボタンが押せないまま固まる
+      state.busy = false;
+      renderPreview();
+      updateButtons();
+      setTimeout(() => {
+        el.progress.classList.add('hidden');
+        el.progressBar.style.width = '0';
+      }, 600);
+    }
+  }
+
+  // ------------------------------------------------------------------- 保存
+
+  function outputInfo() {
+    const type = el.outputFormat.value;
+    return {
+      type,
+      quality: type === 'image/jpeg' ? Number(el.quality.value) / 100 : undefined,
+      ext: type === 'image/jpeg' ? 'jpg' : 'png',
+    };
+  }
+
+  function outputName(item, ext) {
+    const base = (item.name || '教材画像').replace(/\.[^.]+$/, '');
+    return `${base}_教材.${ext}`;
+  }
+
+  async function saveCurrent() {
+    const item = selectedItem();
+    if (!item || !item.result) return;
+    const out = outputInfo();
+    try {
+      const blob = await Exporter.canvasToBlob(item.result, out.type, out.quality);
+      Exporter.downloadBlob(blob, outputName(item, out.ext));
+      setStatus(`${outputName(item, out.ext)} を保存しました。`);
+    } catch (e) {
+      setStatus(`保存できませんでした: ${e.message}`);
+    }
+  }
+
+  async function copyCurrent() {
+    const item = selectedItem();
+    if (!item || !item.result) return;
+    try {
+      await Exporter.copyCanvasToClipboard(item.result);
+      setStatus('画像をコピーしました。PowerPoint や Word に貼り付けられます。');
+    } catch (e) {
+      setStatus(`コピーできませんでした: ${e.message}(保存してから貼り付けてください)`);
+    }
+  }
+
+  async function saveAll() {
+    const converted = state.items.filter((i) => i.result);
+    if (!converted.length) return;
+    state.busy = true;
+    updateButtons();
+    setStatus('ZIP を作成中…');
+    const out = outputInfo();
+    try {
+      const files = [];
+      const used = new Set();
+      for (const item of converted) {
+        let name = outputName(item, out.ext);
+        let n = 2;
+        while (used.has(name)) name = outputName(item, out.ext).replace(/\.(\w+)$/, `_${n++}.$1`);
+        used.add(name);
+        files.push({ name, blob: await Exporter.canvasToBlob(item.result, out.type, out.quality) });
+      }
+      const zip = await Exporter.buildZip(files);
+      Exporter.downloadBlob(zip, `教材画像_${stamp()}.zip`);
+      setStatus(`${files.length}枚を ZIP で保存しました。`);
+    } catch (e) {
+      setStatus(`ZIP を作れませんでした: ${e.message}`);
+    } finally {
+      state.busy = false;
+      updateButtons();
+    }
+  }
+
+  async function exportPdf() {
+    const converted = state.items.filter((i) => i.result);
+    if (!converted.length) return;
+    state.busy = true;
+    updateButtons();
+    setStatus('PDF を作成中…');
+    const s = readSettings();
+    try {
+      const blob = await Exporter.buildPdf(converted.map((i) => i.result), {
+        paper: s.paperType,
+        marginMm: s.paper ? 0 : s.paperMarginMm, // すでに用紙化済みならそのまま全面に載せる
+        orientation: s.paperOrientation,
+        quality: 0.92,
+      });
+      Exporter.downloadBlob(blob, `教材資料_${stamp()}.pdf`);
+      setStatus(`${converted.length}ページの PDF を保存しました。`);
+    } catch (e) {
+      setStatus(`PDF を作れませんでした: ${e.message}`);
+    } finally {
+      state.busy = false;
+      updateButtons();
+    }
+  }
+
+  function mergeAll() {
+    const converted = state.items.filter((i) => i.result);
+    if (converted.length < 2) return;
+    const merged = Pipeline.concatVertical(converted.map((i) => i.result), { gap: 24 });
+    const item = {
+      id: state.nextId++,
+      name: `結合_${converted.length}枚.png`,
+      source: merged,
+      thumb: makeThumb(merged),
+      result: merged,
+      crop: null,
+      quad: null,
+      report: { steps: [`${converted.length}枚を縦に結合`], deskewAngle: 0, cropped: false, trimmed: false },
+    };
+    state.items.push(item);
+    state.selectedId = item.id;
+    renderFileList();
+    renderPreview();
+    updateButtons();
+    setStatus('結合しました。1枚の資料として保存できます。');
+  }
+
+  function stamp() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+  }
+
+  // --------------------------------------------------------------- イベント
+
+  el.dropzone.addEventListener('click', () => el.fileInput.click());
+  el.dropzone.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.fileInput.click(); }
+  });
+  el.fileInput.addEventListener('change', () => {
+    addFiles(el.fileInput.files);
+    el.fileInput.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach((type) => {
+    el.dropzone.addEventListener(type, (ev) => {
+      ev.preventDefault();
+      el.dropzone.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach((type) => {
+    el.dropzone.addEventListener(type, (ev) => {
+      ev.preventDefault();
+      el.dropzone.classList.remove('dragover');
+    });
+  });
+  // 落とす場所は枠の中でも外でもよいので、受け口はページ全体の1か所だけにする。
+  // 枠にも同じ処理を付けると、枠に落としたときイベントが両方に届いて二重に読み込まれる。
+  window.addEventListener('dragover', (ev) => ev.preventDefault());
+  window.addEventListener('drop', (ev) => {
+    ev.preventDefault();
+    el.dropzone.classList.remove('dragover');
+    if (ev.dataTransfer && ev.dataTransfer.files.length) addFiles(ev.dataTransfer.files);
+  });
+
+  window.addEventListener('paste', (ev) => {
+    const files = ev.clipboardData && ev.clipboardData.files;
+    if (files && files.length) addFiles(files);
+  });
+
+  el.clearFiles.addEventListener('click', () => {
+    state.items = [];
+    state.selectedId = null;
+    renderFileList();
+    renderPreview();
+    updateButtons();
+    setStatus('画像を読み込むと変換できます。');
+  });
+
+  // 変換済みのまま設定だけ変えると、保存されるのは古い画像になる。そこだけ知らせる。
+  function noteSettingsChanged() {
+    syncFormUi();
+    persistSettings();
+    if (!state.busy && state.items.some((i) => i.result)) {
+      setStatus('設定を変えました。もう一度「教材画像に変換」を押すと反映されます。');
+    }
+  }
+  el.form.addEventListener('input', noteSettingsChanged);
+  el.form.addEventListener('change', noteSettingsChanged);
+
+  document.querySelectorAll('.preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = BUILTIN_PRESETS[btn.dataset.preset];
+      if (!preset) return;
+      writeSettings(preset.settings);
+      persistSettings();
+      setStatus(`プリセット「${preset.label}」を適用しました。`);
+    });
+  });
+
+  el.savePreset.addEventListener('click', () => {
+    const name = window.prompt('プリセット名を入力してください', '自分の設定');
+    if (!name) return;
+    const presets = loadCustomPresets();
+    presets[name] = readSettings();
+    saveCustomPresets(presets);
+    refreshPresetSelect(name);
+    setStatus(`プリセット「${name}」を保存しました。`);
+  });
+
+  el.customPresetSelect.addEventListener('change', () => {
+    const name = el.customPresetSelect.value;
+    if (!name) return;
+    const presets = loadCustomPresets();
+    if (presets[name]) {
+      writeSettings(presets[name]);
+      persistSettings();
+      setStatus(`プリセット「${name}」を適用しました。`);
+    }
+  });
+
+  el.deletePreset.addEventListener('click', () => {
+    const name = el.customPresetSelect.value;
+    if (!name) return;
+    const presets = loadCustomPresets();
+    delete presets[name];
+    saveCustomPresets(presets);
+    refreshPresetSelect('');
+    setStatus(`プリセット「${name}」を削除しました。`);
+  });
+
+  el.convert.addEventListener('click', convertAll);
+  el.save.addEventListener('click', saveCurrent);
+  el.copy.addEventListener('click', copyCurrent);
+  el.saveAll.addEventListener('click', saveAll);
+  el.pdf.addEventListener('click', exportPdf);
+  el.merge.addEventListener('click', mergeAll);
+  el.print.addEventListener('click', () => window.print());
+
+  el.compareToggle.addEventListener('change', () => {
+    el.previewArea.classList.toggle('single', !el.compareToggle.checked);
+    renderEditLayer();
+  });
+
+  document.querySelectorAll('.mode').forEach((btn) => {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+  });
+  el.applyRegionAll.addEventListener('click', applyRegionToAll);
+  el.editCanvas.addEventListener('pointerdown', onEditPointerDown);
+  el.editCanvas.addEventListener('pointermove', onEditPointerMove);
+  el.editCanvas.addEventListener('pointerup', onEditPointerUp);
+  el.editCanvas.addEventListener('pointercancel', onEditPointerUp);
+
+  el.outputFormat.addEventListener('change', () => {
+    el.qualityField.hidden = el.outputFormat.value !== 'image/jpeg';
+  });
+  el.quality.addEventListener('input', () => {
+    el.qualityOut.value = el.quality.value;
+  });
+
+  // ------------------------------------------------------------------- 初期化
+
+  restoreSettings();
+  refreshPresetSelect('');
+  renderFileList();
+  renderPreview();
+  updateButtons();
+})();
+</script>
+</body>
+</html>

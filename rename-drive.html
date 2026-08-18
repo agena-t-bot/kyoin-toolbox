@@ -1,0 +1,3090 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <title>ファイル整理メーカー Re:name</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8" />
+    <!-- このファイルは apps/rename から自動生成しています。直接編集しないでください。
+     直すときは apps/rename/styles.css を直し、node tools/build-gas.js を実行します。 -->
+<style>
+/* ファイル整理メーカー Re:name — スタイル
+   教室のプロジェクターでも読めるよう、文字は大きめ・コントラスト高めにする。 */
+
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --border: #d8dee9;
+  --text: #1c2430;
+  --muted: #5c6879;
+  --accent: #1a5fd0;
+  --on-accent: #ffffff;
+  --accent-weak: #e8f0ff;
+  --danger: #b3261e;
+  --warn: #8a5300;
+  --warn-weak: #fff4e0;
+  --ok: #1a7f4b;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(20, 30, 50, 0.06), 0 6px 18px rgba(20, 30, 50, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10151d;
+    --surface: #19202a;
+    --border: #2d3644;
+    --text: #e8edf5;
+    --muted: #9aa7b8;
+    --accent: #6ea8ff;
+    --on-accent: #0e1622;
+    --accent-weak: #1b2b45;
+    --danger: #ff8a80;
+    --warn: #ffcf70;
+    --warn-weak: #33280f;
+    --ok: #6ede9f;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.3);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+    "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ヘッダー */
+.site-header {
+  background: linear-gradient(180deg, var(--accent-weak), transparent);
+  padding: 28px 0 8px;
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: 0.02em;
+}
+
+.brand {
+  color: var(--accent);
+}
+
+.tagline {
+  margin: 4px 0 12px;
+  color: var(--muted);
+}
+
+.safety {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+
+/* カード */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.95rem;
+}
+
+/* ドロップゾーン */
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 26px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.dropzone:hover,
+.dropzone:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-weak);
+  outline: none;
+}
+
+.dropzone.is-over {
+  border-color: var(--accent);
+  background: var(--accent-weak);
+}
+
+.dropzone-main {
+  margin: 0 0 4px;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.dropzone-sub,
+.dropzone-note {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* ボタン */
+.btn {
+  display: inline-block;
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+  color: var(--on-accent);
+}
+
+.btn-lg {
+  padding: 14px 22px;
+  font-size: 1.05rem;
+  width: 100%;
+}
+
+.btn-quiet {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ファイル一覧 */
+.filelist-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0 6px;
+}
+
+.count {
+  margin: 0;
+  font-weight: 600;
+}
+
+.filelist-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.inline {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.filelist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.filelist:empty {
+  display: none;
+}
+
+.filelist li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.filelist li:last-child {
+  border-bottom: none;
+}
+
+.filelist li.is-off .fname {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.fname {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fsize {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.row-btn {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  line-height: 1;
+  cursor: pointer;
+  font: inherit;
+}
+
+.row-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* タブ */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/* フォーム */
+.field {
+  border: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: block;
+}
+
+fieldset.field {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+legend,
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0;
+  display: block;
+  margin-bottom: 6px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.grid2,
+.grid3 {
+  display: grid;
+  gap: 12px;
+}
+
+.grid2 {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.grid3 {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.sub {
+  display: block;
+}
+
+.parts {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.check-legend {
+  font-weight: 600;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+}
+
+.hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+code {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 0.85em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.chip.is-active {
+  background: var(--accent-weak);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.replace-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.arrow {
+  color: var(--muted);
+}
+
+/* チェックを外した設定は薄くして操作できないようにする */
+.is-off-options {
+  opacity: 0.45;
+}
+
+/* プレビュー */
+.summary {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.summary.has-warning {
+  color: var(--warn);
+  background: var(--warn-weak);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.preview {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.preview li {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.preview li:last-child {
+  border-bottom: none;
+}
+
+.preview .from {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.preview .to {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.preview .to.is-same {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.preview .more {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 10px 0 2px;
+}
+
+.preview .warn {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--warn);
+  font-size: 0.8rem;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 14px 2px;
+  margin: 0;
+}
+
+/* 保存 */
+.zipname {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zipname .suffix {
+  color: var(--muted);
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.status {
+  margin: 12px 0 0;
+  min-height: 1.5em;
+  font-size: 0.9rem;
+}
+
+.status.is-error {
+  color: var(--danger);
+}
+
+.status.is-done {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.site-footer {
+  color: var(--muted);
+  font-size: 0.82rem;
+  padding-bottom: 32px;
+}
+
+@media (max-width: 560px) {
+  .preview li {
+    grid-template-columns: 1fr;
+  }
+  .preview .sep {
+    display: none;
+  }
+  .preview .to::before {
+    content: "↓ ";
+    color: var(--muted);
+  }
+}
+</style>
+    <!-- Apps Script 版だけで使う見た目。共通部分は styles.html にある。 -->
+<style>
+  /* Apps Script はページを iframe の中に表示するので、余白を自前で確保する。 */
+  body {
+    padding-bottom: 24px;
+  }
+
+  .folder-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .folder-row input {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .folder-row .btn {
+    white-space: nowrap;
+  }
+
+  .folder-info {
+    margin: 10px 0 0;
+    font-size: 0.9rem;
+  }
+
+  .folder-info.is-loaded {
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  .folder-info.is-error {
+    color: var(--danger);
+  }
+
+  .errors {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+  }
+
+  .errors:empty {
+    display: none;
+  }
+
+  .errors li {
+    color: var(--danger);
+    font-size: 0.85rem;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+  }
+
+  .actions .btn-quiet {
+    margin-top: 8px;
+    width: 100%;
+  }
+
+  #manual-download {
+    margin: 10px 0 0;
+    font-size: 0.9rem;
+  }
+
+  /* 変更が終わった行は、結果が一目で分かるようにする。 */
+  .preview li.is-done .to {
+    color: var(--ok);
+  }
+
+  .preview li.is-failed .to {
+    color: var(--danger);
+    text-decoration: line-through;
+  }
+</style>
+  </head>
+  <!-- ファイル整理メーカー Re:name — これ 1 枚だけで動きます。
+       Google ドライブのファイル名を変えるには、OAuth クライアント ID の作成と、
+       https（または http://localhost）での配置が必要です。
+       「このパソコン」タブだけなら、このファイルを開くだけで使えます。 -->
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <h1>ファイル整理メーカー <span class="brand">Re:name</span></h1>
+        <p class="tagline">大量のファイル整理を、数分から数秒へ。</p>
+        <p class="safety" role="note">
+          <span aria-hidden="true">🔒</span>
+          扱うのはファイル名だけです。中身は読み取らず、外部へも送りません。
+        </p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- ⓪ 整理する場所 -->
+      <section class="card" aria-labelledby="step0">
+        <h2 id="step0"><span class="step">①</span> ファイルを選択</h2>
+
+        <div class="tabs" role="tablist" aria-label="整理する場所">
+          <button type="button" class="tab is-active" role="tab" aria-selected="true"
+                  id="tab-drive" aria-controls="panel-drive" data-source="drive">
+            Google ドライブ
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false"
+                  id="tab-local" aria-controls="panel-local" data-source="local">
+            このパソコン
+          </button>
+        </div>
+
+        <!-- ドライブのフォルダを読み込む -->
+        <div id="panel-drive" class="panel" role="tabpanel" aria-labelledby="tab-drive">
+          <!-- Apps Script 版では空。1 枚の HTML 版はここに Google 連携の設定が入る。 -->
+          <!-- Google と連携するための設定欄。Apps Script 版には無い（あちらは Google が面倒を見るため）。 -->
+<fieldset class="field">
+  <legend>Google との連携</legend>
+  <div class="folder-row">
+    <input id="client-id" type="text" autocomplete="off" spellcheck="false"
+           placeholder="OAuth クライアント ID（…apps.googleusercontent.com）" />
+    <button type="button" class="btn btn-primary" id="connect-google">Google と連携</button>
+  </div>
+  <span class="hint">
+    クライアント ID はこの端末のブラウザにだけ保存され、どこにも送りません。
+    作り方はこのファイルに付いている説明（README）をご覧ください。
+  </span>
+  <p id="auth-info" class="folder-info"></p>
+</fieldset>
+          <label class="field">
+            <span class="label">フォルダの URL</span>
+            <div class="folder-row">
+              <input id="folder-input" type="text"
+                     placeholder="https://drive.google.com/drive/folders/… （マイドライブ直下なら空欄）" />
+              <button type="button" class="btn btn-primary" id="load-folder">読み込む</button>
+            </div>
+            <span class="hint">
+              ドライブでフォルダを開き、アドレス欄の URL をそのまま貼り付けます。
+              フォルダの中のファイルだけを読み込みます（サブフォルダの中は対象外）。
+            </span>
+          </label>
+          <p id="folder-info" class="folder-info"></p>
+        </div>
+
+        <!-- パソコンのファイルを選ぶ -->
+        <div id="panel-local" class="panel" role="tabpanel" aria-labelledby="tab-local" hidden>
+          <div id="dropzone" class="dropzone" tabindex="0" role="button"
+               aria-label="ファイルを追加。クリックして選択するか、ここにドラッグ＆ドロップします。">
+            <p class="dropzone-main">ここにファイルをドラッグ＆ドロップ</p>
+            <p class="dropzone-sub">または</p>
+            <span class="btn btn-primary">ファイルを追加</span>
+            <p class="dropzone-note">写真 (JPG/PNG) ・PDF・Word・Excel・PowerPoint など</p>
+            <input id="file-input" type="file" multiple hidden />
+          </div>
+        </div>
+
+        <div class="filelist-head">
+          <p class="count" id="file-count" aria-live="polite">ファイルは選ばれていません</p>
+          <div class="filelist-tools">
+            <label class="inline">
+              並び順
+              <select id="sort-mode">
+                <option value="manual">読み込んだ順</option>
+                <option value="name">名前順</option>
+                <option value="date">日付順（古い順）</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-quiet" id="select-all">すべて選択</button>
+            <button type="button" class="btn btn-quiet" id="select-none">すべて解除</button>
+            <button type="button" class="btn btn-quiet" id="clear-files">クリア</button>
+          </div>
+        </div>
+
+        <ul id="file-list" class="filelist"></ul>
+      </section>
+
+      <!-- ② 名前変更設定 -->
+      <section class="card" aria-labelledby="step2">
+        <h2 id="step2"><span class="step">②</span> 名前変更設定</h2>
+
+        <div class="tabs" role="tablist" aria-label="名前の付け方">
+          <button type="button" class="tab is-active" role="tab" aria-selected="true"
+                  id="tab-new" aria-controls="panel-new" data-mode="new">新しい名前を付ける</button>
+          <button type="button" class="tab" role="tab" aria-selected="false"
+                  id="tab-edit" aria-controls="panel-edit" data-mode="edit">元の名前を編集する</button>
+        </div>
+
+        <div id="panel-new" class="panel" role="tabpanel" aria-labelledby="tab-new">
+          <fieldset class="field">
+            <legend>プリセット</legend>
+            <div class="chips" id="preset-chips"></div>
+            <p class="hint" id="preset-hint"></p>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>変更後の名前</legend>
+            <div class="parts" id="name-parts"></div>
+          </fieldset>
+        </div>
+
+        <div id="panel-edit" class="panel" role="tabpanel" aria-labelledby="tab-edit" hidden>
+          <div class="grid2">
+            <label class="field">
+              <span class="label">不要な文字を削除</span>
+              <textarea id="remove-tokens" rows="3"
+                        placeholder="IMG_&#10;DSC&#10;（改行かカンマで複数指定）"></textarea>
+              <span class="hint">例: <code>IMG_20260803_183000.jpg</code> から <code>IMG_</code> を削除</span>
+            </label>
+            <div class="field">
+              <span class="label">文字を置き換え</span>
+              <div class="replace-row">
+                <input id="replace-from" type="text" placeholder="プリント" />
+                <span class="arrow" aria-hidden="true">→</span>
+                <input id="replace-to" type="text" placeholder="_歴史_江戸時代" />
+              </div>
+              <label class="check">
+                <input type="checkbox" id="collapse-separators" />
+                <span>余分な _ や空白を整える</span>
+              </label>
+              <p class="hint">
+                元の名前に番号が入っている場合は、下の「連番を付ける」を切ったままにしてください。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>
+            <label class="check check-legend">
+              <input type="checkbox" id="numbering-enabled" checked />
+              <span>連番を付ける</span>
+            </label>
+          </legend>
+          <div class="grid3" id="numbering-options">
+            <label class="sub">
+              <span class="label">開始番号</span>
+              <input id="number-start" type="number" value="1" min="0" step="1" />
+            </label>
+            <label class="sub">
+              <span class="label">桁数</span>
+              <select id="number-digits">
+                <option value="1">1桁（1, 2, 3）</option>
+                <option value="2" selected>2桁（01, 02, 03）</option>
+                <option value="3">3桁（001, 002, 003）</option>
+                <option value="4">4桁（0001, 0002）</option>
+              </select>
+            </label>
+            <label class="sub">
+              <span class="label">名前と番号の間</span>
+              <select id="number-separator">
+                <option value="" selected>なし（体育大会01）</option>
+                <option value="_">_（体育大会_01）</option>
+                <option value="-">-（体育大会-01）</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>
+            <label class="check check-legend">
+              <input type="checkbox" id="date-enabled" />
+              <span>日付を入れる</span>
+            </label>
+          </legend>
+          <div class="grid3" id="date-options">
+            <label class="sub">
+              <span class="label">日付の種類</span>
+              <select id="date-source">
+                <option value="today">今日の日付</option>
+                <option value="file">ファイルの日時</option>
+                <option value="manual">手入力</option>
+              </select>
+            </label>
+            <label class="sub" id="date-manual-wrap" hidden>
+              <span class="label">日付</span>
+              <input id="date-manual" type="date" />
+            </label>
+            <label class="sub">
+              <span class="label">形式</span>
+              <select id="date-format">
+                <option value="YYYYMMDD" selected>20260803</option>
+                <option value="YYYY-MM-DD">2026-08-03</option>
+                <option value="YYMMDD">260803</option>
+                <option value="YYYY年M月">2026年8月</option>
+                <option value="YYYY年M月D日">2026年8月3日</option>
+                <option value="YYYYMMDD_HHmm">20260803_1830</option>
+              </select>
+            </label>
+            <label class="sub">
+              <span class="label">位置</span>
+              <select id="date-position">
+                <option value="prefix" selected>先頭（20260803_体育大会01）</option>
+                <option value="suffix">末尾（体育大会01_20260803）</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- ③ プレビュー -->
+      <section class="card" aria-labelledby="step3">
+        <h2 id="step3"><span class="step">③</span> プレビュー</h2>
+        <p class="hint" id="preview-note"></p>
+        <p id="preview-summary" class="summary" aria-live="polite"></p>
+        <ol id="preview-list" class="preview"></ol>
+      </section>
+
+      <!-- 実行（ドライブ） -->
+      <section class="card actions" id="run-drive" aria-labelledby="step4">
+        <h2 id="step4">名前を変更する</h2>
+        <p class="hint">
+          ドライブ上のファイル名がその場で変わります。中身は変わりません。
+          変更のあとで「元の名前に戻す」ボタンから、直前の変更を取り消せます。
+        </p>
+        <button type="button" class="btn btn-primary btn-lg" id="run-rename" disabled>
+          ドライブのファイル名を変更する
+        </button>
+        <button type="button" class="btn btn-quiet" id="undo-rename" hidden>
+          元の名前に戻す
+        </button>
+        <p id="drive-status" class="status" role="status"></p>
+        <ul id="drive-errors" class="errors"></ul>
+      </section>
+
+      <!-- 実行（このパソコン） -->
+      <section class="card actions" id="run-local" aria-labelledby="step5" hidden>
+        <h2 id="step5">保存</h2>
+        <p class="hint">
+          パソコンのファイルはブラウザからは書き換えられないため、
+          名前を変えたコピーを ZIP で保存します。元のファイルはそのまま残ります。
+        </p>
+        <div class="grid2">
+          <label class="field">
+            <span class="label">ZIPファイル名</span>
+            <div class="zipname">
+              <input id="zip-name" type="text" placeholder="体育大会資料" />
+              <span class="suffix">.zip</span>
+            </div>
+          </label>
+          <div class="field buttons">
+            <button type="button" class="btn btn-primary btn-lg" id="download-zip" disabled>
+              一括名前変更してZIP保存
+            </button>
+            <button type="button" class="btn btn-quiet" id="download-each" disabled>
+              1つずつ保存
+            </button>
+          </div>
+        </div>
+        <p id="status" class="status" role="status"></p>
+        <p id="manual-download" hidden>
+          ダウンロードが始まらないときは
+          <a id="manual-download-link" href="#" target="_blank" rel="noopener">こちらを開いてください</a>。
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer wrap">
+      <p>
+        ファイル整理メーカー Re:name — 名前の組み立てとファイルの読み書きはすべて
+        あなたのブラウザとあなたの Google アカウントの中で完結します。
+      </p>
+    </footer>
+
+    <!-- このファイルは apps/rename から自動生成しています。直接編集しないでください。
+     直すときは apps/rename/js/rename-core.js を直し、node tools/build-gas.js を実行します。 -->
+<script>
+/*
+ * ファイル整理メーカー Re:name — 命名ロジック
+ *
+ * DOM に一切触れない純粋関数だけを置く。ブラウザからは <script> で読み込んで
+ * globalThis.RenameCore として、Node のテストからは require() で使う。
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.RenameCore = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  // Windows / macOS のどちらでも安全に保存できない文字。
+  var UNSAFE_CHARS = /[\\/:*?"<>|\x00-\x1f\x7f]/g;
+
+  /**
+   * 拡張子を分離する。拡張子は大文字小文字をそのまま保持する（仕様④）。
+   * 先頭ドットのみのファイル（.gitignore）は拡張子なしとして扱う。
+   */
+  function splitName(filename) {
+    var name = String(filename == null ? '' : filename);
+    var dot = name.lastIndexOf('.');
+    if (dot <= 0 || dot === name.length - 1) {
+      return { stem: name, ext: '' };
+    }
+    return { stem: name.slice(0, dot), ext: name.slice(dot) };
+  }
+
+  /**
+   * ファイル名として使えない文字を落とし、前後の空白・末尾ドットを整える。
+   * 全角スペースは日本語のファイル名では普通に使うので、そのまま残す。
+   */
+  function sanitizeSegment(value) {
+    var cleaned = String(value == null ? '' : value)
+      .replace(UNSAFE_CHARS, '_')
+      .replace(/ {2,}/g, ' ')
+      .replace(/^[\s　]+|[\s　]+$/g, '')
+      .replace(/[.\s　]+$/, '');
+    return cleaned;
+  }
+
+  /** ファイル名の長さ（OS の上限に近いかどうかを見るため、文字数とバイト数の両方）。 */
+  function nameLength(name) {
+    var text = String(name == null ? '' : name);
+    var bytes;
+    if (typeof TextEncoder !== 'undefined') {
+      bytes = new TextEncoder().encode(text).length;
+    } else {
+      bytes = unescape(encodeURIComponent(text)).length;
+    }
+    return { chars: text.length, bytes: bytes };
+  }
+
+  // Windows がデバイス名として予約していて、ファイル名に使えないもの。
+  var RESERVED_NAMES = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i;
+
+  /** 数値を桁数ぶん 0 埋めする。桁数を超える場合は切らずにそのまま返す。 */
+  function padNumber(value, digits) {
+    var n = Math.trunc(Number(value));
+    if (!isFinite(n)) n = 0;
+    var sign = n < 0 ? '-' : '';
+    var body = String(Math.abs(n));
+    var width = Math.max(1, Math.trunc(Number(digits) || 1));
+    while (body.length < width) body = '0' + body;
+    return sign + body;
+  }
+
+  function two(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  /**
+   * 日付を指定形式の文字列にする。
+   * 形式: YYYYMMDD / YYYY-MM-DD / YYMMDD / YYYY年M月 / YYYYMMDD_HHmm
+   */
+  function formatDate(date, format) {
+    var d = date instanceof Date ? date : new Date(date);
+    if (isNaN(d.getTime())) return '';
+    var y = d.getFullYear();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    switch (format) {
+      case 'YYYY-MM-DD':
+        return y + '-' + two(m) + '-' + two(day);
+      case 'YYMMDD':
+        return String(y).slice(-2) + two(m) + two(day);
+      case 'YYYY年M月':
+        return y + '年' + m + '月';
+      case 'YYYY年M月D日':
+        return y + '年' + m + '月' + day + '日';
+      case 'YYYYMMDD_HHmm':
+        return y + two(m) + two(day) + '_' + two(d.getHours()) + two(d.getMinutes());
+      case 'YYYYMMDD':
+      default:
+        return y + two(m) + two(day);
+    }
+  }
+
+  /**
+   * 既存のファイル名に対する編集（⑨置換 / ⑩不要文字削除）。
+   * removes / replaces はいずれも単純な文字列一致で、正規表現は解釈しない。
+   */
+  function editStem(stem, edits) {
+    var out = String(stem == null ? '' : stem);
+    var opts = edits || {};
+    var removes = Array.isArray(opts.removes) ? opts.removes : [];
+    var replaces = Array.isArray(opts.replaces) ? opts.replaces : [];
+
+    replaces.forEach(function (rule) {
+      if (!rule || !rule.from) return;
+      out = out.split(String(rule.from)).join(String(rule.to == null ? '' : rule.to));
+    });
+    removes.forEach(function (token) {
+      if (!token) return;
+      out = out.split(String(token)).join('');
+    });
+
+    if (opts.collapseSeparators) {
+      out = out.replace(/[_\-\s]{2,}/g, '_').replace(/^[_\-\s]+|[_\-\s]+$/g, '');
+    }
+    return out;
+  }
+
+  /** 「削除する文字」入力欄（改行・カンマ区切り）を配列にする。 */
+  function parseTokens(text) {
+    return String(text == null ? '' : text)
+      .split(/[\n,、]/)
+      .map(function (t) {
+        return t.trim();
+      })
+      .filter(function (t) {
+        return t.length > 0;
+      });
+  }
+
+  // ドライブの URL からフォルダ ID を取り出すための形。
+  var FOLDER_ID_PATTERNS = [
+    /\/folders\/([a-zA-Z0-9_-]+)/, // .../drive/folders/xxxx
+    /[?&]id=([a-zA-Z0-9_-]+)/, // ...open?id=xxxx
+    /^([a-zA-Z0-9_-]{10,})$/ // ID をそのまま貼った場合
+  ];
+
+  /**
+   * 貼り付けられた文字列からドライブのフォルダ ID を取り出す。
+   * URL でも ID でも受け取れる。空欄は 'root'（マイドライブ）。
+   * 判別できないときは null を返す（呼ぶ側で伝え方を決める）。
+   */
+  function parseDriveFolderId(input) {
+    var text = String(input == null ? '' : input).trim();
+    if (!text || text === 'root' || text === 'マイドライブ') return 'root';
+    for (var i = 0; i < FOLDER_ID_PATTERNS.length; i++) {
+      var found = FOLDER_ID_PATTERNS[i].exec(text);
+      if (found) return found[1];
+    }
+    return null;
+  }
+
+  /** プリセットの入力欄（教科・単元 など）を 1 つの名前に組み立てる。 */
+  function joinParts(parts, separator) {
+    var sep = separator == null ? '_' : separator;
+    return (Array.isArray(parts) ? parts : [])
+      .map(function (p) {
+        return String(p == null ? '' : p).trim();
+      })
+      .filter(function (p) {
+        return p.length > 0;
+      })
+      .join(sep);
+  }
+
+  function resolveDate(item, dateOpts) {
+    switch (dateOpts.source) {
+      case 'file':
+        if (!item || item.lastModified == null) return null;
+        var fileDate = new Date(item.lastModified);
+        return isNaN(fileDate.getTime()) ? null : fileDate;
+      case 'manual':
+        if (!dateOpts.manual) return null;
+        // 'YYYY-MM-DD' をローカル日付として読む（Date のUTC解釈を避ける）。
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateOpts.manual));
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        var d = new Date(dateOpts.manual);
+        return isNaN(d.getTime()) ? null : d;
+      case 'today':
+      default:
+        return dateOpts.today ? new Date(dateOpts.today) : new Date();
+    }
+  }
+
+  var MAX_NUMBER = 999999999;
+
+  // ファイル名の長さの上限。Windows は 255 文字、macOS / Linux は 255 バイト。
+  var MAX_NAME_CHARS = 255;
+  var MAX_NAME_BYTES = 255;
+
+  var DEFAULT_OPTIONS = {
+    mode: 'new', // 'new' = 新しい名前を付ける / 'edit' = 元の名前を編集する
+    baseName: '',
+    edits: null, // { removes: [], replaces: [{from,to}], collapseSeparators: bool }
+    numbering: null, // { enabled, start, digits, step, separator }
+    date: null, // { enabled, source, manual, format, position, separator, today }
+    fallbackName: 'ファイル'
+  };
+
+  /**
+   * リネーム計画を作る。並び順がそのまま連番の順序になる。
+   *
+   * @param {Array<{name:string,lastModified?:number}>} items
+   * @param {object} options
+   * @returns {Array<{original:string,next:string,changed:boolean,warnings:string[]}>}
+   */
+  function buildPlan(items, options) {
+    var opts = Object.assign({}, DEFAULT_OPTIONS, options || {});
+    var list = Array.isArray(items) ? items : [];
+    var numbering = Object.assign(
+      { enabled: false, start: 1, digits: 2, step: 1, separator: '' },
+      opts.numbering || {}
+    );
+    var dateOpts = Object.assign(
+      {
+        enabled: false,
+        source: 'today',
+        manual: '',
+        format: 'YYYYMMDD',
+        position: 'prefix',
+        separator: '_',
+        today: null
+      },
+      opts.date || {}
+    );
+
+    // 開始番号は 0 以上・現実的な上限までに収める（空欄や指数表記が入り込むため）。
+    var startInput = numbering.start;
+    var start =
+      startInput === '' || startInput == null ? 1 : Math.trunc(Number(startInput));
+    if (!isFinite(start)) start = 1;
+    start = Math.min(Math.max(start, 0), MAX_NUMBER);
+    var step = Math.trunc(Number(numbering.step));
+    if (!isFinite(step) || step === 0) step = 1;
+
+    var base = sanitizeSegment(opts.baseName);
+    var used = Object.create(null);
+
+    return list.map(function (item, index) {
+      var original = String(item && item.name != null ? item.name : '');
+      var parted = splitName(original);
+      var warnings = [];
+
+      var core;
+      if (opts.mode === 'edit') {
+        core = editStem(parted.stem, opts.edits);
+      } else {
+        core = base;
+        if (!core) {
+          core = editStem(parted.stem, opts.edits);
+          if (core) warnings.push('名前が未入力のため元の名前を使いました');
+        }
+      }
+      core = sanitizeSegment(core);
+
+      // 「体育大会.jpg」のように拡張子まで入力してしまう事故は多い。
+      // 元ファイルと同じ拡張子で終わっていたら取り除く（.jpg.jpg を防ぐ）。
+      if (parted.ext && core.length > parted.ext.length) {
+        var tail = core.slice(-parted.ext.length);
+        if (tail.toLowerCase() === parted.ext.toLowerCase()) {
+          core = sanitizeSegment(core.slice(0, -parted.ext.length));
+          warnings.push('入力された「' + parted.ext + '」は拡張子と重なるため取り除きました');
+        }
+      }
+
+      var stem = core;
+
+      // 連番は名前のすぐ後ろに付け、日付はその外側に付ける。
+      // 例: 20260803_体育大会01.jpg / 体育大会01_20260803.jpg
+      if (numbering.enabled) {
+        stem = stem + numbering.separator + padNumber(start + index * step, numbering.digits);
+      }
+
+      if (dateOpts.enabled) {
+        var d = resolveDate(item, dateOpts);
+        var stamp = d ? formatDate(d, dateOpts.format) : '';
+        if (!stamp) {
+          warnings.push('日付を取得できませんでした');
+        } else if (dateOpts.position === 'suffix') {
+          stem = stem ? stem + dateOpts.separator + stamp : stamp;
+        } else {
+          stem = stem ? stamp + dateOpts.separator + stem : stamp;
+        }
+      }
+
+      stem = sanitizeSegment(stem);
+      if (!stem) {
+        stem = sanitizeSegment(parted.stem) || opts.fallbackName;
+        warnings.push('名前が空になるため元の名前を使いました');
+      }
+
+      var next = stem + parted.ext;
+
+      // 同名の衝突は _2, _3 … を付けて自動で回避する。
+      var key = next.toLowerCase();
+      if (used[key]) {
+        var n = used[key] + 1;
+        var candidate;
+        do {
+          candidate = stem + '_' + n + parted.ext;
+          n += 1;
+        } while (used[candidate.toLowerCase()]);
+        used[key] = n - 1;
+        next = candidate;
+        warnings.push('同じ名前があるため連番を追加しました');
+      }
+      used[next.toLowerCase()] = used[next.toLowerCase()] || 1;
+
+      // 保存の段階で初めて失敗すると原因が分かりにくいので、ここで知らせる。
+      var size = nameLength(next);
+      if (size.chars > MAX_NAME_CHARS || size.bytes > MAX_NAME_BYTES) {
+        warnings.push('名前が長すぎます（保存できないことがあります）');
+      }
+      if (RESERVED_NAMES.test(splitName(next).stem)) {
+        warnings.push('Windows で使えない名前です');
+      }
+
+      return {
+        original: original,
+        next: next,
+        changed: next !== original,
+        warnings: warnings
+      };
+    });
+  }
+
+  return {
+    splitName: splitName,
+    sanitizeSegment: sanitizeSegment,
+    padNumber: padNumber,
+    formatDate: formatDate,
+    editStem: editStem,
+    parseTokens: parseTokens,
+    parseDriveFolderId: parseDriveFolderId,
+    joinParts: joinParts,
+    buildPlan: buildPlan
+  };
+});
+</script>
+    <!-- このファイルは apps/rename から自動生成しています。直接編集しないでください。
+     直すときは apps/rename/js/zip.js を直し、node tools/build-gas.js を実行します。 -->
+<script>
+/*
+ * ファイル整理メーカー Re:name — 最小 ZIP ライター
+ *
+ * 外部ライブラリを一切使わずに ZIP を組み立てる（校内ネットワークやオフラインでも
+ * 動かすため）。圧縮はせず「無圧縮(store)」で格納する。写真・PDF はもともと
+ * 圧縮済みで縮まらないうえ、無圧縮なら元データを Blob のまま参照でき、
+ * メモリ使用量を小さく保てる。
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.ZipWriter = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var CRC_TABLE = (function () {
+    var table = new Uint32Array(256);
+    for (var i = 0; i < 256; i++) {
+      var c = i;
+      for (var k = 0; k < 8; k++) {
+        c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      }
+      table[i] = c >>> 0;
+    }
+    return table;
+  })();
+
+  /** バイト列の CRC32 を求める。分割して呼べるように前回値を受け取る。 */
+  function crc32(bytes, seed) {
+    var c = (seed === undefined ? 0 : seed) ^ 0xffffffff;
+    for (var i = 0; i < bytes.length; i++) {
+      c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  var encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+
+  function utf8(text) {
+    if (encoder) return encoder.encode(text);
+    return Uint8Array.from(Buffer.from(text, 'utf8')); // Node 側のテスト用
+  }
+
+  /**
+   * ZIP が使う MS-DOS 形式の日時に変換する。
+   * 表せるのは 1980-2107 年なので、範囲外はその端に丸める（16bit を溢れさせない）。
+   */
+  function dosDateTime(date) {
+    var d = date instanceof Date && !isNaN(date.getTime()) ? date : new Date();
+    var year = d.getFullYear();
+    if (year < 1980) return { time: 0, date: (1 << 5) | 1 };
+    if (year > 2107) return { time: (23 << 11) | (59 << 5) | 29, date: (127 << 9) | (12 << 5) | 31 };
+    return {
+      time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+      date: ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()
+    };
+  }
+
+  function ByteBuilder(size) {
+    this.view = new DataView(new ArrayBuffer(size));
+    this.bytes = new Uint8Array(this.view.buffer);
+    this.pos = 0;
+  }
+  ByteBuilder.prototype.u16 = function (value) {
+    this.view.setUint16(this.pos, value, true);
+    this.pos += 2;
+    return this;
+  };
+  ByteBuilder.prototype.u32 = function (value) {
+    this.view.setUint32(this.pos, value >>> 0, true);
+    this.pos += 4;
+    return this;
+  };
+  ByteBuilder.prototype.raw = function (arr) {
+    this.bytes.set(arr, this.pos);
+    this.pos += arr.length;
+    return this;
+  };
+
+  var LOCAL_SIG = 0x04034b50;
+  var CENTRAL_SIG = 0x02014b50;
+  var EOCD_SIG = 0x06054b50;
+  var FLAG_UTF8 = 0x0800; // ファイル名を UTF-8 として読ませる
+  var MAX_U32 = 0xffffffff;
+  var MAX_ENTRIES = 0xffff;
+
+  function localHeader(entry) {
+    var b = new ByteBuilder(30 + entry.nameBytes.length);
+    b.u32(LOCAL_SIG)
+      .u16(20) // 展開に必要なバージョン
+      .u16(FLAG_UTF8)
+      .u16(0) // 無圧縮
+      .u16(entry.dos.time)
+      .u16(entry.dos.date)
+      .u32(entry.crc)
+      .u32(entry.size)
+      .u32(entry.size)
+      .u16(entry.nameBytes.length)
+      .u16(0)
+      .raw(entry.nameBytes);
+    return b.bytes;
+  }
+
+  function centralHeader(entry) {
+    var b = new ByteBuilder(46 + entry.nameBytes.length);
+    b.u32(CENTRAL_SIG)
+      .u16(20) // 作成バージョン
+      .u16(20)
+      .u16(FLAG_UTF8)
+      .u16(0)
+      .u16(entry.dos.time)
+      .u16(entry.dos.date)
+      .u32(entry.crc)
+      .u32(entry.size)
+      .u32(entry.size)
+      .u16(entry.nameBytes.length)
+      .u16(0) // extra
+      .u16(0) // comment
+      .u16(0) // disk
+      .u16(0) // internal attrs
+      .u32(0) // external attrs
+      .u32(entry.offset)
+      .raw(entry.nameBytes);
+    return b.bytes;
+  }
+
+  function endOfCentralDirectory(count, size, offset) {
+    var b = new ByteBuilder(22);
+    b.u32(EOCD_SIG)
+      .u16(0)
+      .u16(0)
+      .u16(count)
+      .u16(count)
+      .u32(size)
+      .u32(offset)
+      .u16(0);
+    return b.bytes;
+  }
+
+  // これより大きい Blob は少しずつ読む。小さいファイルは一括の方が速く、
+  // 大きいファイル（動画など）は分割して読まないとメモリを圧迫する。
+  var STREAM_THRESHOLD = 8 * 1024 * 1024;
+
+  /**
+   * 中身の CRC32 とサイズだけを求める。読み終えたバイト列は保持せず、
+   * ZIP には元の Blob をそのまま並べる（メモリを使い続けないため）。
+   */
+  function measure(data) {
+    if (data instanceof Uint8Array) {
+      return Promise.resolve({ crc: crc32(data), size: data.length, bytes: data });
+    }
+    if (typeof ArrayBuffer !== 'undefined' && data instanceof ArrayBuffer) {
+      var view = new Uint8Array(data);
+      return Promise.resolve({ crc: crc32(view), size: view.length, bytes: view });
+    }
+    if (
+      data &&
+      typeof data.stream === 'function' &&
+      typeof ReadableStream !== 'undefined' &&
+      (data.size == null || data.size > STREAM_THRESHOLD)
+    ) {
+      return measureStream(data);
+    }
+    if (data && typeof data.arrayBuffer === 'function') {
+      return data.arrayBuffer().then(function (buf) {
+        var chunk = new Uint8Array(buf);
+        return { crc: crc32(chunk), size: chunk.length, bytes: null };
+      });
+    }
+    return Promise.reject(new TypeError('ZIP に入れられない種類のデータです'));
+  }
+
+  function measureStream(blob) {
+    var reader = blob.stream().getReader();
+    var crc = 0;
+    var size = 0;
+    function step() {
+      return reader.read().then(function (result) {
+        if (result.done) return { crc: crc, size: size, bytes: null };
+        crc = crc32(result.value, crc);
+        size += result.value.length;
+        return step();
+      });
+    }
+    return step().catch(function (error) {
+      // 読み取りを止められなくても、伝えるべきは最初のエラーの方。
+      try {
+        var cancelled = reader.cancel();
+        if (cancelled && typeof cancelled.catch === 'function') {
+          cancelled.catch(function () {});
+        }
+      } catch (ignored) {
+        /* 何もしない */
+      }
+      throw error;
+    });
+  }
+
+  // 同時に読み進めるファイル数。増やしすぎると一度に抱えるメモリが増える。
+  var CONCURRENCY = 8;
+
+  /**
+   * すべてのファイルの CRC とサイズを求める。並びは入力順のまま保つ。
+   * 失敗したら、どのファイルだったのかを添えて知らせる。
+   */
+  function measureAll(list, opts) {
+    var results = new Array(list.length);
+    var started = 0;
+    var finished = 0;
+
+    return new Promise(function (resolve, reject) {
+      var stopped = false;
+
+      function fail(error, file) {
+        if (stopped) return;
+        stopped = true;
+        if (error instanceof TypeError || error instanceof RangeError) return reject(error);
+        // どのファイルで失敗したかが分からないと直しようがないので名前を添える。
+        // 探すのは手元にある元のファイルなので、あればそちらの名前で伝える。
+        var wrapped = new Error(
+          '「' + (file.sourceName || file.name) + '」を読み取れませんでした。' +
+            'ファイルが移動・削除されていないか確認してください'
+        );
+        wrapped.cause = error;
+        reject(wrapped);
+      }
+
+      function pump() {
+        while (!stopped && started < list.length && started - finished < CONCURRENCY) {
+          (function (index) {
+            var file = list[index];
+            measure(file.data).then(function (result) {
+              if (stopped) return;
+              results[index] = result;
+              finished += 1;
+              if (typeof opts.onProgress === 'function') {
+                opts.onProgress(finished, list.length);
+              }
+              if (finished === list.length) resolve(results);
+              else pump();
+            }, function (error) {
+              fail(error, file);
+            });
+          })(started);
+          started += 1;
+        }
+      }
+
+      if (list.length === 0) resolve(results);
+      else pump();
+    });
+  }
+
+  /**
+   * ZIP を組み立てる。
+   *
+   * @param {Array<{name:string, data:Blob|File|Uint8Array|ArrayBuffer, date?:Date,
+   *          sourceName?:string}>} files sourceName は失敗時に知らせる元のファイル名
+   * @param {{onProgress?:function(number, number):void}} [options]
+   * @returns {Promise<Blob|Uint8Array>} ブラウザでは Blob、Node では Uint8Array
+   */
+  function createZip(files, options) {
+    var opts = options || {};
+    var list = Array.isArray(files) ? files : [];
+    if (list.length > MAX_ENTRIES) {
+      return Promise.reject(
+        new RangeError('一度に ZIP へ入れられるのは ' + MAX_ENTRIES + ' 個までです')
+      );
+    }
+
+    // ファイルの読み取りはディスク待ちが大半なので、数個ずつ並べて進める。
+    // 直列に読むと 1 件あたりの待ち時間がそのまま積み上がる。
+    return measureAll(list, opts).then(function (measured) {
+      var parts = [];
+      var entries = [];
+      var offset = 0;
+
+      list.forEach(function (file, index) {
+        var entry = {
+          nameBytes: utf8(String(file.name)),
+          crc: measured[index].crc,
+          size: measured[index].size,
+          offset: offset,
+          dos: dosDateTime(file.date)
+        };
+        if (offset + entry.size > MAX_U32) {
+          throw new RangeError('ZIP が 4GB を超えます。ファイルを分けて保存してください');
+        }
+        var header = localHeader(entry);
+        parts.push(header);
+        // 読み込んだバイト列ではなく元の Blob を積む（メモリを持ち続けないため）。
+        parts.push(measured[index].bytes ? measured[index].bytes : file.data);
+        offset += header.length + entry.size;
+        entries.push(entry);
+      });
+
+      var centralOffset = offset;
+      var centralSize = 0;
+      entries.forEach(function (entry) {
+        var header = centralHeader(entry);
+        parts.push(header);
+        centralSize += header.length;
+      });
+      parts.push(endOfCentralDirectory(entries.length, centralSize, centralOffset));
+
+      if (typeof Blob !== 'undefined') {
+        return new Blob(parts, { type: 'application/zip' });
+      }
+      return concat(parts); // Node 側のテスト用
+    });
+  }
+
+  function concat(parts) {
+    var total = parts.reduce(function (sum, p) {
+      return sum + p.length;
+    }, 0);
+    var out = new Uint8Array(total);
+    var pos = 0;
+    parts.forEach(function (p) {
+      out.set(p, pos);
+      pos += p.length;
+    });
+    return out;
+  }
+
+  return {
+    createZip: createZip,
+    crc32: crc32,
+    dosDateTime: dosDateTime
+  };
+});
+</script>
+    <script>
+/*
+ * ファイル整理メーカー Re:name — Google ドライブへ直接つなぐ部分
+ *
+ * Apps Script 版で Code.gs が受け持っていた「一覧を取る」「名前を変える」を、
+ * ブラウザから Google ドライブ API を直接呼ぶ形にしたもの。
+ * これがあるので、サーバー側のファイル（Code.gs）は要らない。
+ *
+ * 呼び出し口は Apps Script 版と同じ（listFiles / renameFiles / restoreNames）。
+ * 画面側の作りは両方でそのまま使える。
+ */
+(function () {
+  'use strict';
+
+  // Google のログイン用の部品。認証はここでしか通信しない。
+  var GIS_URL = 'https://accounts.google.com/gsi/client';
+  var API = 'https://www.googleapis.com/drive/v3';
+  var SCOPE = 'https://www.googleapis.com/auth/drive';
+  var STORE_KEY = 'rename.clientId';
+
+  // 一度に扱う上限。ドライブの応答は 1 回 1000 件までなので分けて取る。
+  var MAX_FILES = 1000;
+  var PAGE_SIZE = 200;
+  // 名前の変更は 1 件ずつの呼び出しになるため、同時に走らせる数を抑える。
+  var CONCURRENCY = 8;
+
+  var token = null; // { value, expiresAt }
+  var gisLoading = null;
+
+  function storage() {
+    try {
+      return window.localStorage;
+    } catch (error) {
+      return null; // プライベートモードなどで使えないことがある
+    }
+  }
+
+  function getClientId() {
+    var store = storage();
+    return (store && store.getItem(STORE_KEY)) || '';
+  }
+
+  function setClientId(value) {
+    var store = storage();
+    if (store) store.setItem(STORE_KEY, String(value || '').trim());
+    token = null;
+  }
+
+  function loadGis() {
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+      return Promise.resolve();
+    }
+    if (gisLoading) return gisLoading;
+    gisLoading = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = GIS_URL;
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = function () {
+        gisLoading = null;
+        reject(new Error('Google のログイン部品を読み込めませんでした。通信の状態を確かめてください。'));
+      };
+      document.head.appendChild(script);
+    });
+    return gisLoading;
+  }
+
+  /**
+   * アクセストークンを用意する。
+   * @param {boolean} interactive 画面を出してよいか（利用者の操作から呼ぶときだけ true）
+   */
+  function ensureToken(interactive) {
+    if (token && token.expiresAt > Date.now() + 60000) {
+      return Promise.resolve(token.value);
+    }
+    var clientId = getClientId();
+    if (!clientId) {
+      return Promise.reject(
+        new Error('先に「クライアント ID」を入れて「Google と連携」を押してください。')
+      );
+    }
+    if (!interactive) {
+      return Promise.reject(new Error('「Google と連携」を押して、利用を許可してください。'));
+    }
+
+    return loadGis().then(function () {
+      return new Promise(function (resolve, reject) {
+        var client = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: SCOPE,
+          callback: function (response) {
+            if (response.error) {
+              reject(new Error(describeAuthError(response.error)));
+              return;
+            }
+            token = {
+              value: response.access_token,
+              expiresAt: Date.now() + (Number(response.expires_in) || 3600) * 1000
+            };
+            resolve(token.value);
+          },
+          error_callback: function (error) {
+            reject(new Error(describeAuthError((error && error.type) || error)));
+          }
+        });
+        client.requestAccessToken({ prompt: '' });
+      });
+    });
+  }
+
+  function describeAuthError(kind) {
+    var text = String(kind || '');
+    if (text.indexOf('popup_closed') >= 0 || text.indexOf('popup_failed') >= 0) {
+      return 'ログインの画面が閉じられました。ポップアップの許可を確かめて、もう一度お試しください。';
+    }
+    if (text.indexOf('access_denied') >= 0) {
+      return '利用が許可されませんでした。';
+    }
+    if (text.indexOf('invalid_client') >= 0 || text.indexOf('idpiframe') >= 0) {
+      return 'クライアント ID が正しくないか、このページのアドレスが承認されていません。';
+    }
+    return 'Google との連携に失敗しました（' + text + '）。';
+  }
+
+  /** ドライブ API を呼ぶ。応答の異常はここで日本語に直す。 */
+  function request(path, options) {
+    var opts = options || {};
+    return ensureToken(false).then(function (accessToken) {
+      return fetch(API + path, {
+        method: opts.method || 'GET',
+        headers: Object.assign(
+          { Authorization: 'Bearer ' + accessToken },
+          opts.body ? { 'Content-Type': 'application/json' } : {}
+        ),
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      }).then(function (response) {
+        if (response.ok) return response.json();
+        return response
+          .json()
+          .catch(function () {
+            return null;
+          })
+          .then(function (data) {
+            var detail = (data && data.error && data.error.message) || '';
+            throw new Error(describeApiError(response.status, detail));
+          });
+      });
+    });
+  }
+
+  function describeApiError(status, detail) {
+    if (status === 401) {
+      token = null;
+      return '接続の期限が切れました。もう一度「Google と連携」を押してください。';
+    }
+    if (status === 403) return '編集する権限がありません';
+    if (status === 404) return 'ファイルが見つかりません（移動または削除された可能性があります）';
+    return 'ドライブとのやり取りに失敗しました（' + status + '）' + (detail ? '：' + detail : '');
+  }
+
+  /* ----------------------------------------------- Code.gs と同じ呼び出し口 */
+
+  function listFiles(input) {
+    var folderId = window.RenameCore.parseDriveFolderId(input);
+    if (!folderId) {
+      return Promise.reject(
+        new Error('フォルダを判別できませんでした。ドライブでフォルダを開いたときの URL を貼り付けてください。')
+      );
+    }
+
+    var files = [];
+    var truncated = false;
+
+    function page(pageToken) {
+      var query =
+        "'" + folderId + "' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'";
+      var url =
+        '/files?q=' +
+        encodeURIComponent(query) +
+        '&pageSize=' +
+        PAGE_SIZE +
+        '&fields=' +
+        encodeURIComponent('nextPageToken,files(id,name,size,modifiedTime,mimeType,webViewLink)') +
+        '&supportsAllDrives=true&includeItemsFromAllDrives=true' +
+        (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : '');
+
+      return request(url).then(function (data) {
+        (data.files || []).forEach(function (file) {
+          if (files.length >= MAX_FILES) {
+            truncated = true;
+            return;
+          }
+          files.push({
+            id: file.id,
+            name: file.name,
+            size: file.size == null ? null : Number(file.size),
+            lastModified: file.modifiedTime ? new Date(file.modifiedTime).getTime() : null,
+            mimeType: file.mimeType,
+            url: file.webViewLink || ''
+          });
+        });
+        if (data.nextPageToken && !truncated && files.length < MAX_FILES) {
+          return page(data.nextPageToken);
+        }
+        return null;
+      });
+    }
+
+    var folderInfo = request(
+      '/files/' + encodeURIComponent(folderId) + '?fields=id,name,webViewLink&supportsAllDrives=true'
+    ).catch(function (error) {
+      // フォルダそのものを開けない場合は、原因が分かる言葉に置き換える。
+      throw new Error(
+        'そのフォルダを開けませんでした。URL が正しいか、自分に閲覧権限があるかを確かめてください。（' +
+          error.message +
+          '）'
+      );
+    });
+
+    return folderInfo.then(function (folder) {
+      return page(null).then(function () {
+        return {
+          folder: { id: folder.id, name: folder.name, url: folder.webViewLink || '' },
+          files: files,
+          truncated: truncated
+        };
+      });
+    });
+  }
+
+  /**
+   * 名前を変更する。1 件ずつの通信になるので少しずつ並べて進める。
+   * 途中で失敗しても止めず、ファイルごとの結果を返す（Apps Script 版と同じ形）。
+   */
+  function renameFiles(items) {
+    var list = items || [];
+    var results = new Array(list.length);
+    var started = 0;
+    var finished = 0;
+
+    return new Promise(function (resolve) {
+      function pump() {
+        while (started < list.length && started - finished < CONCURRENCY) {
+          (function (index) {
+            var item = list[index];
+            renameOne(item).then(function (result) {
+              results[index] = result;
+              finished += 1;
+              if (finished === list.length) resolve(results);
+              else pump();
+            });
+          })(started);
+          started += 1;
+        }
+      }
+      if (list.length === 0) resolve(results);
+      else pump();
+    });
+  }
+
+  function renameOne(item) {
+    var result = { id: item.id, ok: false, before: '', after: item.name, error: '' };
+    return request('/files/' + encodeURIComponent(item.id) + '?fields=id,name&supportsAllDrives=true')
+      .then(function (file) {
+        result.before = file.name;
+        if (file.name === item.name) {
+          // 変更の必要が無いものは触らない（更新日時を無駄に動かさない）。
+          result.ok = true;
+          return result;
+        }
+        return request(
+          '/files/' + encodeURIComponent(item.id) + '?fields=id,name&supportsAllDrives=true',
+          { method: 'PATCH', body: { name: item.name } }
+        ).then(function () {
+          result.ok = true;
+          return result;
+        });
+      })
+      .catch(function (error) {
+        result.error = error.message;
+        return result;
+      });
+  }
+
+  window.RenameBackend = {
+    /** 画面側からの呼び出し口。Apps Script 版の google.script.run と同じ形で使う。 */
+    call: function (name, args) {
+      var params = args || [];
+      if (name === 'listFiles') return listFiles(params[0]);
+      if (name === 'renameFiles' || name === 'restoreNames') return renameFiles(params[0]);
+      return Promise.reject(new Error('知らない処理です: ' + name));
+    },
+    connect: function () {
+      return ensureToken(true);
+    },
+    isConnected: function () {
+      return !!(token && token.expiresAt > Date.now());
+    },
+    getClientId: getClientId,
+    setClientId: setClientId
+  };
+
+  /* --------------------------------------------------- 連携の設定欄の動き */
+
+  function bindAuthPanel() {
+    var input = document.getElementById('client-id');
+    var button = document.getElementById('connect-google');
+    var info = document.getElementById('auth-info');
+    if (!input || !button || !info) return;
+
+    input.value = getClientId();
+    input.addEventListener('change', function () {
+      setClientId(input.value);
+      info.className = 'folder-info';
+      info.textContent = 'クライアント ID を保存しました。「Google と連携」を押してください。';
+    });
+
+    button.addEventListener('click', function () {
+      setClientId(input.value);
+      info.className = 'folder-info';
+      info.textContent = 'Google と連携しています…';
+      button.disabled = true;
+      window.RenameBackend.connect()
+        .then(function () {
+          info.className = 'folder-info is-loaded';
+          info.textContent = '連携しました。フォルダの URL を貼って「読み込む」を押してください。';
+        })
+        .catch(function (error) {
+          info.className = 'folder-info is-error';
+          info.textContent = error.message;
+        })
+        .then(function () {
+          button.disabled = false;
+        });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', bindAuthPanel);
+})();
+</script>
+<script>
+/*
+ * ファイル整理メーカー Re:name — Apps Script 版（画面側）
+ *
+ * 名前の決め方は rename-core、ZIP の組み立ては zip がすでに持っている。
+ * ここでやるのは、画面の組み立てと、サーバー（Code.gs）とのやり取りだけ。
+ */
+(function () {
+  'use strict';
+
+  var Core = window.RenameCore;
+  var Zip = window.ZipWriter;
+
+  var $ = function (id) {
+    return document.getElementById(id);
+  };
+
+  // プレビューに一度に並べる最大件数（これを超えた分は件数だけ知らせる）。
+  var PREVIEW_LIMIT = 200;
+  // 文字を打つたびに全件を作り直さないための待ち時間。
+  var INPUT_DELAY_MS = 120;
+  // サーバーへ 1 回に頼む件数。Code.gs の上限に合わせている。
+  var RENAME_CHUNK = 100;
+  var MANY_FILES = 20;
+
+  var state = {
+    source: 'drive', // 'drive' = ドライブのファイル / 'local' = このパソコンのファイル
+    files: [], // { id, name, lastModified, size, checked, file, driveId, url }
+    mode: 'new',
+    presetId: 'free',
+    partValues: {},
+    lastRename: null // 取り消し用に、直前に変えたファイルと元の名前を覚えておく
+  };
+  var nextId = 1;
+  var busy = false;
+
+  /* ------------------------------------------------------------ プリセット */
+
+  var PRESETS = [
+    {
+      id: 'free',
+      label: '自由入力',
+      hint: '好きな名前 + 連番。例: 体育大会_開会式01.jpg',
+      parts: [{ label: '名前', placeholder: '体育大会_開会式' }],
+      numbering: true,
+      digits: '2'
+    },
+    {
+      id: 'photo',
+      label: '写真整理',
+      hint: '行事名 + 連番。例: 体育大会01.jpg',
+      parts: [{ label: '行事名', placeholder: '体育大会' }],
+      numbering: true,
+      digits: '2'
+    },
+    {
+      id: 'lesson',
+      label: '授業資料',
+      hint: '教科_単元_番号。例: 社会_江戸時代01.pdf',
+      parts: [
+        { label: '教科', placeholder: '社会' },
+        { label: '単元', placeholder: '江戸時代' }
+      ],
+      numbering: true,
+      digits: '2'
+    },
+    {
+      id: 'exam',
+      label: 'テスト',
+      hint: '学年_教科_種類。例: 3年_社会_期末テスト.pdf',
+      parts: [
+        { label: '学年', placeholder: '3年' },
+        { label: '教科', placeholder: '社会' },
+        { label: '種類', placeholder: '期末テスト' }
+      ],
+      numbering: false,
+      digits: '2'
+    },
+    {
+      id: 'meeting',
+      label: '会議資料',
+      hint: '年月_会議名。例: 2026年8月_職員会議.pdf',
+      parts: [
+        { label: '年月', placeholder: '2026年8月', fill: 'yearMonth' },
+        { label: '会議名', placeholder: '職員会議' }
+      ],
+      numbering: false,
+      digits: '2'
+    }
+  ];
+
+  function currentPreset() {
+    return (
+      PRESETS.filter(function (p) {
+        return p.id === state.presetId;
+      })[0] || PRESETS[0]
+    );
+  }
+
+  /* -------------------------------------------------- サーバーとのやり取り */
+
+  /**
+   * サーバー側の処理を呼ぶ。
+   * Apps Script では google.script.run、それ以外の置き方（1 枚の HTML で
+   * ドライブへ直接つなぐ形）では RenameBackend が受け持つ。
+   */
+  function callServer(name, args) {
+    if (window.RenameBackend && typeof window.RenameBackend.call === 'function') {
+      return window.RenameBackend.call(name, args || []);
+    }
+    return new Promise(function (resolve, reject) {
+      var runner =
+        window.google && window.google.script && window.google.script.run
+          ? window.google.script.run
+          : null;
+      if (!runner || typeof runner[name] !== 'function') {
+        reject(
+          new Error(
+            'Apps Script に接続できません。ウェブアプリとして公開した URL から開いてください。'
+          )
+        );
+        return;
+      }
+      runner
+        .withSuccessHandler(resolve)
+        .withFailureHandler(function (error) {
+          reject(new Error((error && error.message) || String(error)));
+        })
+        [name].apply(runner, args || []);
+    });
+  }
+
+  /* ------------------------------------------------------ ファイルの管理 */
+
+  function addLocalFiles(fileList) {
+    var seen = Object.create(null);
+    state.files.forEach(function (item) {
+      seen[item.name + '\u0000' + item.size + '\u0000' + item.lastModified] = true;
+    });
+
+    var added = 0;
+    var skipped = 0;
+    Array.prototype.forEach.call(fileList || [], function (file) {
+      var key = file.name + '\u0000' + file.size + '\u0000' + file.lastModified;
+      if (seen[key]) {
+        skipped += 1;
+        return;
+      }
+      seen[key] = true;
+      state.files.push({
+        id: nextId++,
+        name: file.name,
+        size: file.size,
+        lastModified: file.lastModified,
+        checked: true,
+        file: file,
+        driveId: null,
+        url: ''
+      });
+      added += 1;
+    });
+    if (added > 0) {
+      applySort();
+      suggestZipName();
+    }
+    render();
+    return { added: added, skipped: skipped };
+  }
+
+  function setDriveFiles(files) {
+    state.files = (files || []).map(function (file) {
+      return {
+        id: nextId++,
+        name: file.name,
+        size: file.size,
+        lastModified: file.lastModified,
+        checked: true,
+        file: null,
+        driveId: file.id,
+        url: file.url
+      };
+    });
+    state.lastRename = null;
+    applySort();
+    render();
+  }
+
+  function applySort() {
+    var mode = $('sort-mode').value;
+    if (mode === 'name') {
+      state.files.sort(function (a, b) {
+        return a.name.localeCompare(b.name, 'ja', { numeric: true });
+      });
+    } else if (mode === 'date') {
+      state.files.sort(function (a, b) {
+        return (a.lastModified || 0) - (b.lastModified || 0);
+      });
+    }
+  }
+
+  function move(id, delta) {
+    var index = state.files.findIndex(function (item) {
+      return item.id === id;
+    });
+    var target = index + delta;
+    if (index < 0 || target < 0 || target >= state.files.length) return;
+    var moved = state.files.splice(index, 1)[0];
+    state.files.splice(target, 0, moved);
+    $('sort-mode').value = 'manual';
+    render();
+  }
+
+  function selectedFiles() {
+    return state.files.filter(function (item) {
+      return item.checked;
+    });
+  }
+
+  function formatSize(bytes) {
+    if (bytes == null) return '';
+    var units = ['B', 'KB', 'MB', 'GB'];
+    var value = bytes;
+    var unit = 0;
+    while (value >= 1024 && unit < units.length - 1) {
+      value /= 1024;
+      unit += 1;
+    }
+    return (unit === 0 ? value : value.toFixed(1)) + ' ' + units[unit];
+  }
+
+  /* ------------------------------------------------------------ 設定読取 */
+
+  function partInputs() {
+    return Array.prototype.slice.call(
+      document.querySelectorAll('#name-parts input[type="text"]')
+    );
+  }
+
+  function readOptions() {
+    var values = partInputs().map(function (input) {
+      return input.value;
+    });
+    return {
+      mode: state.mode,
+      baseName: state.mode === 'new' ? Core.joinParts(values, '_') : '',
+      edits: {
+        removes: Core.parseTokens($('remove-tokens').value),
+        replaces: [{ from: $('replace-from').value, to: $('replace-to').value }],
+        collapseSeparators: $('collapse-separators').checked
+      },
+      numbering: {
+        enabled: $('numbering-enabled').checked,
+        // 入力欄を空にした瞬間に 0 始まりへ変わってしまわないようにする。
+        start: $('number-start').value.trim() === '' ? 1 : Number($('number-start').value),
+        digits: Number($('number-digits').value),
+        step: 1,
+        separator: $('number-separator').value
+      },
+      date: {
+        enabled: $('date-enabled').checked,
+        source: $('date-source').value,
+        manual: $('date-manual').value,
+        format: $('date-format').value,
+        position: $('date-position').value,
+        separator: '_'
+      },
+      fallbackName: currentPreset().label
+    };
+  }
+
+  function buildPlan() {
+    return Core.buildPlan(
+      selectedFiles().map(function (item) {
+        return { name: item.name, lastModified: item.lastModified };
+      }),
+      readOptions()
+    );
+  }
+
+  /* -------------------------------------------------------------- 描画 */
+
+  function renderPresets() {
+    var box = $('preset-chips');
+    box.textContent = '';
+    PRESETS.forEach(function (preset) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip' + (preset.id === state.presetId ? ' is-active' : '');
+      chip.textContent = preset.label;
+      chip.setAttribute('aria-pressed', String(preset.id === state.presetId));
+      chip.addEventListener('click', function () {
+        state.presetId = preset.id;
+        $('numbering-enabled').checked = preset.numbering;
+        $('number-digits').value = preset.digits;
+        renderPresets();
+        renderParts();
+        refresh();
+      });
+      box.appendChild(chip);
+    });
+    $('preset-hint').textContent = currentPreset().hint;
+  }
+
+  function defaultFill(kind) {
+    if (kind === 'yearMonth') {
+      var now = new Date();
+      return now.getFullYear() + '年' + (now.getMonth() + 1) + '月';
+    }
+    return '';
+  }
+
+  function renderParts() {
+    var preset = currentPreset();
+    var saved = state.partValues[preset.id] || [];
+    var box = $('name-parts');
+    box.textContent = '';
+
+    preset.parts.forEach(function (part, index) {
+      var label = document.createElement('label');
+      label.className = 'sub';
+
+      var span = document.createElement('span');
+      span.className = 'label';
+      span.textContent = part.label;
+
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = part.placeholder;
+      input.value = saved[index] !== undefined ? saved[index] : defaultFill(part.fill);
+      input.addEventListener('input', function () {
+        state.partValues[preset.id] = partInputs().map(function (i) {
+          return i.value;
+        });
+        suggestZipName();
+        refreshSoon();
+      });
+
+      label.appendChild(span);
+      label.appendChild(input);
+      box.appendChild(label);
+    });
+    state.partValues[preset.id] = partInputs().map(function (i) {
+      return i.value;
+    });
+  }
+
+  function renderFiles() {
+    var list = $('file-list');
+    list.textContent = '';
+    var fragment = document.createDocumentFragment();
+
+    state.files.forEach(function (item, index) {
+      var li = document.createElement('li');
+      li.className = item.checked ? '' : 'is-off';
+
+      var check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = item.checked;
+      check.setAttribute('aria-label', item.name + ' を対象にする');
+      check.addEventListener('change', function () {
+        item.checked = check.checked;
+        // 一覧を作り直すと件数が多いときに固まるので、その行だけ直す。
+        li.className = item.checked ? '' : 'is-off';
+        updateCount();
+        refresh();
+      });
+
+      var name = document.createElement('span');
+      name.className = 'fname';
+      name.textContent = item.name;
+
+      var size = document.createElement('span');
+      size.className = 'fsize';
+      size.textContent = formatSize(item.size);
+
+      li.appendChild(check);
+      li.appendChild(name);
+      li.appendChild(size);
+      li.appendChild(rowButton('↑', '上へ移動', index === 0, function () {
+        move(item.id, -1);
+      }));
+      li.appendChild(
+        rowButton('↓', '下へ移動', index === state.files.length - 1, function () {
+          move(item.id, 1);
+        })
+      );
+      li.appendChild(rowButton('×', '一覧から外す', false, function () {
+        state.files = state.files.filter(function (other) {
+          return other.id !== item.id;
+        });
+        render();
+      }));
+
+      fragment.appendChild(li);
+    });
+
+    list.appendChild(fragment);
+    updateCount();
+  }
+
+  function updateCount() {
+    var total = state.files.length;
+    var picked = selectedFiles().length;
+    $('file-count').textContent =
+      total === 0
+        ? 'ファイルは選ばれていません'
+        : '合計 ' + total + ' ファイル（対象 ' + picked + ' ファイル）';
+  }
+
+  function rowButton(mark, label, disabled, onClick) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'row-btn';
+    button.textContent = mark;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.disabled = disabled;
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
+  function renderPreview() {
+    var list = $('preview-list');
+    var summary = $('preview-summary');
+    list.textContent = '';
+
+    if (selectedFiles().length === 0) {
+      summary.className = 'summary';
+      summary.textContent = '';
+      var empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent =
+        state.source === 'drive'
+          ? 'フォルダを読み込むと、ここに変更後の名前が表示されます。'
+          : 'ファイルを選ぶと、ここに変更後の名前が表示されます。';
+      list.appendChild(empty);
+      updateButtons(0);
+      return;
+    }
+
+    var plan = buildPlan();
+    var warnCount = plan.filter(function (row) {
+      return row.warnings.length > 0;
+    }).length;
+
+    // 何百件も並べても読めないうえ、入力のたびに作り直すと重くなる。
+    // 表示は先頭だけにして、変換自体は全件に対して行う。
+    var shown = plan.slice(0, PREVIEW_LIMIT);
+    var fragment = document.createDocumentFragment();
+
+    shown.forEach(function (row) {
+      var li = document.createElement('li');
+
+      var from = document.createElement('span');
+      from.className = 'from';
+      from.textContent = row.original;
+
+      var sep = document.createElement('span');
+      sep.className = 'sep';
+      sep.setAttribute('aria-hidden', 'true');
+      sep.textContent = '→';
+
+      var to = document.createElement('span');
+      to.className = 'to' + (row.changed ? '' : ' is-same');
+      to.textContent = row.next + (row.changed ? '' : '（変更なし）');
+
+      li.appendChild(from);
+      li.appendChild(sep);
+      li.appendChild(to);
+
+      if (row.warnings.length > 0) {
+        var warn = document.createElement('p');
+        warn.className = 'warn';
+        warn.textContent = '⚠ ' + row.warnings.join(' / ');
+        li.appendChild(warn);
+      }
+      fragment.appendChild(li);
+    });
+
+    if (plan.length > shown.length) {
+      var rest = document.createElement('li');
+      rest.className = 'more';
+      rest.textContent =
+        'ほか ' + (plan.length - shown.length) + ' ファイルも同じルールで変換します';
+      fragment.appendChild(rest);
+    }
+    list.appendChild(fragment);
+
+    if (warnCount > 0) {
+      summary.className = 'summary has-warning';
+      summary.textContent =
+        plan.length + ' ファイルを変更します（' + warnCount + ' 件に注意があります）';
+    } else {
+      summary.className = 'summary';
+      summary.textContent = plan.length + ' ファイルを変更します';
+    }
+    updateButtons(plan.length);
+  }
+
+  function updateButtons(count) {
+    var none = busy || count === 0;
+    $('run-rename').disabled = none;
+    $('download-zip').disabled = none;
+    $('download-each').disabled = none;
+  }
+
+  /** チェックが外れている設定欄は触れないようにして、迷いどころを減らす。 */
+  function syncOptionGroups() {
+    [
+      ['numbering-enabled', 'numbering-options'],
+      ['date-enabled', 'date-options']
+    ].forEach(function (pair) {
+      var on = $(pair[0]).checked;
+      var group = $(pair[1]);
+      group.classList.toggle('is-off-options', !on);
+      Array.prototype.forEach.call(group.querySelectorAll('input, select'), function (el) {
+        el.disabled = !on;
+      });
+    });
+    $('date-manual-wrap').hidden = $('date-source').value !== 'manual';
+  }
+
+  function refresh() {
+    syncOptionGroups();
+    renderPreview();
+  }
+
+  var refreshTimer = null;
+
+  /**
+   * 入力中の再描画をまとめる。ファイルが多いときに 1 文字ごとの作り直しで
+   * 入力が詰まるのを防ぐ。
+   */
+  function refreshSoon() {
+    if (refreshTimer) clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(function () {
+      refreshTimer = null;
+      refresh();
+    }, INPUT_DELAY_MS);
+  }
+
+  function render() {
+    syncOptionGroups();
+    renderFiles();
+    renderPreview();
+  }
+
+  /* ------------------------------------------------------ ドライブの操作 */
+
+  function setBusy(value) {
+    busy = value;
+    $('load-folder').disabled = value;
+    updateButtons(selectedFiles().length);
+    $('undo-rename').disabled = value;
+  }
+
+  function setDriveStatus(message, kind) {
+    var el = $('drive-status');
+    el.textContent = message;
+    el.className = 'status' + (kind ? ' is-' + kind : '');
+  }
+
+  function loadFolder() {
+    if (busy) return;
+    var input = $('folder-input').value;
+    var info = $('folder-info');
+    setBusy(true);
+    info.className = 'folder-info';
+    info.textContent = 'フォルダを読み込んでいます…';
+    setDriveStatus('');
+    $('drive-errors').textContent = '';
+    $('undo-rename').hidden = true;
+
+    callServer('listFiles', [input])
+      .then(function (result) {
+        setDriveFiles(result.files);
+        info.className = 'folder-info is-loaded';
+        info.textContent =
+          '「' + result.folder.name + '」から ' + result.files.length + ' ファイルを読み込みました' +
+          (result.truncated ? '（多いため一部だけ読み込みました）' : '');
+        if (result.files.length === 0) {
+          info.className = 'folder-info';
+          info.textContent = '「' + result.folder.name + '」にファイルがありませんでした。';
+        }
+      })
+      .catch(function (error) {
+        info.className = 'folder-info is-error';
+        info.textContent = error.message;
+      })
+      .then(function () {
+        setBusy(false);
+      });
+  }
+
+  /** 1 回分の変更をサーバーへ頼み、結果をまとめて返す。 */
+  function sendInChunks(fnName, jobs, onProgress) {
+    var results = [];
+    var index = 0;
+
+    function step() {
+      if (index >= jobs.length) return Promise.resolve(results);
+      var chunk = jobs.slice(index, index + RENAME_CHUNK);
+      index += chunk.length;
+      return callServer(fnName, [chunk]).then(function (part) {
+        results = results.concat(part || []);
+        if (onProgress) onProgress(results.length, jobs.length);
+        return step();
+      });
+    }
+    return step();
+  }
+
+  function runRename() {
+    if (busy) return;
+    var picked = selectedFiles();
+    if (picked.length === 0) return;
+    var plan = buildPlan();
+
+    var jobs = [];
+    var previous = [];
+    plan.forEach(function (row, i) {
+      if (!row.changed) return; // 変わらないものは送らない
+      jobs.push({ id: picked[i].driveId, name: row.next });
+      previous.push({ id: picked[i].driveId, name: row.original, item: picked[i] });
+    });
+
+    if (jobs.length === 0) {
+      setDriveStatus('変更が必要なファイルはありませんでした。');
+      return;
+    }
+    if (
+      !window.confirm(
+        'ドライブ上の ' + jobs.length + ' ファイルの名前を変更します。\n' +
+          'あとから「元の名前に戻す」で取り消せます。\n実行しますか？'
+      )
+    ) {
+      return;
+    }
+
+    setBusy(true);
+    $('drive-errors').textContent = '';
+    $('undo-rename').hidden = true;
+    setDriveStatus('名前を変更しています… (0/' + jobs.length + ')');
+
+    sendInChunks('renameFiles', jobs, function (done, total) {
+      setDriveStatus('名前を変更しています… (' + done + '/' + total + ')');
+    })
+      .then(function (results) {
+        applyResults(results, previous);
+      })
+      .catch(function (error) {
+        setDriveStatus(error.message, 'error');
+      })
+      .then(function () {
+        setBusy(false);
+      });
+  }
+
+  function applyResults(results, previous) {
+    var failed = [];
+    var succeeded = [];
+
+    results.forEach(function (result, i) {
+      var entry = previous[i];
+      if (result && result.ok) {
+        entry.item.name = result.after; // 一覧の表示を実際の名前に合わせる
+        succeeded.push({ id: entry.id, name: entry.name });
+      } else {
+        failed.push({
+          name: entry.name,
+          error: (result && result.error) || '原因が分かりませんでした'
+        });
+      }
+    });
+
+    state.lastRename = succeeded.length > 0 ? succeeded : null;
+    $('undo-rename').hidden = succeeded.length === 0;
+
+    if (failed.length === 0) {
+      setDriveStatus(succeeded.length + ' ファイルの名前を変更しました。', 'done');
+    } else {
+      setDriveStatus(
+        succeeded.length + ' ファイルを変更しました。' + failed.length + ' ファイルは変更できませんでした。',
+        'error'
+      );
+      var list = $('drive-errors');
+      failed.slice(0, 50).forEach(function (item) {
+        var li = document.createElement('li');
+        li.textContent = item.name + ' … ' + item.error;
+        list.appendChild(li);
+      });
+    }
+    render();
+  }
+
+  function undoRename() {
+    if (busy || !state.lastRename) return;
+    var jobs = state.lastRename;
+    if (
+      !window.confirm(jobs.length + ' ファイルを元の名前に戻します。よろしいですか？')
+    ) {
+      return;
+    }
+
+    setBusy(true);
+    $('drive-errors').textContent = '';
+    setDriveStatus('元の名前に戻しています… (0/' + jobs.length + ')');
+
+    sendInChunks('restoreNames', jobs, function (done, total) {
+      setDriveStatus('元の名前に戻しています… (' + done + '/' + total + ')');
+    })
+      .then(function (results) {
+        var restored = 0;
+        results.forEach(function (result, i) {
+          if (!result || !result.ok) return;
+          restored += 1;
+          var target = state.files.filter(function (item) {
+            return item.driveId === jobs[i].id;
+          })[0];
+          if (target) target.name = jobs[i].name;
+        });
+        setDriveStatus(restored + ' ファイルを元の名前に戻しました。', 'done');
+        state.lastRename = null;
+        $('undo-rename').hidden = true;
+        render();
+      })
+      .catch(function (error) {
+        setDriveStatus(error.message, 'error');
+      })
+      .then(function () {
+        setBusy(false);
+      });
+  }
+
+  /* -------------------------------------------------- このパソコンの保存 */
+
+  function setStatus(message, kind) {
+    var el = $('status');
+    el.textContent = message;
+    el.className = 'status' + (kind ? ' is-' + kind : '');
+  }
+
+  function saveBlob(blob, filename, showFallback) {
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    if (showFallback) {
+      // Apps Script の画面は枠（iframe）の中にあり、ブラウザの設定によっては
+      // 自動のダウンロードが止められる。手で開けるリンクも必ず出しておく。
+      var manual = $('manual-download-link');
+      manual.href = url;
+      manual.setAttribute('download', filename);
+      $('manual-download').hidden = false;
+    }
+
+    // 大きな ZIP は保存の開始に時間がかかることがある。
+    // 早く解放しすぎるとブラウザによっては保存が途切れるので、十分待ってから捨てる。
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 60000);
+  }
+
+  function suggestZipName() {
+    var input = $('zip-name');
+    if (input.dataset.touched === '1') return;
+    input.value = Core.joinParts(
+      partInputs().map(function (i) {
+        return i.value;
+      }),
+      '_'
+    );
+  }
+
+  // ZIP 名の末尾に付いていても意味がない拡張子（名前欄からそのまま流れてくる）。
+  var TRAILING_EXT = /\.(zip|jpe?g|png|gif|heic|pdf|docx?|xlsx?|pptx?|txt|mp4|mov)$/i;
+
+  function zipFileName() {
+    var raw = Core.sanitizeSegment($('zip-name').value) || 'ファイル整理';
+    while (TRAILING_EXT.test(raw)) {
+      raw = raw.replace(TRAILING_EXT, '');
+    }
+    return (Core.sanitizeSegment(raw) || 'ファイル整理') + '.zip';
+  }
+
+  function downloadZip() {
+    if (busy) return;
+    var picked = selectedFiles();
+    if (picked.length === 0) return;
+    var plan = buildPlan();
+
+    var entries = plan.map(function (row, index) {
+      return {
+        name: row.next,
+        sourceName: row.original,
+        data: picked[index].file,
+        date: new Date(picked[index].lastModified || Date.now())
+      };
+    });
+
+    setBusy(true);
+    $('manual-download').hidden = true;
+    setStatus('ZIPを作成しています… (0/' + entries.length + ')');
+
+    // 進捗は 1 件ごとに書き換えると、件数が多いときにそれ自体が重くなる。
+    var lastShown = 0;
+    Zip.createZip(entries, {
+      onProgress: function (done, total) {
+        var now = Date.now();
+        if (done === total || now - lastShown > 100) {
+          lastShown = now;
+          setStatus('ZIPを作成しています… (' + done + '/' + total + ')');
+        }
+      }
+    })
+      .then(function (blob) {
+        saveBlob(blob, zipFileName(), true);
+        setStatus(entries.length + ' ファイルを ' + zipFileName() + ' に保存しました。', 'done');
+      })
+      .catch(function (error) {
+        setStatus(
+          (error && error.message) || '保存できませんでした。もう一度お試しください。',
+          'error'
+        );
+      })
+      .then(function () {
+        setBusy(false);
+      });
+  }
+
+  function downloadEach() {
+    if (busy) return;
+    var picked = selectedFiles();
+    if (picked.length === 0) return;
+    var plan = buildPlan();
+
+    if (
+      plan.length > MANY_FILES &&
+      !window.confirm(
+        plan.length +
+          ' ファイルを 1 つずつ保存します。\n' +
+          'ブラウザに止められることがあるので、ZIP保存をおすすめします。\n続けますか？'
+      )
+    ) {
+      return;
+    }
+
+    setBusy(true);
+    setStatus(plan.length + ' ファイルを個別に保存します。ブラウザの確認が出たら許可してください。');
+    plan.forEach(function (row, index) {
+      // 連続ダウンロードはブラウザに詰まりやすいので少しずつ流す。
+      setTimeout(function () {
+        saveBlob(picked[index].file, row.next, false);
+        if (index === plan.length - 1) {
+          setStatus(plan.length + ' ファイルを保存しました。', 'done');
+          setBusy(false);
+        }
+      }, index * 300);
+    });
+  }
+
+  /* -------------------------------------------------------------- 初期化 */
+
+  function switchSource(source) {
+    if (source === state.source) return;
+    if (
+      state.files.length > 0 &&
+      !window.confirm('読み込み済みのファイル一覧をいったん空にします。よろしいですか？')
+    ) {
+      return;
+    }
+    state.source = source;
+    state.files = [];
+    state.lastRename = null;
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-source]'), function (tab) {
+      var active = tab.dataset.source === source;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    $('panel-drive').hidden = source !== 'drive';
+    $('panel-local').hidden = source !== 'local';
+    $('run-drive').hidden = source !== 'drive';
+    $('run-local').hidden = source !== 'local';
+    $('preview-note').textContent =
+      source === 'drive'
+        ? '変更前 → 変更後を確認してから実行します。実行するとドライブ上の名前が変わります。'
+        : '変更前 → 変更後を確認してから保存します。元のファイルは書き換わりません。';
+    $('undo-rename').hidden = true;
+    setDriveStatus('');
+    setStatus('');
+    render();
+  }
+
+  function bindDropzone() {
+    var zone = $('dropzone');
+    var input = $('file-input');
+
+    zone.addEventListener('click', function () {
+      input.click();
+    });
+    zone.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        input.click();
+      }
+    });
+    input.addEventListener('change', function () {
+      var result = addLocalFiles(input.files);
+      input.value = ''; // 同じファイルを続けて選べるようにする
+      if (result.skipped > 0) {
+        setStatus(
+          result.added + ' ファイルを追加しました。同じファイル ' +
+            result.skipped + ' 件は追加済みのため飛ばしました。'
+        );
+      } else if (result.added > 0) {
+        setStatus(result.added + ' ファイルを追加しました。');
+      }
+    });
+
+    ['dragenter', 'dragover'].forEach(function (type) {
+      zone.addEventListener(type, function (event) {
+        event.preventDefault();
+        zone.classList.add('is-over');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (type) {
+      zone.addEventListener(type, function (event) {
+        event.preventDefault();
+        zone.classList.remove('is-over');
+      });
+    });
+    zone.addEventListener('drop', function (event) {
+      var picked = filesFromDrop(event.dataTransfer);
+      var result = addLocalFiles(picked.files);
+      var notes = [];
+      if (result.added > 0) notes.push(result.added + ' ファイルを追加しました');
+      if (result.skipped > 0) notes.push('同じファイル ' + result.skipped + ' 件は追加済みです');
+      if (picked.folders > 0) {
+        notes.push('フォルダ ' + picked.folders + ' 件は入れられません（開いて中のファイルを選んでください）');
+      }
+      if (notes.length === 0) notes.push('追加できるファイルがありませんでした');
+      setStatus(notes.join('。') + '。');
+    });
+
+    // 画面外へのドロップでファイルが開いてしまうのを防ぐ。
+    ['dragover', 'drop'].forEach(function (type) {
+      window.addEventListener(type, function (event) {
+        if (!zone.contains(event.target)) event.preventDefault();
+      });
+    });
+  }
+
+  /**
+   * ドロップされたものからファイルだけを取り出す。
+   * フォルダは File として渡ってきても中身を読めないため、数だけ数えて外す。
+   */
+  function filesFromDrop(dataTransfer) {
+    if (!dataTransfer) return { files: [], folders: 0 };
+    var files = [];
+    var folders = 0;
+    var items = dataTransfer.items;
+
+    if (items && items.length && typeof items[0].webkitGetAsEntry === 'function') {
+      Array.prototype.forEach.call(items, function (item) {
+        if (item.kind !== 'file') return;
+        var entry = item.webkitGetAsEntry();
+        if (entry && entry.isDirectory) {
+          folders += 1;
+          return;
+        }
+        var file = item.getAsFile();
+        if (file) files.push(file);
+      });
+      return { files: files, folders: folders };
+    }
+
+    return { files: Array.prototype.slice.call(dataTransfer.files || []), folders: 0 };
+  }
+
+  function bindControls() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-source]'), function (tab) {
+      tab.addEventListener('click', function () {
+        switchSource(tab.dataset.source);
+      });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function (tab) {
+      tab.addEventListener('click', function () {
+        state.mode = tab.dataset.mode;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function (other) {
+          var active = other === tab;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-selected', String(active));
+        });
+        $('panel-new').hidden = state.mode !== 'new';
+        $('panel-edit').hidden = state.mode !== 'edit';
+        // 元の名前を編集するときは、たいてい元の番号をそのまま使う。
+        // 連番が付いたままだと 001 → 00101 のように二重になって驚くので既定を切り替える。
+        $('numbering-enabled').checked =
+          state.mode === 'new' ? currentPreset().numbering : false;
+        refresh();
+      });
+    });
+
+    [
+      'remove-tokens',
+      'replace-from',
+      'replace-to',
+      'collapse-separators',
+      'numbering-enabled',
+      'number-start',
+      'number-digits',
+      'number-separator',
+      'date-enabled',
+      'date-source',
+      'date-manual',
+      'date-format',
+      'date-position'
+    ].forEach(function (id) {
+      var el = $(id);
+      // 打鍵のたびに走る input は遅延させ、確定操作の change は即座に反映する。
+      el.addEventListener('input', refreshSoon);
+      el.addEventListener('change', refresh);
+    });
+
+    $('sort-mode').addEventListener('change', function () {
+      applySort();
+      render();
+    });
+    $('select-all').addEventListener('click', function () {
+      state.files.forEach(function (item) {
+        item.checked = true;
+      });
+      render();
+    });
+    $('select-none').addEventListener('click', function () {
+      state.files.forEach(function (item) {
+        item.checked = false;
+      });
+      render();
+    });
+    $('clear-files').addEventListener('click', function () {
+      state.files = [];
+      state.lastRename = null;
+      $('undo-rename').hidden = true;
+      setStatus('');
+      setDriveStatus('');
+      render();
+    });
+
+    $('zip-name').addEventListener('input', function () {
+      $('zip-name').dataset.touched = '1';
+    });
+
+    $('folder-input').addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        loadFolder();
+      }
+    });
+    $('load-folder').addEventListener('click', loadFolder);
+    $('run-rename').addEventListener('click', runRename);
+    $('undo-rename').addEventListener('click', undoRename);
+    $('download-zip').addEventListener('click', downloadZip);
+    $('download-each').addEventListener('click', downloadEach);
+  }
+
+  function init() {
+    if (!Core || !Zip) {
+      setDriveStatus('画面の読み込みに失敗しました。ページを開き直してください。', 'error');
+      return;
+    }
+    var today = new Date();
+    $('date-manual').value =
+      today.getFullYear() +
+      '-' +
+      String(today.getMonth() + 1).padStart(2, '0') +
+      '-' +
+      String(today.getDate()).padStart(2, '0');
+    $('preview-note').textContent =
+      '変更前 → 変更後を確認してから実行します。実行するとドライブ上の名前が変わります。';
+
+    renderPresets();
+    renderParts();
+    bindDropzone();
+    bindControls();
+    render();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+  </body>
+</html>

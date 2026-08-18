@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>教員メーカーエンジン Pro</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f6feb'/%3E%3Cpath d='M8 8h16v3H8zm0 6h16v3H8zm0 6h10v3H8z' fill='white'/%3E%3C/svg%3E"
+    />
+    <style>
+:root {
+  --bg: #f4f6f9;
+  --panel: #ffffff;
+  --line: #d8dee7;
+  --text: #1d2530;
+  --muted: #63707f;
+  --accent: #1f6feb;
+  --accent-weak: #e8f0fe;
+  --warn: #b54708;
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "BIZ UDPGothic", "Noto Sans JP", "Hiragino Sans", Meiryo, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.app-header {
+  padding: 16px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.app-header .pro {
+  color: var(--accent);
+}
+
+.tagline {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ver {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.app-main {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.step {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.step h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.step h2 .num {
+  color: var(--accent);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Step1: メーカー一覧 */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.card:hover {
+  border-color: var(--accent);
+}
+
+.card[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-weak);
+}
+
+.card .card-cat {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.card .card-name {
+  font-weight: 700;
+  margin: 2px 0 4px;
+}
+
+.card .card-desc {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* 入力パーツ */
+.field {
+  margin-bottom: 14px;
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.field-label .req {
+  margin-left: 6px;
+  padding: 0 5px;
+  background: #fdecea;
+  color: #b42318;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+  color: inherit;
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.radio-group {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.radio-group label,
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.check.toggle {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.warn {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  background: #fff4ed;
+  border: 1px solid #f5c8a0;
+  border-radius: 8px;
+  color: var(--warn);
+  font-size: 12px;
+}
+
+/* Step3: デザイン */
+.design-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.design-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.design-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-weak);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.design-common summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.design-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Step4: プレビュー */
+.preview-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.preview-toolbar input[type="range"] {
+  width: 120px;
+  vertical-align: middle;
+}
+
+.paper-label {
+  margin-left: auto;
+}
+
+.preview-area {
+  background: #e7ebf0;
+  border-radius: 8px;
+  padding: 20px;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  min-height: 320px;
+  max-height: 70vh;
+}
+
+/* Step5: 出力 */
+.outputs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 10px 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn.primary:hover {
+  background: #1a5fd0;
+  color: #fff;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: #1d2530;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  z-index: 50;
+}
+
+#print-root {
+  display: none;
+}
+
+/* 用紙の描画。レイアウトエンジンが出した mm 座標をそのまま使う。 */
+
+.paper {
+  position: relative;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  transform-origin: top center;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.paper .ln {
+  position: absolute;
+  white-space: pre;
+  line-height: 1;
+  /* mm 指定の座標と実寸を一致させるため、既定の字送り調整を無効化する */
+  letter-spacing: 0;
+  font-kerning: none;
+  font-feature-settings: "palt" 0;
+}
+
+.paper .margin-guide {
+  position: absolute;
+  border: 1px dashed #b9c4d0;
+  pointer-events: none;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+    margin: 0;
+    padding: 0;
+  }
+
+  body > *:not(#print-root) {
+    display: none !important;
+  }
+
+  #print-root {
+    display: block !important;
+  }
+
+  #print-root .paper {
+    box-shadow: none;
+    transform: none !important;
+    margin: 0;
+  }
+
+  #print-root .margin-guide {
+    display: none;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>教員メーカーエンジン <span class="pro">Pro</span></h1>
+      <p class="tagline">入力するだけで、学校で使う書類が完成する共通エンジン<span class="ver">Ver.1.0</span></p>
+    </header>
+
+    <main class="app-main">
+      <!-- Step1 -->
+      <section class="step" id="step1">
+        <h2><span class="num">①</span>テンプレート選択</h2>
+        <div class="cards" id="maker-list" aria-live="polite">読み込み中…</div>
+      </section>
+
+      <div class="workspace" id="workspace" hidden>
+        <div class="col col-input">
+          <!-- Step2 -->
+          <section class="step" id="step2">
+            <h2><span class="num">②</span>必要事項入力</h2>
+            <form id="form" autocomplete="off"></form>
+          </section>
+
+          <!-- Step3 -->
+          <section class="step" id="step3">
+            <h2><span class="num">③</span>デザイン選択</h2>
+            <div class="design-list" id="designs"></div>
+            <details class="design-common">
+              <summary>共通デザイン設定（フォント・文字サイズ・余白・用紙）</summary>
+              <div id="design-settings" class="design-settings"></div>
+            </details>
+          </section>
+        </div>
+
+        <div class="col col-output">
+          <!-- Step4 -->
+          <section class="step" id="step4">
+            <h2><span class="num">④</span>プレビュー</h2>
+            <div class="preview-toolbar">
+              <label>表示倍率
+                <input type="range" id="zoom" min="30" max="150" step="5" value="70" />
+              </label>
+              <span id="zoom-label">70%</span>
+              <label class="check"><input type="checkbox" id="show-margin" checked />余白を表示</label>
+              <span class="paper-label" id="paper-label"></span>
+            </div>
+            <p class="warn" id="overflow-warn" hidden>入力が用紙からはみ出しています。文字サイズか本文量を調整してください。</p>
+            <div class="preview-area" id="preview"></div>
+          </section>
+
+          <!-- Step5 -->
+          <section class="step" id="step5">
+            <h2><span class="num">⑤</span>出力</h2>
+            <div class="outputs">
+              <button type="button" id="out-pdf" class="btn primary">PDF</button>
+              <button type="button" id="out-print" class="btn primary">印刷</button>
+              <button type="button" id="out-word" class="btn">Word</button>
+              <button type="button" id="out-png" class="btn">PNG</button>
+            </div>
+            <p class="hint" id="output-hint">
+              PDF は印刷ダイアログの「送信先 / プリンター」で「PDF に保存」を選んでください。
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div id="print-root" aria-hidden="true"></div>
+    <div id="toast" class="toast" hidden></div>
+    <script>
+      window.__KYOIN_TEMPLATES__ = {"index":{"version":"1.0","makers":[{"id":"school-document","file":"school-document.json","name":"学校文書メーカー","category":"文書系","priority":5,"description":"学校名・役職・氏名・日付・タイトル・本文を入力するだけで、通知・案内・依頼文の体裁を自動生成します。"},{"id":"envelope","file":"envelope.json","name":"封筒メーカー","category":"校務系","priority":5,"description":"封筒サイズ・宛先・差出人を入力するだけで、封筒サイズに応じた宛名面を自動生成します。"}]},"makers":{"school-document":{"id":"school-document","name":"学校文書メーカー","category":"文書系","description":"学校から配布する通知・案内・依頼文などを作成します。","filePrefix":"gakko-bunsho","mode":"flow","paper":{"size":"A4","orientation":"portrait","margin":"standard"},"base":{"fontFamily":"BIZ UDPGothic","fontSize":11,"lineHeight":1.7},"fields":[{"key":"date","type":"date","label":"日付","default":"today"},{"key":"dateStyle","type":"radio","label":"日付の表記","default":"wareki","options":[{"value":"wareki","label":"和暦"},{"value":"seireki","label":"西暦"}]},{"key":"schoolName","type":"text","label":"学校名","placeholder":"○○市立○○小学校","remember":true},{"key":"role","type":"text","label":"役職","placeholder":"校長","remember":true},{"key":"name","type":"text","label":"氏名","placeholder":"山田 太郎","remember":true},{"key":"title","type":"text","label":"タイトル","required":true,"placeholder":"学習発表会のご案内","hint":"中央配置・均等割付け・太字で自動整形されます。"},{"key":"body","type":"textarea","label":"本文","rows":10,"placeholder":"日頃より本校の教育活動にご理解とご協力をいただき、ありがとうございます。","hint":"一字下げ・行間は自動です。段落は改行で区切ってください。","toggle":{"key":"useBody","label":"本文を入力する","default":true}}],"designs":[{"id":"standard","name":"標準（UDゴシック）","base":{"fontFamily":"BIZ UDPGothic","fontSize":11,"lineHeight":1.7}},{"id":"textbook","name":"教科書体（読みやすさ重視）","base":{"fontFamily":"UD Digi Kyokasho N-R","fontSize":12,"lineHeight":1.9},"margin":"standard"},{"id":"formal","name":"正式文書（明朝・余白広め）","base":{"fontFamily":"Yu Mincho","fontSize":11,"lineHeight":1.8},"margin":"wide"}],"layout":[{"id":"date","content":"{{date|@dateStyle}}","align":"right","fontSize":11,"marginBottom":3},{"id":"schoolName","content":"{{schoolName}}","align":"right","fontSize":11,"justify":"even","justifyGroup":"sender"},{"id":"signer","content":"{{role}}　{{name}}","align":"right","fontSize":11,"marginBottom":14,"justify":"even","justifyGroup":"sender"},{"id":"title","content":"{{title}}","align":"center","justify":"even","justifyWidth":0.5,"bold":true,"fontSize":16,"marginBottom":12},{"id":"body","content":"{{body}}","align":"left","indent":1,"lineHeight":1.9,"fontSize":11,"requires":"useBody"}]},"envelope":{"id":"envelope","name":"封筒メーカー","category":"校務系","description":"封筒の宛名面（宛先・差出人）を作成します。封筒サイズに応じて配置を自動調整します。","filePrefix":"futo","mode":"absolute","paperFromField":"paperSize","paper":{"size":"envelope-naga3","margin":"none"},"base":{"fontFamily":"BIZ UDPGothic","fontSize":12,"lineHeight":1.25},"fields":[{"key":"paperSize","type":"select","label":"封筒サイズ","default":"envelope-naga3","options":[{"value":"envelope-naga3","label":"長形3号 (120×235mm)"},{"value":"envelope-naga4","label":"長形4号 (90×205mm)"},{"value":"envelope-kaku2","label":"角形2号 (240×332mm)"},{"value":"envelope-you3","label":"洋形長3号 (235×120mm)"}]},{"key":"zip","type":"text","label":"郵便番号（宛先）","placeholder":"1234567","maxlength":8},{"key":"address1","type":"text","label":"住所1","placeholder":"東京都○○区○○1-2-3"},{"key":"address2","type":"text","label":"住所2","placeholder":"○○ビル 5階"},{"key":"recipient","type":"text","label":"宛名","required":true,"placeholder":"山田 太郎"},{"key":"honorific","type":"select","label":"敬称","default":"様","options":[{"value":"様","label":"様"},{"value":"御中","label":"御中"},{"value":"先生","label":"先生"},{"value":"","label":"なし"}]},{"key":"senderZip","type":"text","label":"郵便番号（差出人）","placeholder":"9876543","remember":true},{"key":"senderAddress","type":"text","label":"差出人 住所","placeholder":"○○県○○市○○町1-1","remember":true},{"key":"senderName","type":"text","label":"差出人 氏名・学校名","placeholder":"○○市立○○小学校","remember":true},{"key":"__offsetX","type":"number","label":"印刷位置補正 左右 (mm)","default":0,"step":0.5,"hint":"プリンタのずれを補正します。右へずらす場合は正の値。"},{"key":"__offsetY","type":"number","label":"印刷位置補正 上下 (mm)","default":0,"step":0.5,"hint":"下へずらす場合は正の値。"}],"designs":[{"id":"vertical","name":"縦書き（和封筒）","paper":"envelope-naga3","layout":[{"id":"zip","content":"{{zip|zipDigits}}","box":{"x":"48%","y":"5%","w":"44%","h":"8%"},"align":"center","justify":"even","justifyWidth":1,"fontSize":13},{"id":"address","content":"{{address1|zenkaku}}\n{{address2|zenkaku}}","box":{"x":"66%","y":"17%","w":"26%","h":"60%"},"direction":"vertical","fontSize":12,"lineHeight":1.35},{"id":"recipient","content":"{{recipient}}{{honorific}}","box":{"x":"34%","y":"30%","w":"30%","h":"60%"},"direction":"vertical","fontSize":20,"letterSpacing":0.15},{"id":"sender","content":"{{senderAddress|zenkaku}}\n{{senderName}}","box":{"x":"8%","y":"52%","w":"18%","h":"34%"},"direction":"vertical","fontSize":9,"lineHeight":1.5},{"id":"senderZip","content":"〒{{senderZip|zip}}","box":{"x":"8%","y":"90%","w":"34%","h":"6%"},"align":"left","fontSize":8}]},{"id":"horizontal","name":"横書き（洋封筒）","paper":"envelope-you3","layout":[{"id":"zip","content":"{{zip|zipDigits}}","box":{"x":"60%","y":"8%","w":"32%","h":"10%"},"align":"center","justify":"even","justifyWidth":1,"fontSize":13},{"id":"address","content":"{{address1}}\n{{address2}}","box":{"x":"12%","y":"28%","w":"60%","h":"20%"},"align":"left","fontSize":12,"lineHeight":1.5},{"id":"recipient","content":"{{recipient}}{{honorific}}","box":{"x":"16%","y":"50%","w":"62%","h":"16%"},"align":"left","fontSize":20,"letterSpacing":0.1},{"id":"sender","content":"〒{{senderZip|zip}}　{{senderAddress}}\n{{senderName}}","box":{"x":"52%","y":"76%","w":"42%","h":"20%"},"align":"left","fontSize":9,"lineHeight":1.4}]}]}}};
+    </script>
+    <script>
+(function () {
+"use strict";
+/* ==== js/engine/paper.js ==== */
+// 用紙定義と単位変換。
+// エンジン内部の長さの単位はすべて mm に統一する。
+
+const PT_TO_MM = 25.4 / 72;
+const MM_TO_TWIP = 1440 / 25.4; // Word(OOXML) の twip
+const MM_TO_PX96 = 96 / 25.4; // CSS px (96dpi)
+
+const PAPERS = {
+  A4: { label: 'A4', w: 210, h: 297 },
+  A3: { label: 'A3', w: 297, h: 420 },
+  B5: { label: 'B5', w: 182, h: 257 },
+  B4: { label: 'B4', w: 257, h: 364 },
+  'envelope-naga3': { label: '長形3号 (120×235)', w: 120, h: 235, envelope: true },
+  'envelope-naga4': { label: '長形4号 (90×205)', w: 90, h: 205, envelope: true },
+  'envelope-kaku2': { label: '角形2号 (240×332)', w: 240, h: 332, envelope: true },
+  'envelope-you3': { label: '洋形長3号 (235×120)', w: 235, h: 120, envelope: true },
+};
+
+// 余白プリセット (mm)
+const MARGINS = {
+  none: 0,
+  narrow: 10,
+  standard: 20,
+  wide: 30,
+};
+
+const FONTS = [
+  { value: 'UD Digi Kyokasho N-R', label: 'UDデジタル教科書体' },
+  { value: 'BIZ UDPGothic', label: 'BIZ UDPゴシック' },
+  { value: 'Yu Gothic', label: '游ゴシック' },
+  { value: 'Meiryo', label: 'メイリオ' },
+  { value: 'Noto Sans JP', label: 'Noto Sans JP' },
+  { value: 'Yu Mincho', label: '游明朝' },
+];
+
+/**
+ * 用紙 ID と向きから、実際の用紙寸法 (mm) を返す。
+ * envelope 系は用紙自体が向きを持つため orientation を無視する。
+ */
+function resolvePaper(sizeId, orientation = 'portrait') {
+  const base = PAPERS[sizeId] || PAPERS.A4;
+  if (base.envelope || orientation !== 'landscape') {
+    return { id: sizeId, label: base.label, w: base.w, h: base.h, envelope: !!base.envelope };
+  }
+  return { id: sizeId, label: base.label, w: base.h, h: base.w, envelope: false };
+}
+
+/** 余白指定 (プリセット名 or mm 数値 or {top,right,bottom,left}) を 4 辺の mm に正規化する。 */
+function resolveMargin(margin) {
+  if (margin == null) return { top: 20, right: 20, bottom: 20, left: 20 };
+  if (typeof margin === 'number') {
+    return { top: margin, right: margin, bottom: margin, left: margin };
+  }
+  if (typeof margin === 'string') {
+    const mm = MARGINS[margin];
+    const v = mm == null ? 20 : mm;
+    return { top: v, right: v, bottom: v, left: v };
+  }
+  return {
+    top: margin.top ?? 20,
+    right: margin.right ?? 20,
+    bottom: margin.bottom ?? 20,
+    left: margin.left ?? 20,
+  };
+}
+
+/**
+ * 座標指定を mm に解決する。
+ * 数値ならそのまま mm、"55%" のような文字列なら基準長 (base) に対する割合とする。
+ * テンプレート定義を用紙サイズ非依存で書けるようにするための仕組み。
+ */
+function toMm(value, base) {
+  if (value == null) return 0;
+  if (typeof value === 'number') return value;
+  const s = String(value).trim();
+  if (s.endsWith('%')) return (parseFloat(s) / 100) * base;
+  if (s.endsWith('mm')) return parseFloat(s);
+  return parseFloat(s) || 0;
+}
+
+/* ==== js/engine/text.js ==== */
+// 文字幅の測定・行分割(禁則処理)・均等割付けなど、レイアウトエンジンの文字処理。
+//
+// ブラウザでは canvas の measureText を使い、Node(テスト)では近似測定器を使う。
+// どちらでも同じ API を持たせることで、レイアウト計算をブラウザ非依存にしている。
+
+
+/** 行頭に置けない文字 (行頭禁則) */
+const NO_LINE_START = '、。，．・？！ゝゞ々ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮー」』）］｝〕〉》”’!%),.:;?]}｡｣ﾞﾟ';
+/** 行末に置けない文字 (行末禁則) */
+const NO_LINE_END = '「『（［｛〔〈《“‘([{｢';
+
+/** 全角(CJK)かどうかの簡易判定。近似測定と縦書きの送り量に使う。 */
+function isWide(ch) {
+  const c = ch.codePointAt(0);
+  return (
+    (c >= 0x1100 && c <= 0x115f) ||
+    (c >= 0x2e80 && c <= 0xa4cf) ||
+    (c >= 0xac00 && c <= 0xd7a3) ||
+    (c >= 0xf900 && c <= 0xfaff) ||
+    (c >= 0xfe30 && c <= 0xfe6f) ||
+    (c >= 0xff00 && c <= 0xff60) ||
+    (c >= 0xffe0 && c <= 0xffe6)
+  );
+}
+
+/**
+ * 近似測定器。全角=1em、半角=0.5em として扱う。
+ * Node でのレイアウト計算とテストに使用する。
+ */
+function createApproxMeasurer() {
+  return {
+    kind: 'approx',
+    width(text, style) {
+      const em = style.sizePt * PT_TO_MM;
+      let w = 0;
+      for (const ch of text) w += isWide(ch) ? em : em * 0.5;
+      return w;
+    },
+  };
+}
+
+/** canvas を用いた実測定器 (ブラウザ用)。 */
+function createCanvasMeasurer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const cache = new Map();
+  return {
+    kind: 'canvas',
+    width(text, style) {
+      const px = style.sizePt * (96 / 72);
+      const font = `${style.bold ? 'bold ' : ''}${px}px "${style.fontFamily}", sans-serif`;
+      const key = `${font} ${text}`;
+      const hit = cache.get(key);
+      if (hit !== undefined) return hit;
+      ctx.font = font;
+      const mm = ctx.measureText(text).width / MM_TO_PX96;
+      cache.set(key, mm);
+      return mm;
+    },
+  };
+}
+
+/** 1 文字ずつの幅 (mm) を返す。 */
+function charWidths(chars, style, measurer) {
+  return chars.map((ch) => measurer.width(ch, style));
+}
+
+/**
+ * 指定幅で行分割する。日本語は任意位置で折り返せるため 1 文字ずつ詰め、
+ * 行頭・行末の禁則文字だけ位置をずらす。半角英単語は語単位で折り返す。
+ */
+function wrapLine(text, maxWidthMm, style, measurer) {
+  if (!text) return [''];
+  const chars = [...text];
+  const lines = [];
+  let cur = '';
+  let curW = 0;
+
+  const flush = () => {
+    lines.push(cur);
+    cur = '';
+    curW = 0;
+  };
+
+  for (let i = 0; i < chars.length; i += 1) {
+    const ch = chars[i];
+    const w = measurer.width(ch, style);
+    if (curW + w > maxWidthMm && cur !== '') {
+      // 行頭禁則: 次の文字が行頭に来られないなら、この行に押し込む
+      if (NO_LINE_START.includes(ch)) {
+        cur += ch;
+        flush();
+        continue;
+      }
+      // 行末禁則: 直前の文字が行末に来られないなら、次の行へ送る
+      let carry = '';
+      if (NO_LINE_END.includes(cur[cur.length - 1])) {
+        carry = cur[cur.length - 1];
+        cur = cur.slice(0, -1);
+      }
+      flush();
+      cur = carry + ch;
+      curW = measurer.width(cur, style);
+      continue;
+    }
+    cur += ch;
+    curW += w;
+  }
+  flush();
+  return lines;
+}
+
+/**
+ * 均等割付け。指定幅いっぱいに文字間を等間隔で開き、
+ * 各文字の相対 x 座標 (mm) を返す。利用者はスペースを一切入力しない。
+ */
+function distributeChars(text, targetWidthMm, style, measurer) {
+  const chars = [...text];
+  const widths = charWidths(chars, style, measurer);
+  const sum = widths.reduce((a, b) => a + b, 0);
+  const gap = chars.length > 1 ? (targetWidthMm - sum) / (chars.length - 1) : 0;
+  const out = [];
+  let x = 0;
+  for (let i = 0; i < chars.length; i += 1) {
+    out.push({ ch: chars[i], x });
+    x += widths[i] + Math.max(gap, 0);
+  }
+  return { chars: out, width: Math.max(sum, targetWidthMm) };
+}
+
+/** 揃え方向から行の開始 x を求める。 */
+function alignOffset(align, lineWidth, areaWidth) {
+  if (align === 'center') return (areaWidth - lineWidth) / 2;
+  if (align === 'right') return areaWidth - lineWidth;
+  return 0;
+}
+
+/** 縦書き: 1 文字ごとの送り量。全角は 1em、半角は 0.5em とする。 */
+function verticalAdvance(ch, sizeMm) {
+  return isWide(ch) ? sizeMm : sizeMm * 0.5;
+}
+
+/* ==== js/engine/compose.js ==== */
+// 合成(compose): テンプレート定義 + デザイン + 共通デザイン設定 + 入力値
+//   → 「テキストとスタイルが確定した項目リスト」を作る。
+//
+// レイアウト(座標計算)・プレビュー・PDF・Word・PNG は、すべてこの結果だけを見る。
+// これがデザインと入力データを完全に分離するための境界になっている。
+
+
+const DEFAULT_BASE = {
+  fontFamily: 'Noto Sans JP',
+  fontSize: 11,
+  color: '#000000',
+  lineHeight: 1.6,
+  bold: false,
+};
+
+/** 西暦日付を「2026年8月5日」形式に。 */
+function formatSeireki(iso) {
+  const d = parseDate(iso);
+  if (!d) return '';
+  return `${d.y}年${d.m}月${d.d}日`;
+}
+
+/** 西暦日付を和暦「令和8年8月5日」形式に。 */
+function formatWareki(iso) {
+  const d = parseDate(iso);
+  if (!d) return '';
+  const eras = [
+    { name: '令和', y: 2019, m: 5, d: 1 },
+    { name: '平成', y: 1989, m: 1, d: 8 },
+    { name: '昭和', y: 1926, m: 12, d: 25 },
+  ];
+  for (const era of eras) {
+    if (d.y > era.y || (d.y === era.y && (d.m > era.m || (d.m === era.m && d.d >= era.d)))) {
+      const n = d.y - era.y + 1;
+      return `${era.name}${n === 1 ? '元' : n}年${d.m}月${d.d}日`;
+    }
+  }
+  return formatSeireki(iso);
+}
+
+function parseDate(iso) {
+  if (!iso) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
+  if (!m) return null;
+  return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
+}
+
+/** 郵便番号を 123-4567 に整形する。 */
+function formatZip(value) {
+  const digits = String(value || '').replace(/[^0-9]/g, '');
+  if (digits.length !== 7) return String(value || '');
+  return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+}
+
+/** 半角英数記号を全角にする。縦書きの住所などで 1 文字ずつ縦に並べるために使う。 */
+function toZenkaku(value) {
+  return String(value ?? '')
+    .replace(/[!-~]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0xfee0))
+    .replace(/－/g, 'ー') // 縦書きの住所は長音記号の形で書くのが一般的
+    .replace(/ /g, '　');
+}
+
+const FILTERS = {
+  seireki: formatSeireki,
+  wareki: formatWareki,
+  zip: formatZip,
+  zipDigits: (v) => String(v || '').replace(/[^0-9]/g, ''),
+  zenkaku: toZenkaku,
+  none: (v) => String(v ?? ''),
+};
+
+/**
+ * "{{schoolName}}" のようなテンプレート文字列を入力値で置換する。
+ * - {{key|wareki}} でフィルタ指定
+ * - {{key|@dateStyle}} で「別フィールドの値をフィルタ名として使う」指定
+ * 参照したフィールドがすべて空なら null を返し、その項目は出力しない。
+ */
+function interpolate(template, values) {
+  let referenced = 0;
+  let filled = 0;
+  const text = String(template).replace(/\{\{([^}]+)\}\}/g, (_, expr) => {
+    const [key, filterSpec] = expr.split('|').map((s) => s.trim());
+    referenced += 1;
+    const raw = values[key];
+    if (raw === undefined || raw === null || raw === '') return '';
+    filled += 1;
+    let filterName = filterSpec;
+    if (filterName && filterName.startsWith('@')) filterName = values[filterName.slice(1)];
+    const filter = FILTERS[filterName];
+    return filter ? filter(raw) : String(raw);
+  });
+  if (referenced > 0 && filled === 0) return null;
+  return text;
+}
+
+/** 定義からフィールドの初期値を作る。 */
+function defaultValues(def) {
+  const values = {};
+  for (const field of def.fields || []) {
+    if (field.toggle) {
+      values[field.toggle.key] = field.toggle.default !== false;
+    }
+    if (field.default === 'today') {
+      values[field.key] = new Date().toISOString().slice(0, 10);
+    } else if (field.default !== undefined) {
+      values[field.key] = field.default;
+    } else if (field.type === 'checkbox') {
+      values[field.key] = false;
+    } else {
+      values[field.key] = '';
+    }
+  }
+  return values;
+}
+
+/** デザイン (Step3) を ID で取得する。 */
+function findDesign(def, designId) {
+  const designs = def.designs || [];
+  return designs.find((d) => d.id === designId) || designs[0] || { id: 'default', name: '標準' };
+}
+
+/**
+ * 同じ justifyGroup を持つ項目の幅をそろえる。
+ *
+ * 学校文書の右上（学校名・役職・氏名）のように、複数行を「均一の幅の中で均等割付け」
+ * したい場合に使う。グループでいちばん長い行に幅を合わせるので、
+ * どの行も左端・右端がそろい、利用者は幅の指定も空白の入力も行わない。
+ */
+function applyJustifyGroups(items, contentWidthMm, measurer) {
+  const widths = new Map();
+  const grouped = items.filter((item) => item.style.justifyGroup);
+
+  for (const item of grouped) {
+    const g = item.style.justifyGroup;
+    // 折り返しのない見出し行を想定し、いちばん長い段落の幅を使う
+    const natural = measurer
+      ? Math.max(...item.paragraphs.map((p) => measurer.width(p, item.style)))
+      : contentWidthMm * item.style.justifyWidth;
+    widths.set(g, Math.max(widths.get(g) || 0, natural));
+  }
+
+  for (const item of grouped) {
+    item.groupWidth = Math.min(widths.get(item.style.justifyGroup), contentWidthMm);
+  }
+  return items;
+}
+
+/**
+ * 合成本体。
+ * @param def     メーカー定義 (テンプレート定義ファイル)
+ * @param values  入力値
+ * @param options { designId, design: 共通デザイン設定の上書き, measurer: 文字幅測定器 }
+ */
+function compose(def, values, options = {}) {
+  const design = findDesign(def, options.designId);
+  const user = options.design || {};
+
+  // 用紙をメーカー自身の入力項目で決める場合 (封筒サイズなど) は、そちらを優先する
+  const fieldPaper = def.paperFromField ? values[def.paperFromField] : null;
+  const paperId = fieldPaper || user.paperSize || design.paper || def.paper?.size || 'A4';
+  const orientation =
+    user.orientation || design.orientation || def.paper?.orientation || 'portrait';
+  const paper = resolvePaper(paperId, orientation);
+
+  const marginSpec = user.margin ?? design.margin ?? def.paper?.margin ?? 'standard';
+  const margin = resolveMargin(marginSpec);
+
+  const designBase = { ...DEFAULT_BASE, ...(def.base || {}), ...(design.base || {}) };
+  const base = {
+    fontFamily: user.fontFamily || designBase.fontFamily,
+    fontSize: user.fontSize || designBase.fontSize,
+    color: user.color || designBase.color,
+    lineHeight: user.lineHeight || designBase.lineHeight,
+    bold: user.bold ?? designBase.bold,
+  };
+  // 基準文字サイズを変えたとき、項目ごとの文字サイズも比率で追従させる
+  const scale = base.fontSize / designBase.fontSize;
+
+  const mode = design.mode || def.mode || 'flow';
+  const layout = design.layout || def.layout || [];
+
+  const contentW = paper.w - margin.left - margin.right;
+  const contentH = paper.h - margin.top - margin.bottom;
+
+  const items = [];
+  for (const spec of layout) {
+    if (spec.requires && !values[spec.requires]) continue;
+
+    const source = spec.content ?? (spec.field ? `{{${spec.field}}}` : '');
+    const raw = interpolate(source, values);
+    if (raw === null) continue;
+    // 空欄のフィールドを含む場合に前後の空白が残らないようにする
+    // (利用者にスペース入力をさせないため、余白は必ずレイアウト側で作る)
+    const text = raw.replace(/^[\s　]+|[\s　]+$/g, '');
+    if (text === '' && !spec.keepEmpty) continue;
+
+    const sizePt = (spec.fontSize || designBase.fontSize) * scale;
+    const item = {
+      id: spec.id || spec.field || `item${items.length}`,
+      text,
+      paragraphs: String(text).split(/\r?\n/),
+      style: {
+        fontFamily: spec.fontFamily || base.fontFamily,
+        sizePt,
+        bold: spec.bold ?? base.bold,
+        color: spec.color || base.color,
+        align: spec.align || 'left',
+        justify: spec.justify || null,
+        justifyWidth: spec.justifyWidth ?? 0.6,
+        justifyGroup: spec.justifyGroup || null,
+        indent: spec.indent ?? 0,
+        lineHeight: spec.lineHeight ?? base.lineHeight,
+        marginTop: spec.marginTop ?? 0,
+        marginBottom: spec.marginBottom ?? 0,
+        direction: spec.direction || design.direction || def.direction || 'horizontal',
+        letterSpacing: spec.letterSpacing ?? 0,
+      },
+    };
+
+    if (mode === 'absolute') {
+      const box = spec.box || {};
+      item.box = {
+        x: toMm(box.x ?? 0, paper.w),
+        y: toMm(box.y ?? 0, paper.h),
+        w: toMm(box.w ?? '100%', paper.w),
+        h: toMm(box.h ?? '100%', paper.h),
+      };
+    }
+    items.push(item);
+  }
+
+  applyJustifyGroups(items, contentW, options.measurer);
+
+  return {
+    makerId: def.id,
+    makerName: def.name,
+    design: { id: design.id, name: design.name },
+    paper,
+    margin,
+    content: { x: margin.left, y: margin.top, w: contentW, h: contentH },
+    base,
+    mode,
+    offset: {
+      x: Number(values.__offsetX || 0),
+      y: Number(values.__offsetY || 0),
+    },
+    items,
+  };
+}
+
+/* ==== js/engine/layout.js ==== */
+// レイアウトエンジン。
+// 合成結果 (compose の出力) を、用紙上の絶対座標 (mm) を持つ行データに変換する。
+//
+// 出力形式を 1 つに絞ることで、プレビュー(DOM) / 印刷 / PNG(canvas) が
+// 必ず同じ位置に同じ行を描画することを保証している。
+//
+//   blocks[].lines[] = { x, y, text, chars? }   ※ x,y は用紙左上からの mm
+//   chars を持つ行 (均等割付け・縦書き) は 1 文字ずつ座標を持つ
+
+
+
+function layout(composed, measurer) {
+  const blocks =
+    composed.mode === 'absolute'
+      ? layoutAbsolute(composed, measurer)
+      : layoutFlow(composed, measurer);
+
+  const dx = composed.offset?.x || 0;
+  const dy = composed.offset?.y || 0;
+  if (dx || dy) {
+    for (const block of blocks) {
+      for (const line of block.lines) {
+        line.x += dx;
+        line.y += dy;
+        if (line.chars) {
+          for (const c of line.chars) {
+            c.x += dx;
+            c.y += dy;
+          }
+        }
+      }
+    }
+  }
+
+  return {
+    paper: composed.paper,
+    margin: composed.margin,
+    blocks,
+    overflow: blocks.some((b) => b.overflow),
+  };
+}
+
+/** 通常文書 (A4 など) の縦積みレイアウト。 */
+function layoutFlow(composed, measurer) {
+  const area = composed.content;
+  const blocks = [];
+  let cursor = area.y;
+
+  for (const item of composed.items) {
+    const st = item.style;
+    const em = st.sizePt * PT_TO_MM;
+    const lineHeightMm = em * st.lineHeight;
+    const indentMm = st.indent * em;
+    const lines = [];
+
+    cursor += st.marginTop;
+
+    for (const paragraph of item.paragraphs) {
+      if (paragraph === '') {
+        cursor += lineHeightMm;
+        continue;
+      }
+      const firstIndent = indentMm;
+      const wrapped = wrapLine(paragraph, area.w - firstIndent, st, measurer);
+      wrapped.forEach((text, i) => {
+        const offsetIndent = i === 0 ? firstIndent : 0;
+        const y = cursor + (lineHeightMm - em) / 2;
+        lines.push(makeFlowLine(text, area, st, measurer, offsetIndent, y, item.groupWidth));
+        cursor += lineHeightMm;
+      });
+    }
+
+    cursor += st.marginBottom;
+    blocks.push({
+      id: item.id,
+      style: st,
+      lines,
+      overflow: cursor > area.y + area.h,
+    });
+  }
+
+  return blocks;
+}
+
+function makeFlowLine(text, area, st, measurer, indentMm, y, groupWidth) {
+  const em = st.sizePt * PT_TO_MM;
+  const natural = measurer.width(text, st);
+
+  if (st.justify === 'even' && [...text].length > 1) {
+    // groupWidth があれば「グループ内で均一の幅」に、なければ領域幅に対する割合に合わせる
+    const target = groupWidth ?? area.w * st.justifyWidth;
+    if (natural <= target) {
+      const dist = distributeChars(text, target, st, measurer);
+      const startX = area.x + alignOffset(st.align, target, area.w);
+      return {
+        text,
+        x: startX,
+        y,
+        width: target,
+        chars: dist.chars.map((c) => ({ ch: c.ch, x: startX + c.x, y })),
+      };
+    }
+  }
+
+  const x = area.x + indentMm + alignOffset(st.align, natural, area.w - indentMm);
+  if (st.letterSpacing) {
+    let cx = x;
+    const chars = [];
+    for (const ch of text) {
+      chars.push({ ch, x: cx, y });
+      cx += measurer.width(ch, st) + st.letterSpacing * em;
+    }
+    return { text, x, y, width: cx - x, chars };
+  }
+  return { text, x, y, width: natural };
+}
+
+/** 封筒など、テンプレートが座標を持つレイアウト。縦書きにも対応する。 */
+function layoutAbsolute(composed, measurer) {
+  const blocks = [];
+
+  for (const item of composed.items) {
+    const st = item.style;
+    const box = item.box;
+    const em = st.sizePt * PT_TO_MM;
+    const lines = [];
+    let overflow = false;
+
+    if (st.direction === 'vertical') {
+      // 縦書き: 文字は下へ、列は右から左へ送る
+      const colWidth = em * st.lineHeight;
+      let colLeft = box.x + box.w - em;
+      for (const paragraph of item.paragraphs) {
+        let y = box.y;
+        let chars = [];
+        for (const ch of paragraph) {
+          const adv = verticalAdvance(ch, em) + st.letterSpacing * em;
+          if (y + adv > box.y + box.h && chars.length) {
+            lines.push({ text: paragraph, x: colLeft, y: box.y, chars, vertical: true });
+            chars = [];
+            colLeft -= colWidth;
+            y = box.y;
+          }
+          const cw = measurer.width(ch, st);
+          // 半角文字は列の中央に寄せる
+          const cx = colLeft + (isWide(ch) ? 0 : (em - cw) / 2);
+          chars.push({ ch, x: cx, y });
+          y += adv;
+        }
+        if (chars.length) {
+          lines.push({ text: paragraph, x: colLeft, y: box.y, chars, vertical: true });
+        }
+        colLeft -= colWidth; // 改行(段落)は次の列へ
+      }
+      if (colLeft + colWidth < box.x - 0.01) overflow = true;
+    } else {
+      let y = box.y;
+      const lineHeightMm = em * st.lineHeight;
+      for (const paragraph of item.paragraphs) {
+        const wrapped = wrapLine(paragraph, box.w, st, measurer);
+        for (const text of wrapped) {
+          const area = { x: box.x, y: box.y, w: box.w, h: box.h };
+          lines.push(
+            makeFlowLine(text, area, st, measurer, 0, y + (lineHeightMm - em) / 2, item.groupWidth),
+          );
+          y += lineHeightMm;
+        }
+      }
+      if (y > box.y + box.h + 0.01) overflow = true;
+    }
+
+    blocks.push({ id: item.id, style: st, lines, overflow, box });
+  }
+
+  return blocks;
+}
+
+/* ==== js/engine/form.js ==== */
+// 共通入力パーツ。
+// メーカーごとに入力画面を作らず、定義ファイルの fields からフォームを生成する。
+//
+// 対応タイプ: text / textarea / date / number / select / radio / checkbox / color / range
+// (画像・QR・表・署名欄は第2段階以降。PARTS に追加すれば定義側は変更不要。)
+
+const PARTS = {
+  text: (field, value) => {
+    const el = document.createElement('input');
+    el.type = 'text';
+    el.value = value ?? '';
+    if (field.placeholder) el.placeholder = field.placeholder;
+    if (field.maxlength) el.maxLength = field.maxlength;
+    return { el, event: 'input', read: () => el.value };
+  },
+  textarea: (field, value) => {
+    const el = document.createElement('textarea');
+    el.rows = field.rows || 8;
+    el.value = value ?? '';
+    if (field.placeholder) el.placeholder = field.placeholder;
+    return { el, event: 'input', read: () => el.value };
+  },
+  date: (field, value) => {
+    const el = document.createElement('input');
+    el.type = 'date';
+    el.value = value ?? '';
+    return { el, event: 'change', read: () => el.value };
+  },
+  number: (field, value) => {
+    const el = document.createElement('input');
+    el.type = 'number';
+    el.value = value ?? '';
+    if (field.min !== undefined) el.min = field.min;
+    if (field.max !== undefined) el.max = field.max;
+    if (field.step !== undefined) el.step = field.step;
+    return { el, event: 'input', read: () => el.value };
+  },
+  range: (field, value) => {
+    const el = document.createElement('input');
+    el.type = 'range';
+    el.min = field.min ?? 0;
+    el.max = field.max ?? 100;
+    el.step = field.step ?? 1;
+    el.value = value ?? field.min ?? 0;
+    return { el, event: 'input', read: () => Number(el.value) };
+  },
+  select: (field, value) => {
+    const el = document.createElement('select');
+    for (const opt of field.options || []) {
+      const o = document.createElement('option');
+      o.value = opt.value ?? opt;
+      o.textContent = opt.label ?? opt;
+      el.appendChild(o);
+    }
+    el.value = value ?? '';
+    return { el, event: 'change', read: () => el.value };
+  },
+  radio: (field, value) => {
+    const el = document.createElement('div');
+    el.className = 'radio-group';
+    const name = `r_${field.key}_${Math.random().toString(36).slice(2, 7)}`;
+    for (const opt of field.options || []) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = name;
+      input.value = opt.value ?? opt;
+      input.checked = (value ?? '') === (opt.value ?? opt);
+      label.append(input, document.createTextNode(opt.label ?? opt));
+      el.appendChild(label);
+    }
+    return {
+      el,
+      event: 'change',
+      read: () => el.querySelector('input:checked')?.value ?? '',
+    };
+  },
+  checkbox: (field, value) => {
+    const el = document.createElement('label');
+    el.className = 'check';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = !!value;
+    el.append(input, document.createTextNode(field.checkboxLabel || field.label));
+    return { el, event: 'change', read: () => el.querySelector('input').checked, inlineLabel: true };
+  },
+  color: (field, value) => {
+    const el = document.createElement('input');
+    el.type = 'color';
+    el.value = value || '#000000';
+    return { el, event: 'input', read: () => el.value };
+  },
+};
+
+/**
+ * 定義からフォームを生成する。
+ * @param onChange (key, value) => void
+ */
+function buildForm(def, values, host, onChange) {
+  host.replaceChildren();
+
+  for (const field of def.fields || []) {
+    const row = document.createElement('div');
+    row.className = 'field';
+
+    // 本文などの ON/OFF 切り替え (□ 本文を入力する)
+    let toggleInput = null;
+    if (field.toggle) {
+      const wrap = document.createElement('label');
+      wrap.className = 'check toggle';
+      toggleInput = document.createElement('input');
+      toggleInput.type = 'checkbox';
+      toggleInput.checked = values[field.toggle.key] !== false;
+      wrap.append(toggleInput, document.createTextNode(field.toggle.label));
+      row.appendChild(wrap);
+    }
+
+    const factory = PARTS[field.type] || PARTS.text;
+    const part = factory(field, values[field.key]);
+
+    if (!part.inlineLabel) {
+      const label = document.createElement('label');
+      label.className = 'field-label';
+      label.textContent = field.label;
+      if (field.required) {
+        const req = document.createElement('span');
+        req.className = 'req';
+        req.textContent = '必須';
+        label.appendChild(req);
+      }
+      row.appendChild(label);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'field-body';
+    body.appendChild(part.el);
+    if (field.hint) {
+      const hint = document.createElement('p');
+      hint.className = 'hint';
+      hint.textContent = field.hint;
+      body.appendChild(hint);
+    }
+    row.appendChild(body);
+
+    part.el.addEventListener(part.event, () => onChange(field.key, part.read()));
+
+    if (toggleInput) {
+      const sync = () => {
+        body.hidden = !toggleInput.checked;
+      };
+      sync();
+      toggleInput.addEventListener('change', () => {
+        sync();
+        onChange(field.toggle.key, toggleInput.checked);
+      });
+    }
+
+    host.appendChild(row);
+  }
+}
+
+/* ==== js/engine/registry.js ==== */
+// テンプレート定義ファイルの読み込み。
+// メーカーを増やすときは templates/ に JSON を 1 つ置き、index.json に 1 行足すだけでよい。
+// エンジン側のコードは変更しない。
+//
+// 単一 HTML 版 (dist/kyoin-maker.html) では、ビルド時に定義が埋め込まれ、
+// window.__KYOIN_TEMPLATES__ から読み込む (fetch を使わないので file:// でも動く)。
+
+const embedded = typeof window !== 'undefined' ? window.__KYOIN_TEMPLATES__ : null;
+
+async function loadIndex() {
+  if (embedded) return embedded.index;
+  const res = await fetch('./templates/index.json');
+  if (!res.ok) throw new Error(`テンプレート一覧を読み込めません (${res.status})`);
+  return res.json();
+}
+
+async function loadMaker(entry) {
+  if (embedded) {
+    const def = embedded.makers[entry.id];
+    if (!def) throw new Error(`${entry.id} の定義が見つかりません`);
+    return validateMaker(def);
+  }
+  const res = await fetch(`./templates/${entry.file}`);
+  if (!res.ok) throw new Error(`${entry.file} を読み込めません (${res.status})`);
+  return validateMaker(await res.json());
+}
+
+/** 定義ファイルの最低限の検証。壊れた定義で無言で崩れないようにする。 */
+function validateMaker(def) {
+  const errors = [];
+  if (!def.id) errors.push('id がありません');
+  if (!def.name) errors.push('name がありません');
+  if (!Array.isArray(def.fields) || def.fields.length === 0) errors.push('fields がありません');
+
+  const hasLayout = Array.isArray(def.layout) && def.layout.length > 0;
+  const designLayout = (def.designs || []).some((d) => Array.isArray(d.layout) && d.layout.length);
+  if (!hasLayout && !designLayout) errors.push('layout がありません (定義またはデザインに必要)');
+
+  const keys = new Set((def.fields || []).map((f) => f.key));
+  const specs = [...(def.layout || []), ...(def.designs || []).flatMap((d) => d.layout || [])];
+  for (const spec of specs) {
+    const source = spec.content ?? (spec.field ? `{{${spec.field}}}` : '');
+    for (const m of String(source).matchAll(/\{\{([^}|]+)/g)) {
+      const key = m[1].trim();
+      if (!keys.has(key)) errors.push(`layout が未定義のフィールド {{${key}}} を参照しています`);
+    }
+  }
+
+  if (errors.length) {
+    throw new Error(`テンプレート定義エラー (${def.id || '?'}): ${errors.join(' / ')}`);
+  }
+  return def;
+}
+
+/* ==== js/engine/state.js ==== */
+// 入力値・共通デザイン設定の保存 (localStorage)。
+// 学校名・役職・氏名のように毎回同じ値を入れる項目は、メーカーをまたいで引き継ぐ。
+
+const PREFIX = 'kyoin-maker/';
+const PROFILE_KEY = `${PREFIX}profile`;
+const DESIGN_KEY = `${PREFIX}design`;
+
+function read(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function write(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* プライベートモードなどで保存できない場合は黙って諦める */
+  }
+}
+
+function loadValues(makerId, defaults) {
+  const saved = read(`${PREFIX}values/${makerId}`, {});
+  const profile = read(PROFILE_KEY, {});
+  return { ...defaults, ...profile, ...saved };
+}
+
+function saveValues(makerId, values) {
+  write(`${PREFIX}values/${makerId}`, values);
+}
+
+/** remember 指定のフィールドを、メーカー共通のプロフィールとして保存する。 */
+function saveProfile(def, values) {
+  const profile = read(PROFILE_KEY, {});
+  for (const field of def.fields || []) {
+    if (field.remember && values[field.key]) profile[field.key] = values[field.key];
+  }
+  write(PROFILE_KEY, profile);
+}
+
+function loadDesignSettings(defaults) {
+  return { ...defaults, ...read(DESIGN_KEY, {}) };
+}
+
+function saveDesignSettings(settings) {
+  write(DESIGN_KEY, settings);
+}
+
+function clearMaker(makerId) {
+  try {
+    localStorage.removeItem(`${PREFIX}values/${makerId}`);
+  } catch {
+    /* noop */
+  }
+}
+
+/* ==== js/output/zip.js ==== */
+// 最小限の ZIP 書き出し (無圧縮 / store)。
+// .docx は ZIP なので、外部ライブラリなしで Word 出力するために用意している。
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i += 1) {
+    let c = i;
+    for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[i] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i += 1) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+const encoder = new TextEncoder();
+
+/**
+ * @param files [{ name: 'word/document.xml', data: string | Uint8Array }]
+ * @returns Uint8Array (zip)
+ */
+function createZip(files) {
+  const entries = files.map((f) => ({
+    name: encoder.encode(f.name),
+    data: typeof f.data === 'string' ? encoder.encode(f.data) : f.data,
+  }));
+
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  const { time, date } = dosDateTime(new Date());
+
+  for (const entry of entries) {
+    const sum = crc32(entry.data);
+    const local = new Uint8Array(30 + entry.name.length);
+    const view = new DataView(local.buffer);
+    view.setUint32(0, 0x04034b50, true);
+    view.setUint16(4, 20, true); // version needed
+    view.setUint16(6, 0x0800, true); // UTF-8 filename
+    view.setUint16(8, 0, true); // store
+    view.setUint16(10, time, true);
+    view.setUint16(12, date, true);
+    view.setUint32(14, sum, true);
+    view.setUint32(18, entry.data.length, true);
+    view.setUint32(22, entry.data.length, true);
+    view.setUint16(26, entry.name.length, true);
+    view.setUint16(28, 0, true);
+    local.set(entry.name, 30);
+
+    chunks.push(local, entry.data);
+
+    const cd = new Uint8Array(46 + entry.name.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true); // version made by
+    cv.setUint16(6, 20, true); // version needed
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, time, true);
+    cv.setUint16(14, date, true);
+    cv.setUint32(16, sum, true);
+    cv.setUint32(20, entry.data.length, true);
+    cv.setUint32(24, entry.data.length, true);
+    cv.setUint16(28, entry.name.length, true);
+    cv.setUint32(42, offset, true);
+    cd.set(entry.name, 46);
+    central.push(cd);
+
+    offset += local.length + entry.data.length;
+  }
+
+  const centralSize = central.reduce((a, b) => a + b.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+
+  return concat([...chunks, ...central, end]);
+}
+
+function concat(parts) {
+  const total = parts.reduce((a, b) => a + b.length, 0);
+  const out = new Uint8Array(total);
+  let p = 0;
+  for (const part of parts) {
+    out.set(part, p);
+    p += part.length;
+  }
+  return out;
+}
+
+function dosDateTime(d) {
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  return { time, date };
+}
+
+/* ==== js/output/docx.js ==== */
+// Word (.docx) 出力。外部ライブラリを使わず OOXML を直接組み立てる。
+//
+// 座標を焼き込んだ「行データ」ではなく、合成結果 (compose の出力) から作る。
+// Word 側で段落として再編集できることを優先しているため。
+//   - 揃え     → w:jc (left / center / right)
+//   - 均等割付け → w:jc="distribute" (Word 標準の均等割付け)
+//   - 一字下げ  → w:ind w:firstLine
+//   - 封筒など  → w:framePr による用紙上の絶対配置
+//   - 縦書き    → w:textDirection="tbRl"
+
+
+
+const XML_HEADER = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+
+function escapeXml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+const mmToTwip = (mm) => Math.round(mm * MM_TO_TWIP);
+const ptToHalf = (pt) => Math.round(pt * 2);
+
+function runProps(style) {
+  const font = escapeXml(style.fontFamily);
+  return [
+    '<w:rPr>',
+    `<w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:eastAsia="${font}"/>`,
+    style.bold ? '<w:b/>' : '',
+    `<w:color w:val="${(style.color || '#000000').replace('#', '')}"/>`,
+    `<w:sz w:val="${ptToHalf(style.sizePt)}"/>`,
+    `<w:szCs w:val="${ptToHalf(style.sizePt)}"/>`,
+    '</w:rPr>',
+  ].join('');
+}
+
+function jcValue(style) {
+  if (style.justify === 'even') return 'distribute';
+  if (style.align === 'center') return 'center';
+  if (style.align === 'right') return 'right';
+  return 'left';
+}
+
+function paragraph(text, style, frame, indent) {
+  const em = style.sizePt * PT_TO_MM;
+  const indentAttrs = [
+    indent?.left ? ` w:left="${mmToTwip(indent.left)}"` : '',
+    indent?.right ? ` w:right="${mmToTwip(indent.right)}"` : '',
+    style.indent ? ` w:firstLine="${mmToTwip(style.indent * em)}"` : '',
+  ].join('');
+  const pPr = [
+    '<w:pPr>',
+    frame || '',
+    style.direction === 'vertical' ? '<w:textDirection w:val="tbRl"/>' : '',
+    `<w:jc w:val="${jcValue(style)}"/>`,
+    `<w:spacing w:before="${Math.round((style.marginTop / PT_TO_MM) * 20)}"` +
+      ` w:after="${Math.round((style.marginBottom / PT_TO_MM) * 20)}"` +
+      ` w:line="${Math.round(style.lineHeight * 240)}" w:lineRule="auto"/>`,
+    indentAttrs ? `<w:ind${indentAttrs}/>` : '',
+    runProps(style),
+    '</w:pPr>',
+  ].join('');
+  const run = text
+    ? `<w:r>${runProps(style)}<w:t xml:space="preserve">${escapeXml(text)}</w:t></w:r>`
+    : '';
+  return `<w:p>${pPr}${run}</w:p>`;
+}
+
+function framePr(box, style) {
+  const em = style.sizePt * PT_TO_MM;
+  return (
+    `<w:framePr w:w="${mmToTwip(box.w)}" w:h="${mmToTwip(Math.max(box.h, em * 2))}"` +
+    ' w:hRule="exact" w:hAnchor="page" w:vAnchor="page" w:wrap="none"' +
+    ` w:x="${mmToTwip(box.x)}" w:y="${mmToTwip(box.y)}"/>`
+  );
+}
+
+/**
+ * グループ幅に合わせたインデントを求める。
+ * Word の均等割付け(distribute)は段落の幅いっぱいに広げるため、
+ * 段落幅そのものをグループ幅に縮めることで、画面と同じ「均一の幅」を再現する。
+ */
+function groupIndent(item, contentWidthMm) {
+  if (!item.groupWidth || !contentWidthMm || item.box) return null;
+  const rest = Math.max(contentWidthMm - item.groupWidth, 0);
+  if (item.style.align === 'right') return { left: rest, right: 0 };
+  if (item.style.align === 'center') return { left: rest / 2, right: rest / 2 };
+  return { left: 0, right: rest };
+}
+
+function sectPr(composed) {
+  const { paper, margin } = composed;
+  const landscape = paper.w > paper.h;
+  return [
+    '<w:sectPr>',
+    `<w:pgSz w:w="${mmToTwip(paper.w)}" w:h="${mmToTwip(paper.h)}"` +
+      `${landscape ? ' w:orient="landscape"' : ''}/>`,
+    `<w:pgMar w:top="${mmToTwip(margin.top)}" w:right="${mmToTwip(margin.right)}"` +
+      ` w:bottom="${mmToTwip(margin.bottom)}" w:left="${mmToTwip(margin.left)}"` +
+      ' w:header="0" w:footer="0" w:gutter="0"/>',
+    '</w:sectPr>',
+  ].join('');
+}
+
+function buildDocumentXml(composed) {
+  const body = [];
+  const dx = composed.offset?.x || 0;
+  const dy = composed.offset?.y || 0;
+
+  for (const item of composed.items) {
+    const frame = item.box
+      ? framePr({ ...item.box, x: item.box.x + dx, y: item.box.y + dy }, item.style)
+      : null;
+    // 均一幅の均等割付け: 段落の幅をグループ幅までインデントで詰め、Word の均等割付けに任せる
+    const indent = groupIndent(item, composed.content?.w);
+    const paragraphs = item.paragraphs.length ? item.paragraphs : [''];
+    paragraphs.forEach((text) => {
+      body.push(paragraph(text, item.style, frame, indent));
+    });
+  }
+  if (!body.length) body.push(paragraph('', { ...composed.base, sizePt: composed.base.fontSize }));
+
+  return [
+    XML_HEADER,
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">',
+    '<w:body>',
+    body.join(''),
+    sectPr(composed),
+    '</w:body>',
+    '</w:document>',
+  ].join('');
+}
+
+function stylesXml(base) {
+  const font = escapeXml(base.fontFamily);
+  return [
+    XML_HEADER,
+    '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">',
+    '<w:docDefaults><w:rPrDefault><w:rPr>',
+    `<w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:eastAsia="${font}"/>`,
+    `<w:sz w:val="${ptToHalf(base.fontSize)}"/>`,
+    '</w:rPr></w:rPrDefault></w:docDefaults>',
+    '</w:styles>',
+  ].join('');
+}
+
+const CONTENT_TYPES = [
+  XML_HEADER,
+  '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+  '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+  '<Default Extension="xml" ContentType="application/xml"/>',
+  '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>',
+  '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>',
+  '</Types>',
+].join('');
+
+const ROOT_RELS = [
+  XML_HEADER,
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>',
+  '</Relationships>',
+].join('');
+
+const DOC_RELS = [
+  XML_HEADER,
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>',
+  '</Relationships>',
+].join('');
+
+/** 合成結果から .docx のバイト列を作る。 */
+function buildDocx(composed) {
+  return createZip([
+    { name: '[Content_Types].xml', data: CONTENT_TYPES },
+    { name: '_rels/.rels', data: ROOT_RELS },
+    { name: 'word/_rels/document.xml.rels', data: DOC_RELS },
+    { name: 'word/document.xml', data: buildDocumentXml(composed) },
+    { name: 'word/styles.xml', data: stylesXml(composed.base) },
+  ]);
+}
+
+/* ==== js/render/dom.js ==== */
+// DOM レンダラ (プレビュー・印刷用)。
+// レイアウトエンジンが出した mm 座標をそのまま CSS の mm 指定に落とす。
+
+function renderToDom(page, host, options = {}) {
+  const paper = document.createElement('div');
+  paper.className = 'paper';
+  paper.style.width = `${page.paper.w}mm`;
+  paper.style.height = `${page.paper.h}mm`;
+  paper.dataset.paper = page.paper.id;
+
+  if (options.showMargin) {
+    const guide = document.createElement('div');
+    guide.className = 'margin-guide';
+    guide.style.left = `${page.margin.left}mm`;
+    guide.style.top = `${page.margin.top}mm`;
+    guide.style.width = `${page.paper.w - page.margin.left - page.margin.right}mm`;
+    guide.style.height = `${page.paper.h - page.margin.top - page.margin.bottom}mm`;
+    paper.appendChild(guide);
+  }
+
+  for (const block of page.blocks) {
+    for (const line of block.lines) {
+      if (line.chars) {
+        for (const c of line.chars) {
+          paper.appendChild(makeTextNode(c.ch, c.x, c.y ?? line.y, block.style));
+        }
+      } else {
+        paper.appendChild(makeTextNode(line.text, line.x, line.y, block.style));
+      }
+    }
+  }
+
+  host.replaceChildren(paper);
+  return paper;
+}
+
+function makeTextNode(text, x, y, style) {
+  const el = document.createElement('span');
+  el.className = 'ln';
+  el.textContent = text;
+  el.style.left = `${x}mm`;
+  el.style.top = `${y}mm`;
+  el.style.fontFamily = `"${style.fontFamily}", sans-serif`;
+  el.style.fontSize = `${style.sizePt}pt`;
+  el.style.color = style.color;
+  if (style.bold) el.style.fontWeight = '700';
+  return el;
+}
+
+/* ==== js/render/canvas.js ==== */
+// canvas レンダラ (PNG 出力用)。
+// DOM レンダラと同じ行データを描くので、プレビューと同じ結果になる。
+
+function renderToCanvas(page, options = {}) {
+  const dpi = options.dpi || 150;
+  const pxPerMm = dpi / 25.4;
+  const canvas = options.canvas || document.createElement('canvas');
+  canvas.width = Math.round(page.paper.w * pxPerMm);
+  canvas.height = Math.round(page.paper.h * pxPerMm);
+
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = options.background || '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.textBaseline = 'top';
+
+  for (const block of page.blocks) {
+    const st = block.style;
+    const px = st.sizePt * (dpi / 72);
+    ctx.font = `${st.bold ? 'bold ' : ''}${px}px "${st.fontFamily}", sans-serif`;
+    ctx.fillStyle = st.color;
+    for (const line of block.lines) {
+      if (line.chars) {
+        for (const c of line.chars) {
+          ctx.fillText(c.ch, c.x * pxPerMm, (c.y ?? line.y) * pxPerMm);
+        }
+      } else {
+        ctx.fillText(line.text, line.x * pxPerMm, line.y * pxPerMm);
+      }
+    }
+  }
+
+  return canvas;
+}
+
+/* ==== js/output/export.js ==== */
+// 共通出力: PDF / 印刷 / Word / PNG。
+// どの出力もレイアウト計算をやり直さず、プレビューと同じデータから作る。
+
+
+
+
+/** 印刷 (ブラウザの印刷ダイアログ)。「PDF として保存」を選べば PDF 出力になる。 */
+function printPage(page) {
+  const root = document.getElementById('print-root');
+  renderToDom(page, root, { showMargin: false });
+
+  let style = document.getElementById('print-page-size');
+  if (!style) {
+    style = document.createElement('style');
+    style.id = 'print-page-size';
+    document.head.appendChild(style);
+  }
+  // @page のサイズを用紙に合わせる (封筒サイズもそのまま印刷できる)
+  style.textContent = `@page { size: ${page.paper.w}mm ${page.paper.h}mm; margin: 0; }`;
+
+  window.print();
+}
+
+/** PDF 出力: 印刷ダイアログの「PDF として保存」を使う。 */
+function exportPdf(page) {
+  printPage(page);
+}
+
+/** PNG 出力 (掲示物向け)。既定 150dpi。 */
+async function exportPng(page, filename, dpi = 150) {
+  const canvas = renderToCanvas(page, { dpi });
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  downloadBlob(blob, filename.endsWith('.png') ? filename : `${filename}.png`);
+}
+
+/** Word (.docx) 出力。 */
+function exportDocx(composed, filename) {
+  const bytes = buildDocx(composed);
+  const blob = new Blob([bytes], {
+    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  });
+  downloadBlob(blob, filename.endsWith('.docx') ? filename : `${filename}.docx`);
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ==== js/main.js ==== */
+// 画面制御。エンジン(compose → layout → render/output)を 5 ステップの UI につなぐ。
+// メーカー固有の処理はここには書かない。すべてテンプレート定義ファイルから来る。
+
+
+
+
+
+
+
+
+
+
+const measurer = createCanvasMeasurer(document.createElement('canvas'));
+
+const el = {
+  makerList: document.getElementById('maker-list'),
+  workspace: document.getElementById('workspace'),
+  form: document.getElementById('form'),
+  designs: document.getElementById('designs'),
+  designSettings: document.getElementById('design-settings'),
+  preview: document.getElementById('preview'),
+  paperLabel: document.getElementById('paper-label'),
+  overflow: document.getElementById('overflow-warn'),
+  zoom: document.getElementById('zoom'),
+  zoomLabel: document.getElementById('zoom-label'),
+  showMargin: document.getElementById('show-margin'),
+  toast: document.getElementById('toast'),
+};
+
+const state = {
+  index: null,
+  def: null,
+  values: {},
+  designId: null,
+  designSettings: loadDesignSettings({}),
+  zoom: 0.7,
+  page: null,
+  composed: null,
+};
+
+init();
+
+async function init() {
+  try {
+    state.index = await loadIndex();
+  } catch (err) {
+    el.makerList.textContent = `テンプレート一覧を読み込めませんでした: ${err.message}`;
+    return;
+  }
+  renderMakerList();
+  bindGlobalControls();
+}
+
+/* ---------------- Step1: テンプレート選択 ---------------- */
+
+function renderMakerList() {
+  el.makerList.replaceChildren();
+  const byCategory = new Map();
+  for (const maker of state.index.makers) {
+    if (!byCategory.has(maker.category)) byCategory.set(maker.category, []);
+    byCategory.get(maker.category).push(maker);
+  }
+  for (const [, makers] of byCategory) {
+    for (const maker of makers) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'card';
+      card.setAttribute('aria-pressed', 'false');
+      card.dataset.id = maker.id;
+      card.innerHTML = `
+        <div class="card-cat">${escapeHtml(maker.category)}</div>
+        <div class="card-name">${escapeHtml(maker.name)}</div>
+        <p class="card-desc">${escapeHtml(maker.description || '')}</p>`;
+      card.addEventListener('click', () => selectMaker(maker));
+      el.makerList.appendChild(card);
+    }
+  }
+}
+
+async function selectMaker(entry) {
+  let def;
+  try {
+    def = await loadMaker(entry);
+  } catch (err) {
+    toast(err.message);
+    return;
+  }
+
+  for (const card of el.makerList.querySelectorAll('.card')) {
+    card.setAttribute('aria-pressed', String(card.dataset.id === entry.id));
+  }
+
+  state.def = def;
+  state.values = loadValues(def.id, defaultValues(def));
+  state.designId = (def.designs && def.designs[0] && def.designs[0].id) || null;
+  state.designSettings = {};
+
+  buildForm(def, state.values, el.form, onFieldChange);
+  renderDesignButtons();
+  renderDesignSettings();
+  el.workspace.hidden = false;
+  render();
+  fitZoom();
+  el.workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function onFieldChange(key, value) {
+  state.values[key] = value;
+  saveValues(state.def.id, state.values);
+  saveProfile(state.def, state.values);
+  render();
+}
+
+/* ---------------- Step3: デザイン ---------------- */
+
+function renderDesignButtons() {
+  el.designs.replaceChildren();
+  for (const design of state.def.designs || []) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'design-btn';
+    btn.textContent = design.name;
+    btn.setAttribute('aria-pressed', String(design.id === state.designId));
+    btn.addEventListener('click', () => {
+      state.designId = design.id;
+      state.designSettings = {}; // デザインを切り替えたら共通設定の上書きは外す
+
+      // 用紙を入力項目で決めるメーカー(封筒など)は、デザインの既定用紙に合わせる
+      const paperField = state.def.paperFromField;
+      if (paperField && design.paper && state.values[paperField] !== design.paper) {
+        state.values[paperField] = design.paper;
+        saveValues(state.def.id, state.values);
+        buildForm(state.def, state.values, el.form, onFieldChange);
+      }
+
+      for (const b of el.designs.querySelectorAll('.design-btn')) {
+        b.setAttribute('aria-pressed', String(b === btn));
+      }
+      render();
+      renderDesignSettings();
+      fitZoom();
+    });
+    el.designs.appendChild(btn);
+  }
+}
+
+function renderDesignSettings() {
+  const composed = currentCompose();
+  const controls = [];
+
+  controls.push(
+    selectControl('フォント', FONTS, composed.base.fontFamily, (v) => setDesign('fontFamily', v)),
+  );
+  controls.push(
+    numberControl('基準文字サイズ (pt)', composed.base.fontSize, 8, 36, 1, (v) =>
+      setDesign('fontSize', Number(v)),
+    ),
+  );
+  controls.push(
+    numberControl('行間', composed.base.lineHeight, 1, 3, 0.1, (v) =>
+      setDesign('lineHeight', Number(v)),
+    ),
+  );
+  controls.push(colorControl('文字色', composed.base.color, (v) => setDesign('color', v)));
+  controls.push(
+    checkControl('全体を太字にする', composed.base.bold, (v) => setDesign('bold', v)),
+  );
+  controls.push(
+    selectControl(
+      '余白',
+      Object.keys(MARGINS).map((k) => ({ value: k, label: marginLabel(k) })),
+      currentMarginKey(composed),
+      (v) => setDesign('margin', v),
+    ),
+  );
+
+  // 用紙をメーカーの入力項目で決めるメーカー(封筒など)では、ここには出さない
+  if (!state.def.paperFromField) {
+    controls.push(
+      selectControl(
+        '用紙',
+        Object.entries(PAPERS)
+          .filter(([, p]) => !p.envelope)
+          .map(([value, p]) => ({ value, label: p.label })),
+        composed.paper.id,
+        (v) => setDesign('paperSize', v),
+      ),
+    );
+    controls.push(
+      selectControl(
+        '向き',
+        [
+          { value: 'portrait', label: '縦' },
+          { value: 'landscape', label: '横' },
+        ],
+        composed.paper.w > composed.paper.h ? 'landscape' : 'portrait',
+        (v) => setDesign('orientation', v),
+      ),
+    );
+  }
+
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.className = 'btn';
+  reset.textContent = 'デザインの既定に戻す';
+  reset.addEventListener('click', () => {
+    state.designSettings = {};
+    saveDesignSettings({});
+    render();
+    renderDesignSettings();
+  });
+
+  el.designSettings.replaceChildren(...controls, reset);
+}
+
+function setDesign(key, value) {
+  state.designSettings[key] = value;
+  saveDesignSettings(state.designSettings);
+  render();
+}
+
+function currentMarginKey(composed) {
+  const found = Object.entries(MARGINS).find(([, mm]) => mm === composed.margin.top);
+  return found ? found[0] : 'standard';
+}
+
+function marginLabel(key) {
+  return { none: 'なし', narrow: '狭い', standard: '標準', wide: '広い' }[key] || key;
+}
+
+/* ---------------- Step4: プレビュー ---------------- */
+
+function currentCompose() {
+  return compose(state.def, state.values, {
+    designId: state.designId,
+    design: state.designSettings,
+    measurer, // 均一幅の均等割付けで、グループ内の最長行を求めるために使う
+  });
+}
+
+function render() {
+  if (!state.def) return;
+  const composed = currentCompose();
+  const page = layout(composed, measurer);
+  state.composed = composed;
+  state.page = page;
+
+  const paper = renderToDom(page, el.preview, { showMargin: el.showMargin.checked });
+  applyZoom(paper);
+
+  const design = findDesign(state.def, state.designId);
+  el.paperLabel.textContent = `${page.paper.label}／${design.name}`;
+  el.overflow.hidden = !page.overflow;
+}
+
+function applyZoom(paper) {
+  const s = state.zoom;
+  paper.style.transform = `scale(${s})`;
+  paper.style.marginBottom = `${-(1 - s) * state.page.paper.h}mm`;
+  const side = `${(-(1 - s) * state.page.paper.w) / 2}mm`;
+  paper.style.marginLeft = side;
+  paper.style.marginRight = side;
+}
+
+function fitZoom() {
+  if (!state.page) return;
+  const available = el.preview.clientWidth - 48;
+  const paperPx = state.page.paper.w * MM_TO_PX96;
+  const fit = Math.min(1, Math.max(0.3, available / paperPx));
+  state.zoom = Math.round(fit * 20) / 20;
+  el.zoom.value = String(Math.round(state.zoom * 100));
+  el.zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
+  render();
+}
+
+/* ---------------- Step5: 出力 ---------------- */
+
+function bindGlobalControls() {
+  el.zoom.addEventListener('input', () => {
+    state.zoom = Number(el.zoom.value) / 100;
+    el.zoomLabel.textContent = `${el.zoom.value}%`;
+    render();
+  });
+  el.showMargin.addEventListener('change', render);
+  window.addEventListener('resize', () => {
+    if (state.page) render();
+  });
+
+  document.getElementById('out-pdf').addEventListener('click', () => {
+    if (!state.page) return;
+    toast('印刷ダイアログで「PDF に保存」を選んでください');
+    exportPdf(state.page);
+  });
+  document.getElementById('out-print').addEventListener('click', () => {
+    if (state.page) printPage(state.page);
+  });
+  document.getElementById('out-word').addEventListener('click', () => {
+    if (!state.composed) return;
+    exportDocx(state.composed, filename());
+    toast('Word (.docx) を保存しました');
+  });
+  document.getElementById('out-png').addEventListener('click', async () => {
+    if (!state.page) return;
+    await exportPng(state.page, filename(), 200);
+    toast('PNG を保存しました');
+  });
+}
+
+// ダウンロードのファイル名。
+// 日本語ファイル名はブラウザ・OS によっては保存時に落とされる (Chromium の一部構成で
+// "download" に置き換わる) ため、定義ファイルの filePrefix を使った ASCII 名にしている。
+function filename() {
+  const prefix = state.def.filePrefix || state.def.id || 'document';
+  const today = new Date().toISOString().slice(0, 10);
+  return `${prefix}_${today}`.replace(/[\\/:*?"<>|]/g, '_');
+}
+
+/* ---------------- 共通部品 ---------------- */
+
+function wrapControl(labelText, input) {
+  const wrap = document.createElement('label');
+  wrap.className = 'field';
+  const label = document.createElement('span');
+  label.className = 'field-label';
+  label.textContent = labelText;
+  wrap.append(label, input);
+  return wrap;
+}
+
+function selectControl(labelText, options, value, onChange) {
+  const select = document.createElement('select');
+  for (const opt of options) {
+    const o = document.createElement('option');
+    o.value = opt.value;
+    o.textContent = opt.label;
+    select.appendChild(o);
+  }
+  select.value = value;
+  select.addEventListener('change', () => onChange(select.value));
+  return wrapControl(labelText, select);
+}
+
+function numberControl(labelText, value, min, max, step, onChange) {
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.min = min;
+  input.max = max;
+  input.step = step;
+  input.value = Math.round(value * 100) / 100;
+  input.addEventListener('input', () => onChange(input.value));
+  return wrapControl(labelText, input);
+}
+
+function colorControl(labelText, value, onChange) {
+  const input = document.createElement('input');
+  input.type = 'color';
+  input.value = value;
+  input.addEventListener('input', () => onChange(input.value));
+  return wrapControl(labelText, input);
+}
+
+function checkControl(labelText, checked, onChange) {
+  const wrap = document.createElement('label');
+  wrap.className = 'check field';
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.checked = !!checked;
+  input.addEventListener('change', () => onChange(input.checked));
+  wrap.append(input, document.createTextNode(labelText));
+  return wrap;
+}
+
+let toastTimer = null;
+function toast(message) {
+  el.toast.textContent = message;
+  el.toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.toast.hidden = true;
+  }, 3200);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[c]);
+}
+
+})();
+    </script>
+  </body>
+</html>

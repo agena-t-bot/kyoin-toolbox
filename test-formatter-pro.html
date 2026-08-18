@@ -1,0 +1,4697 @@
+<!-- テストフォーマッター Pro — 1ファイル版。このファイルだけをコピーすれば、そのパソコンで動きます。 -->
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>テストフォーマッター Pro</title>
+    <style>
+:root {
+  --bg: #f4f6f8;
+  --panel: #ffffff;
+  --ink: #1c2430;
+  --ink-soft: #5b6773;
+  --line: #d9e0e7;
+  --accent: #1f6feb;
+  --accent-dark: #1858bd;
+  --error: #c0362c;
+  --error-bg: #fdeceb;
+  --warn: #9a6206;
+  --warn-bg: #fdf4e3;
+  --info: #2b6a58;
+  --info-bg: #eaf5f1;
+  --radius: 10px;
+  --font-ui: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ---------------- ヘッダー ---------------- */
+
+.site-header {
+  background: linear-gradient(180deg, #23425f, #1b3450);
+  color: #fff;
+  padding: 18px 20px 16px;
+}
+
+.site-header__inner {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: 0.04em;
+}
+
+.tagline {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #b9cbdc;
+}
+
+/* ---------------- 学校スタイル ---------------- */
+
+.styles-bar {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.styles-bar__label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.styles-bar__list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 200px;
+}
+
+.styles-bar__list:empty::after {
+  content: "まだ保存されていません。設定を決めて「今の設定を保存」を押すと、次回からボタン一つで戻せます。";
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.styles-bar__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.style-chip {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.style-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.style-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ---------------- レイアウト ---------------- */
+
+.layout {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 18px 20px 28px;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) 260px minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.panel__head h2 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+
+.panel__head-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* ---------------- 入力・出力 ---------------- */
+
+.editor {
+  width: 100%;
+  min-height: 460px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, monospace;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--ink);
+  background: #fff;
+}
+
+.editor:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.editor--output {
+  background: #fbfcfd;
+}
+
+/* ---------------- チェックボックス ---------------- */
+
+.checks {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.checks li + li {
+  margin-top: 2px;
+}
+
+.checks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.checks label:hover {
+  background: #f1f5f9;
+}
+
+.checks input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+/* ---------------- ボタン ---------------- */
+
+.btn {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn:disabled:hover {
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.btn--primary:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #fff;
+}
+
+.btn--block {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 15px;
+}
+
+.btn--ghost {
+  border-color: transparent;
+  background: #eef2f6;
+  font-size: 13px;
+  padding: 5px 10px;
+}
+
+.btn--sm {
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+/* ---------------- 詳細設定 ---------------- */
+
+.details {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.details summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.details__body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.field__label {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.field select,
+.field input[type="number"] {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-family: inherit;
+  font-size: 13.5px;
+  background: #fff;
+  color: var(--ink);
+  min-width: 120px;
+}
+
+/* ---------------- 警告 ---------------- */
+
+.warnings {
+  margin: 0 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.warning {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 13.5px;
+  border: 1px solid transparent;
+}
+
+.warning--error {
+  background: var(--error-bg);
+  border-color: #f1c4c0;
+  color: var(--error);
+  font-weight: 700;
+}
+
+.warning--warn {
+  background: var(--warn-bg);
+  border-color: #ecd7a6;
+  color: var(--warn);
+}
+
+.warning--info {
+  background: var(--info-bg);
+  border-color: #c3e0d5;
+  color: var(--info);
+}
+
+.warning__line {
+  font-size: 12px;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.detection {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+/* ---------------- プレビュー ---------------- */
+
+.preview {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 20px 22px;
+  min-height: 460px;
+  overflow: auto;
+}
+
+.preview__line {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 1em;
+}
+
+.preview__line.is-flagged {
+  background: var(--error-bg);
+  color: var(--error);
+  border-radius: 4px;
+}
+
+/* ---------------- 出力操作 ---------------- */
+
+.output-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.toast {
+  font-size: 13px;
+  color: var(--info);
+  font-weight: 700;
+}
+
+.hint {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.tab {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.tab.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.site-footer {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px 30px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* ---------------- 印刷 ---------------- */
+
+.print-area {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .site-header,
+  .styles-bar,
+  .layout,
+  .site-footer {
+    display: none !important;
+  }
+
+  .print-area {
+    display: block;
+    padding: 0;
+  }
+
+  .print-area p {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 1em;
+  }
+
+  @page {
+    size: A4;
+    margin: 20mm 18mm;
+  }
+}
+
+/* ---------------- ファイルのドラッグ＆ドロップ ---------------- */
+
+.panel--input.is-dragover {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.panel--input.is-dragover .editor {
+  border-color: var(--accent);
+  background: #f2f7ff;
+}
+
+</style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <h1>テストフォーマッター Pro</h1>
+        <p class="tagline">貼り付ける → 整形する → そのまま印刷</p>
+      </div>
+    </header>
+
+    <div class="styles-bar" id="styles-bar">
+      <span class="styles-bar__label">学校スタイル</span>
+      <div class="styles-bar__list" id="style-list"></div>
+      <div class="styles-bar__actions">
+        <button type="button" class="btn btn--ghost" id="style-save">今の設定を保存</button>
+        <button type="button" class="btn btn--ghost" id="style-delete" disabled>削除</button>
+      </div>
+    </div>
+
+    <main class="layout">
+      <!-- ---------------- 入力 ---------------- -->
+      <section class="panel panel--input">
+        <div class="panel__head">
+          <h2>入力</h2>
+          <div class="panel__head-actions">
+            <button type="button" class="btn btn--ghost btn--sm" id="open-docx">Wordを読み込む</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="paste-sample">見本を入れる</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="clear-input">消す</button>
+          </div>
+          <input type="file" id="file-input" accept=".docx,.txt,text/plain" hidden />
+        </div>
+        <textarea
+          id="input"
+          class="editor"
+          spellcheck="false"
+          placeholder="ここに問題文を貼り付けてください。&#10;Word・Googleドキュメント・ChatGPT からそのまま貼り付けて構いません。&#10;&#10;Word ファイル(.docx)は、この欄にドラッグしても読み込めます。"
+        ></textarea>
+        <p class="hint" id="input-hint">0 文字</p>
+      </section>
+
+      <!-- ---------------- 設定 ---------------- -->
+      <section class="panel panel--options">
+        <div class="panel__head">
+          <h2>整形する内容</h2>
+        </div>
+
+        <ul class="checks" id="checks">
+          <li><label><input type="checkbox" data-setting="unifyQuestionNumbers" checked /> 問題番号を統一</label></li>
+          <li><label><input type="checkbox" data-setting="unifyChoices" checked /> 選択肢を統一</label></li>
+          <li><label><input type="checkbox" data-setting="toFullWidth" checked /> 半角→全角</label></li>
+          <li><label><input type="checkbox" data-setting="toHalfWidth" /> 全角→半角</label></li>
+          <li><label><input type="checkbox" data-setting="unifyPunctuation" checked /> 句読点を統一</label></li>
+          <li><label><input type="checkbox" data-setting="tidySpaces" checked /> 空白を整理</label></li>
+          <li><label><input type="checkbox" data-setting="unifyBlockSpacing" checked /> 問題間隔を統一</label></li>
+          <li><label><input type="checkbox" data-setting="addAnswerField" /> 解答欄を追加</label></li>
+          <li><label><input type="checkbox" data-setting="checkPoints" checked /> 配点チェック</label></li>
+          <li><label><input type="checkbox" data-setting="checkNumbering" checked /> 問題番号チェック</label></li>
+        </ul>
+
+        <p class="hint">
+          「半角→全角」「全角→半角」は<strong>変換の向き</strong>、下の詳細設定は<strong>変換先</strong>を決めます。
+        </p>
+
+        <button type="button" class="btn btn--primary btn--block" id="run">整形する</button>
+
+        <details class="details" id="advanced">
+          <summary>詳細設定</summary>
+          <div class="details__body">
+            <div class="field">
+              <span class="field__label">大問</span>
+              <select data-setting="questionStyle">
+                <option value="mon">問１</option>
+                <option value="plain">１</option>
+                <option value="dot">１．</option>
+                <option value="paren">（１）</option>
+                <option value="parenChar">⑴</option>
+                <option value="bracket">【１】</option>
+                <option value="circled">①</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">中問</span>
+              <select data-setting="mediumStyle">
+                <option value="paren">（１）</option>
+                <option value="parenChar">⑴</option>
+                <option value="circled">①</option>
+                <option value="dot">１．</option>
+                <option value="bracket">【１】</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">小問</span>
+              <select data-setting="minorStyle">
+                <option value="circled">①</option>
+                <option value="parenChar">⑴</option>
+                <option value="paren">（１）</option>
+                <option value="dot">１．</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">選択肢</span>
+              <select data-setting="choiceStyle">
+                <option value="kana">ア</option>
+                <option value="kanaDot">ア．</option>
+                <option value="kanaParen">（ア）</option>
+                <option value="circled">①</option>
+                <option value="latin">Ａ</option>
+                <option value="latinDot">Ａ．</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">選択肢の並べ方</span>
+              <select data-setting="choiceLayout">
+                <option value="vertical">縦に並べる</option>
+                <option value="inline">短ければ横一列</option>
+                <option value="grid2">2つずつ横並び</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">階層の字下げ</span>
+              <select data-setting="indentStyle">
+                <option value="none">しない</option>
+                <option value="level">階層ごとに下げる</option>
+                <option value="levelHanging">＋2行目もそろえる</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">句読点</span>
+              <select data-setting="punctuation">
+                <option value="ja">、。</option>
+                <option value="en">，．</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">数字</span>
+              <select data-setting="digitWidth">
+                <option value="full">全角</option>
+                <option value="half">半角</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">英字</span>
+              <select data-setting="alphaWidth">
+                <option value="full">全角</option>
+                <option value="half">半角</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">括弧</span>
+              <select data-setting="parenWidth">
+                <option value="full">（）</option>
+                <option value="half">()</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">問題間の改行</span>
+              <select data-setting="blockSpacing">
+                <option value="1">1行</option>
+                <option value="2">2行</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">解答欄</span>
+              <select data-setting="answerFieldStyle">
+                <option value="answer">答（　　）</option>
+                <option value="paren">（　　）</option>
+                <option value="underline">答：＿＿</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">解答欄の幅</span>
+              <input type="number" min="1" max="30" data-setting="answerFieldWidth" value="8" />
+            </div>
+            <div class="field">
+              <span class="field__label">満点</span>
+              <input type="number" min="0" max="1000" data-setting="perfectScore" value="100" />
+            </div>
+            <div class="field">
+              <span class="field__label">入力の問題番号</span>
+              <select data-setting="inputQuestionMarker">
+                <option value="auto">自動判定</option>
+                <option value="mon">問N</option>
+                <option value="num">1. / (1)</option>
+                <option value="circled">①</option>
+                <option value="kana">ア</option>
+                <option value="latin">Ａ</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">フォント</span>
+              <select data-setting="fontFamily">
+                <option value="ud">UDデジタル教科書体</option>
+                <option value="mincho">游明朝</option>
+                <option value="gothic">游ゴシック</option>
+                <option value="msmincho">ＭＳ明朝</option>
+                <option value="meiryo">メイリオ</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field__label">文字サイズ</span>
+              <select data-setting="fontSize">
+                <option value="10">10pt</option>
+                <option value="10.5">10.5pt</option>
+                <option value="11" selected>11pt</option>
+                <option value="12">12pt</option>
+                <option value="14">14pt</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ---------------- 出力 ---------------- -->
+      <section class="panel panel--output">
+        <div class="panel__head">
+          <h2>出力</h2>
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab is-active" id="tab-text" role="tab">テキスト</button>
+            <button type="button" class="tab" id="tab-preview" role="tab">印刷プレビュー</button>
+          </div>
+        </div>
+
+        <div id="warnings" class="warnings" hidden></div>
+        <p class="detection" id="detection" hidden></p>
+
+        <textarea id="output" class="editor editor--output" spellcheck="false" readonly></textarea>
+        <div id="preview" class="preview" hidden></div>
+
+        <div class="output-actions">
+          <button type="button" class="btn btn--primary" id="copy">コピー</button>
+          <button type="button" class="btn" id="copy-word">Wordへコピー</button>
+          <button type="button" class="btn" id="copy-gdocs">Googleドキュメントへコピー</button>
+          <button type="button" class="btn" id="save-docx">Wordで保存</button>
+          <button type="button" class="btn" id="print">PDF / 印刷</button>
+          <span class="toast" id="toast" hidden></span>
+        </div>
+        <p class="hint" id="stats"></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        入力した文章は端末の外に出ません。設定と学校スタイルはこのブラウザにだけ保存されます。
+      </p>
+    </footer>
+
+    <div id="print-area" class="print-area" aria-hidden="true"></div>
+
+    <script>
+/*
+ * テストフォーマッター Pro — 整形エンジン
+ *
+ * ブラウザからは <script src="formatter.js"> で読み込み(window.TestFormatter)、
+ * Node からは require() で読み込む。依存ライブラリなし。
+ */
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.TestFormatter = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  // ------------------------------------------------------------------
+  // 文字テーブル
+  // ------------------------------------------------------------------
+
+  // 選択肢に使うカタカナの並び(五十音順)。㋐〜 の丸カタカナもこの順に並ぶ。
+  var KANA_ORDER = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヰヱヲン';
+
+  var HK_BASE = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜｦﾝｧｨｩｪｫｯｬｭｮ｡､｢｣･ｰ';
+  var FW_BASE = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンァィゥェォッャュョ。、「」・ー';
+  var HK_DAKU = 'ｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾊﾋﾌﾍﾎｳ';
+  var FW_DAKU = 'ガギグゲゴザジズゼゾダヂヅデドバビブベボヴ';
+  var HK_HANDAKU = 'ﾊﾋﾌﾍﾎ';
+  var FW_HANDAKU = 'パピプペポ';
+
+  var WIDE_SPACE = '　';
+
+  // ------------------------------------------------------------------
+  // 既定の設定
+  // ------------------------------------------------------------------
+
+  var DEFAULT_SETTINGS = {
+    // 実行する処理(画面のチェックボックス)
+    unifyQuestionNumbers: true, // 問題番号を統一
+    unifyChoices: true, // 選択肢を統一
+    toFullWidth: true, // 半角→全角
+    toHalfWidth: false, // 全角→半角
+    unifyPunctuation: true, // 句読点を統一
+    tidySpaces: true, // 空白を整理
+    unifyBlockSpacing: true, // 問題間隔を統一
+    addAnswerField: false, // 解答欄を追加
+    checkPoints: true, // 配点チェック
+    checkNumbering: true, // 問題番号チェック(欠番・重複・順序)
+
+    // 詳細設定
+    questionStyle: 'mon', // 大問: mon | plain | dot | paren | parenChar | circled | bracket
+    mediumStyle: 'paren', // 中問
+    minorStyle: 'circled', // 小問
+    choiceStyle: 'kana', // 選択肢: kana | kanaDot | kanaParen | circled | latin | latinDot
+    indentStyle: 'none', // none | level(階層ごとに字下げ) | levelHanging(＋ぶら下げ)
+    choiceLayout: 'vertical', // vertical | inline(短いものは横一列) | grid2(2つずつ)
+    inlineChoiceMax: 12, // 横に並べてよい選択肢の長さ
+    punctuation: 'ja', // ja(、。) | en(，．)
+    digitWidth: 'full', // full | half
+    alphaWidth: 'full', // full | half
+    parenWidth: 'full', // full | half
+    blockSpacing: 1, // 問題間の空行数 (1 | 2)
+    answerFieldStyle: 'answer', // answer(答（　）) | paren(（　）) | underline(答：＿＿)
+    answerFieldWidth: 8, // 解答欄の幅(全角文字数)
+    perfectScore: 100, // 満点(0 または null でチェックしない)
+
+    // 入力側の問題番号の見分け方(auto で自動判定)
+    inputQuestionMarker: 'auto' // auto | mon | num | circled | kana | latin
+  };
+
+  function defaultSettings() {
+    return assign({}, DEFAULT_SETTINGS);
+  }
+
+  function assign(target) {
+    for (var i = 1; i < arguments.length; i++) {
+      var src = arguments[i];
+      if (!src) continue;
+      for (var k in src) {
+        if (Object.prototype.hasOwnProperty.call(src, k)) target[k] = src[k];
+      }
+    }
+    return target;
+  }
+
+  // ------------------------------------------------------------------
+  // 文字幅・記号の変換
+  // ------------------------------------------------------------------
+
+  function digitsToHalf(s) {
+    return s.replace(/[０-９]/g, function (c) {
+      return String.fromCharCode(c.charCodeAt(0) - 0xfee0);
+    });
+  }
+
+  function digitsToFull(s) {
+    return s.replace(/[0-9]/g, function (c) {
+      return String.fromCharCode(c.charCodeAt(0) + 0xfee0);
+    });
+  }
+
+  function alphaToHalf(s) {
+    return s.replace(/[Ａ-Ｚａ-ｚ]/g, function (c) {
+      return String.fromCharCode(c.charCodeAt(0) - 0xfee0);
+    });
+  }
+
+  function alphaToFull(s) {
+    return s.replace(/[A-Za-z]/g, function (c) {
+      return String.fromCharCode(c.charCodeAt(0) + 0xfee0);
+    });
+  }
+
+  var PAREN_PAIRS = [
+    ['(', '（'],
+    [')', '）'],
+    ['[', '［'],
+    [']', '］'],
+    ['{', '｛'],
+    ['}', '｝']
+  ];
+
+  function parensToFull(s) {
+    return s.replace(/[()\[\]{}]/g, function (c) {
+      for (var i = 0; i < PAREN_PAIRS.length; i++) {
+        if (PAREN_PAIRS[i][0] === c) return PAREN_PAIRS[i][1];
+      }
+      return c;
+    });
+  }
+
+  function parensToHalf(s) {
+    return s.replace(/[（）［］｛｝]/g, function (c) {
+      for (var i = 0; i < PAREN_PAIRS.length; i++) {
+        if (PAREN_PAIRS[i][1] === c) return PAREN_PAIRS[i][0];
+      }
+      return c;
+    });
+  }
+
+  /** 半角カタカナを全角に直す(濁点・半濁点の合成も行う)。 */
+  function kanaToFull(s) {
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      var next = s.charAt(i + 1);
+      var idx;
+      if (next === 'ﾞ') {
+        idx = HK_DAKU.indexOf(c);
+        if (idx >= 0) {
+          out += FW_DAKU.charAt(idx);
+          i++;
+          continue;
+        }
+      }
+      if (next === 'ﾟ') {
+        idx = HK_HANDAKU.indexOf(c);
+        if (idx >= 0) {
+          out += FW_HANDAKU.charAt(idx);
+          i++;
+          continue;
+        }
+      }
+      idx = HK_BASE.indexOf(c);
+      out += idx >= 0 ? FW_BASE.charAt(idx) : c;
+    }
+    return out;
+  }
+
+  function circledToValue(ch) {
+    var c = ch.codePointAt(0);
+    if (c >= 0x2460 && c <= 0x2473) return c - 0x2460 + 1; // ①〜⑳
+    if (c >= 0x3251 && c <= 0x325f) return c - 0x3251 + 21; // ㉑〜㉟
+    if (c >= 0x32b1 && c <= 0x32bf) return c - 0x32b1 + 36; // ㊱〜㊿
+    return null;
+  }
+
+  function valueToCircled(n) {
+    if (n >= 1 && n <= 20) return String.fromCodePoint(0x2460 + n - 1);
+    if (n >= 21 && n <= 35) return String.fromCodePoint(0x3251 + n - 21);
+    if (n >= 36 && n <= 50) return String.fromCodePoint(0x32b1 + n - 36);
+    return '（' + n + '）'; // 丸数字にできない大きさは括弧で代用する
+  }
+
+  /** ⑴〜⒇ (括弧つき数字1文字)。中問によく使う。 */
+  function parenDigitToValue(ch) {
+    var c = ch.codePointAt(0);
+    if (c >= 0x2474 && c <= 0x2487) return c - 0x2474 + 1;
+    return null;
+  }
+
+  function valueToParenDigit(n) {
+    if (n >= 1 && n <= 20) return String.fromCodePoint(0x2474 + n - 1);
+    return '（' + n + '）';
+  }
+
+  /** ⒈〜⒛ (数字＋ピリオド1文字) */
+  function dotDigitToValue(ch) {
+    var c = ch.codePointAt(0);
+    if (c >= 0x2488 && c <= 0x249b) return c - 0x2488 + 1;
+    return null;
+  }
+
+  /** Ⓐ〜Ⓩ / ⓐ〜ⓩ (丸囲みの英字)。穴埋めの記号に使う。 */
+  function circledLatinToValue(ch) {
+    var c = ch.codePointAt(0);
+    if (c >= 0x24b6 && c <= 0x24cf) return c - 0x24b6 + 1;
+    if (c >= 0x24d0 && c <= 0x24e9) return c - 0x24d0 + 1;
+    return null;
+  }
+
+  function valueToCircledLatin(n, lower) {
+    var base = lower ? 0x24d0 : 0x24b6;
+    return n >= 1 && n <= 26 ? String.fromCodePoint(base + n - 1) : String(n);
+  }
+
+  function circledKanaToValue(ch) {
+    var c = ch.codePointAt(0);
+    if (c >= 0x32d0 && c <= 0x32fe) return c - 0x32d0 + 1; // ㋐〜
+    return null;
+  }
+
+  function kanaToValue(ch) {
+    var idx = KANA_ORDER.indexOf(ch);
+    return idx >= 0 ? idx + 1 : null;
+  }
+
+  function valueToKana(n) {
+    return n >= 1 && n <= KANA_ORDER.length ? KANA_ORDER.charAt(n - 1) : String(n);
+  }
+
+  function latinToValue(ch) {
+    var c = alphaToHalf(ch).toUpperCase().charCodeAt(0);
+    if (c >= 65 && c <= 90) return c - 65 + 1;
+    return null;
+  }
+
+  function valueToLatin(n) {
+    return n >= 1 && n <= 26 ? String.fromCharCode(64 + n) : String(n);
+  }
+
+  function toInt(s) {
+    var n = parseInt(digitsToHalf(String(s)), 10);
+    return isNaN(n) ? null : n;
+  }
+
+  // ------------------------------------------------------------------
+  // Markdown の記号落とし
+  // ------------------------------------------------------------------
+  //
+  // ChatGPT に問題を作らせると Markdown で返ってくる。**問1** のままだと
+  // 問題番号として読めず、印刷にも記号がそのまま出てしまう。
+
+  var MD_TABLE_SEPARATOR = /^[ \t]*\|?[ \t:|-]*-[ \t:|-]*\|?[ \t]*$/;
+
+  function stripMarkdown(text) {
+    var changed = false;
+    var lines = text.split('\n');
+    var out = [];
+    var dropped = {};
+    lines.forEach(function (line, index) {
+      var before = line;
+      // 表の区切り行(|---|---|)は印刷に要らないので、なかったことにする。
+      // ただし行そのものは配列から抜かない。行の数が変わると、Word に書き戻す
+      // ときの段落との対応がずれてしまうため、印だけ付けておく。
+      if (/\|/.test(line) && MD_TABLE_SEPARATOR.test(line)) {
+        dropped[index + 1] = true;
+        out.push(line);
+        changed = true;
+        return;
+      }
+      // 表の行は、縦棒を全角スペースに替えて1行にする
+      if (/^[ \t]*\|.*\|[ \t]*$/.test(line)) {
+        // 縦棒はタブ(列の区切り)に替える。あとの空白整理で全角スペース1つになる。
+        line = line.replace(/^[ \t]*\|/, '').replace(/\|[ \t]*$/, '').split('|').join('\t');
+      }
+      line = line
+        .replace(/^([ \t　]*)#{1,6}[ \t]+/, '$1') // 見出し
+        .replace(/^([ \t　]*)>[ \t]+/, '$1') // 引用
+        .replace(/^([ \t　]*)[-*+][ \t]+/, '$1') // 箇条書き
+        .replace(/\*\*([^*\n]+)\*\*/g, '$1') // 太字
+        .replace(/__([^_\n]+)__/g, '$1'); // 太字(別の書き方)
+      if (line !== before) changed = true;
+      out.push(line);
+    });
+    return { text: out.join('\n'), changed: changed, dropped: dropped };
+  }
+
+  // ------------------------------------------------------------------
+  // 行頭マーカーの解析
+  // ------------------------------------------------------------------
+  //
+  // cls: num(数字系) / kana(カタカナ系) / latin(英字系)
+  // weak: 記号を伴わない「数字＋空白」のような弱い形。連番として辻褄が
+  //       合わなければ本文として扱い直す。
+
+  var MARKER_RULES = [
+    { family: 'mon', cls: 'num', re: /^[ \t　]*(?:問題|問)[ 　]*([0-9０-９]+)[ 　]*[.．、，,)）]?[ 　]*/, kind: 'digit' },
+    { family: 'mon', cls: 'num', re: /^[ \t　]*第[ 　]*([0-9０-９]+)[ 　]*問[ 　]*[.．、]?[ 　]*/, kind: 'digit' },
+    { family: 'circled', cls: 'num', re: /^[ \t　]*([①-⑳㉑-㉟㊱-㊿])[ 　]*[.．、]?[ 　]*/, kind: 'circled' },
+    // ⑴〜⒇ と ⒈〜⒛ は1文字で括弧つき数字を表す。中問・小問でよく使う。
+    { family: 'parenDigitChar', cls: 'num', re: /^[ \t　]*([⑴-⒇])[ 　]*[.．、]?[ 　]*/, kind: 'parenDigit' },
+    { family: 'dotDigitChar', cls: 'num', re: /^[ \t　]*([⒈-⒛])[ 　]*[.．、]?[ 　]*/, kind: 'dotDigit' },
+    // 【1】【Ａ】のような囲み記号
+    { family: 'bracketNum', cls: 'num', re: /^[ \t　]*[【〔][ 　]*([0-9０-９]+)[ 　]*[】〕][ 　]*/, kind: 'digit' },
+    { family: 'bracketLatin', cls: 'latin', re: /^[ \t　]*[【〔]([A-Za-zＡ-Ｚａ-ｚ])[】〕][ 　]*/, kind: 'latin' },
+    { family: 'circledLatin', cls: 'latin', re: /^[ \t　]*([Ⓐ-Ⓩⓐ-ⓩ])[ 　]*[.．、]?[ 　]*/, kind: 'circledLatin' },
+    { family: 'circledKana', cls: 'kana', re: /^[ \t　]*([㋐-㋾])[ 　]*[.．、]?[ 　]*/, kind: 'circledKana' },
+    { family: 'parenNum', cls: 'num', re: /^[ \t　]*[（(][ 　]*([0-9０-９]+)[ 　]*[)）][ 　]*/, kind: 'digit' },
+    { family: 'bracketNum', cls: 'num', re: /^[ \t　]*[［\[][ 　]*([0-9０-９]+)[ 　]*[］\]][ 　]*/, kind: 'digit' },
+    { family: 'parenKana', cls: 'kana', re: /^[ \t　]*[（(]([ア-ンｱ-ﾝ])[)）][ 　]*/, kind: 'kana' },
+    { family: 'parenLatin', cls: 'latin', re: /^[ \t　]*[（(]([A-Za-zＡ-Ｚａ-ｚ])[)）][ 　]*/, kind: 'latin' },
+    { family: 'dotNum', cls: 'num', re: /^[ \t　]*([0-9０-９]+)[ 　]*[.．][ 　]*(?![0-9０-９])/, kind: 'digit' },
+    { family: 'rparenNum', cls: 'num', re: /^[ \t　]*([0-9０-９]+)[ 　]*[)）][ 　]*/, kind: 'digit' },
+    { family: 'kana', cls: 'kana', re: /^[ \t　]*([ア-ンｱ-ﾝ])[ 　]*[.．、，,)）][ 　]*/, kind: 'kana' },
+    { family: 'latin', cls: 'latin', re: /^[ \t　]*([A-Za-zＡ-Ｚａ-ｚ])[ 　]*[.．、，,)）][ 　]*/, kind: 'latin' },
+    { family: 'kana', cls: 'kana', re: /^[ \t　]*([ア-ンｱ-ﾝ])(?:　|[ \t]+)(?=\S)/, kind: 'kana', weak: true },
+    { family: 'latin', cls: 'latin', re: /^[ \t　]*([A-ZＡ-Ｚ])(?:　|[ \t]{2,})(?=\S)/, kind: 'latin', weak: true },
+    { family: 'bareNum', cls: 'num', re: /^[ \t　]*([0-9０-９]+)(?:　|[ \t]+)(?=\S)/, kind: 'digit', weak: true },
+    // 記号も本文もなく、行に記号ひとつだけ置かれている形。
+    { family: 'kana', cls: 'kana', re: /^[ \t　]*([ア-ンｱ-ﾝ])[ 　]*$/, kind: 'kana', weak: true },
+    { family: 'latin', cls: 'latin', re: /^[ \t　]*([A-Za-zＡ-Ｚａ-ｚ])[ 　]*$/, kind: 'latin', weak: true },
+    { family: 'bareNum', cls: 'num', re: /^[ \t　]*([0-9０-９]+)[ 　]*$/, kind: 'digit', weak: true }
+  ];
+
+  function parseMarker(line) {
+    for (var i = 0; i < MARKER_RULES.length; i++) {
+      var rule = MARKER_RULES[i];
+      var m = rule.re.exec(line);
+      if (!m) continue;
+      var token = m[1];
+      var value = null;
+      if (rule.kind === 'digit') value = toInt(token);
+      else if (rule.kind === 'circled') value = circledToValue(token);
+      else if (rule.kind === 'parenDigit') value = parenDigitToValue(token);
+      else if (rule.kind === 'dotDigit') value = dotDigitToValue(token);
+      else if (rule.kind === 'circledLatin') value = circledLatinToValue(token);
+      else if (rule.kind === 'circledKana') value = circledKanaToValue(token);
+      else if (rule.kind === 'kana') value = kanaToValue(kanaToFull(token));
+      else if (rule.kind === 'latin') value = latinToValue(token);
+      if (value === null) continue;
+      // 「2020 年」のような本文を番号と取り違えないための上限。
+      // 西暦は4桁なので、3桁までに絞れば取り違えずに問題集の通し番号も拾える。
+      if (rule.cls === 'num' && value > 999) continue;
+      return {
+        family: rule.family,
+        cls: rule.cls,
+        kind: rule.kind,
+        weak: !!rule.weak,
+        value: value,
+        raw: m[0].replace(/^[ \t　]+/, '').replace(/[ \t　]+$/, ''),
+        rest: line.slice(m[0].length)
+      };
+    }
+    return null;
+  }
+
+  // ------------------------------------------------------------------
+  // 問題番号 / 選択肢の役割判定
+  // ------------------------------------------------------------------
+
+  function sequenceScore(values) {
+    var mono = 0;
+    var resets = 0;
+    for (var i = 1; i < values.length; i++) {
+      if (values[i] === values[i - 1] + 1) mono++;
+      else if (values[i] <= values[i - 1]) resets++;
+    }
+    return mono - 2 * resets;
+  }
+
+  function isCleanRun(values) {
+    if (values.length < 2 || values[0] !== 1) return false;
+    for (var i = 1; i < values.length; i++) {
+      if (values[i] !== values[i - 1] + 1) return false;
+    }
+    return true;
+  }
+
+  var FORCED_FAMILIES = {
+    mon: ['mon'],
+    num: ['dotNum', 'parenNum', 'parenDigitChar', 'dotDigitChar', 'rparenNum', 'bracketNum', 'bareNum', 'mon'],
+    circled: ['circled'],
+    kana: ['kana', 'parenKana', 'circledKana'],
+    latin: ['latin', 'parenLatin', 'bracketLatin', 'circledLatin']
+  };
+
+  // 大問／中問／小問／選択肢の4段が基本。まれにもっと深い文書もあるので、
+  // 番号がぶつからないよう6段まで数えられるようにしてある。
+  var MAX_LEVEL = 5;
+
+  var LEVEL_NAMES = ['大問', '中問', '小問', '細問', '細問', '選択肢'];
+
+  /**
+   * 記号の種類ごとに階層(大問=0 / 中問=1 / 小問=2 / 選択肢=3)を割り当てる。
+   *
+   * 「１．→⑴→①→ア．」のように、番号の形が変われば階層が変わる。階層ごとに
+   * 別々に数えないと、中問や小問をまたいで選択肢がア・イ・ウ…と進み続けて
+   * しまう(2問目がオカキクになる)。
+   *
+   * 返り値: { levelOf: {family: 階層}, levelCount, choiceLevel, reason }
+   */
+  function detectLevels(markers, forced) {
+    var result = { levelOf: {}, levelCount: 0, choiceLevel: -1, reason: '' };
+    if (!markers.length) {
+      result.reason = '問題番号は見つかりませんでした';
+      return result;
+    }
+
+    // 出てきた順に、記号の種類を並べる
+    var order = [];
+    var classOf = {};
+    var firstValue = {};
+    markers.forEach(function (m) {
+      if (order.indexOf(m.family) < 0) {
+        order.push(m.family);
+        classOf[m.family] = m.cls;
+        firstValue[m.family] = m.value;
+      }
+    });
+
+    function isChoiceClass(family) {
+      return classOf[family] === 'kana' || classOf[family] === 'latin';
+    }
+
+    var ranked;
+    var reason;
+
+    if (forced && forced !== 'auto') {
+      var wanted = FORCED_FAMILIES[forced] || [];
+      var head = order.filter(function (f) {
+        return wanted.indexOf(f) >= 0;
+      });
+      ranked = head.concat(
+        order.filter(function (f) {
+          return head.indexOf(f) < 0;
+        })
+      );
+      reason = head.length
+        ? '問題番号の形式を手動指定しました（' + forced + '）'
+        : '指定された形式の問題番号は見つかりませんでした';
+    } else if (
+      isCleanRun(
+        markers.map(function (m) {
+          return m.value;
+        })
+      )
+    ) {
+      // 記号がばらばらでも(1. → ２） → ③)、文書全体で 1,2,3… と一続きなら1本の連番。
+      var hasChoiceClass = order.some(isChoiceClass);
+      order.forEach(function (f) {
+        result.levelOf[f] = hasChoiceClass ? 1 : 0;
+      });
+      result.levelCount = hasChoiceClass ? 2 : 1;
+      result.choiceLevel = hasChoiceClass ? 1 : -1;
+      result.reason = hasChoiceClass
+        ? 'ア・イ…を含む一続きの記号なので、すべて選択肢として扱います'
+        : '一続きの通し番号なので、すべて問題番号として扱います';
+      return result;
+    } else {
+      // 大問(いちばん上)の記号を決める。「問N」があればそれ。なければ、1から
+      // 始まっていて先に出てくる数字の記号を選ぶ。
+      var numeric = order.filter(function (f) {
+        return !isChoiceClass(f);
+      });
+      var candidates = numeric.length ? numeric : order;
+      var top = null;
+      candidates.forEach(function (f) {
+        if (f === 'mon') top = top === null ? f : top;
+      });
+      if (top === null) {
+        var sorted = candidates.slice().sort(function (a, b) {
+          var aTop = firstValue[a] === 1 ? 0 : 1;
+          var bTop = firstValue[b] === 1 ? 0 : 1;
+          if (aTop !== bTop) return aTop - bTop;
+          return order.indexOf(a) - order.indexOf(b);
+        });
+        top = sorted[0];
+      }
+
+      // 記号の入れ子を追って、どれがどれの中に入っているかで階層を決める。
+      //
+      // いま開いている記号を積み上げていき、すでに積んである記号がまた出てきたら
+      // そこまで戻す(その記号より内側は終わったということ)。深さがその記号の階層。
+      //
+      //   1. ⑴ ア イ ⑵ ① ア イ  →  1.=0 ⑴=1 ①=2 ア=3
+      //
+      // 問1で「ア」、問2で「①」のように入れ替わりで使われている記号は、
+      // どちらも大問のすぐ下に積まれるので同じ階層(選択肢)になる。
+      var depth = {};
+      var stack = [];
+      var lastAt = {}; // 深さ → そこで最後に見た番号
+      markers.forEach(function (m) {
+        if (m.family === top) {
+          stack = [top];
+          lastAt = {};
+        } else {
+          var at = stack.indexOf(m.family);
+          if (at < 0) {
+            // 記号の書き方がゆれているだけかもしれない。いま開いているいちばん
+            // 内側の番号の続きになっていれば(⑴ のあとに (2) など)、同じ階層とみなす。
+            var inner = stack.length - 1;
+            if (inner > 0 && lastAt[inner] !== undefined && m.value === lastAt[inner] + 1) {
+              stack[inner] = m.family;
+              at = inner;
+            } else {
+              stack.push(m.family);
+              at = stack.length - 1;
+            }
+          } else {
+            stack.length = at + 1; // 内側の記号はここで終わり
+          }
+          lastAt[at] = m.value;
+          for (var d = at + 1; d < stack.length + 2; d++) delete lastAt[d];
+        }
+        var here = stack.indexOf(m.family);
+        if (m.family !== top) {
+          depth[m.family] = Math.max(depth[m.family] === undefined ? 0 : depth[m.family], here - 1);
+        }
+      });
+
+      result.levelOf[top] = 0;
+      order.forEach(function (f) {
+        if (f === top) return;
+        result.levelOf[f] = Math.min(1 + (depth[f] || 0), MAX_LEVEL);
+      });
+
+      result.levelCount = 1;
+      Object.keys(result.levelOf).forEach(function (f) {
+        result.levelCount = Math.max(result.levelCount, result.levelOf[f] + 1);
+      });
+      result.choiceLevel = result.levelCount > 1 ? result.levelCount - 1 : -1;
+      result.reason = describeLevels(result, markers, order);
+      return result;
+    }
+
+    ranked.forEach(function (family, index) {
+      result.levelOf[family] = Math.min(index, MAX_LEVEL);
+    });
+    result.levelCount = 0;
+    Object.keys(result.levelOf).forEach(function (f) {
+      result.levelCount = Math.max(result.levelCount, result.levelOf[f] + 1);
+    });
+    // いちばん深い階層が選択肢
+    result.choiceLevel = result.levelCount > 1 ? result.levelCount - 1 : -1;
+
+    result.reason = reason || describeLevels(result, markers, order);
+    return result;
+  }
+
+  /** 「大問「1.」 → 中問「⑴」 → …」のような説明文を作る。 */
+  function describeLevels(result, markers, order) {
+    var sample = {};
+    markers.forEach(function (m) {
+      var level = result.levelOf[m.family];
+      if (level !== undefined && sample[level] === undefined) sample[level] = m.raw;
+    });
+    var shown = [];
+    for (var level = 0; level < result.levelCount; level++) {
+      if (sample[level] === undefined) continue;
+      var name = level === result.choiceLevel ? '選択肢' : LEVEL_NAMES[Math.min(level, MAX_LEVEL)];
+      shown.push(name + '「' + sample[level] + '」');
+    }
+    return shown.length ? shown.join(' → ') + ' と読み取りました' : '問題番号は見つかりませんでした';
+  }
+
+  // 1行に横並びになった選択肢を読み分けるための、記号1文字の形
+  var INLINE_TOKENS = {
+    kana: '[ア-ン]',
+    latin: '[A-Za-zＡ-Ｚａ-ｚ]',
+    circled: '[①-⑳]',
+    parenDigit: '[⑴-⒇]',
+    circledLatin: '[Ⓐ-Ⓩⓐ-ⓩ]'
+  };
+
+  /**
+   * 「ア．東京　イ．大阪　ウ．京都」のように1行に並んだ選択肢を、元の1つずつに戻す。
+   *
+   * これができないと、いちど横に並べた原稿を縦に戻せないし、整形済みのものを
+   * もう一度整形したときに区切りが消えてしまう。番号が続いているときだけ分ける。
+   */
+  function escapeForRegExp(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function splitInlineChoices(marker) {
+    var token = INLINE_TOKENS[marker.kind];
+    if (!token) return null;
+
+    // 先頭の記号と同じ形のものだけを拾う。「ア．」なら「イ．」、「（ア）」なら
+    // 「（イ）」。こうしないと、選択肢の本文が1文字のとき(ア．Ａ　イ．Ｂ)に
+    // 本文を記号と読み違えてしまう。
+    var shape = escapeForRegExp(marker.raw).replace(new RegExp(token), token);
+    var endsWithSymbol = /[^ア-ンA-Za-zＡ-Ｚａ-ｚ0-9０-９]$/.test(marker.raw);
+    var re = new RegExp('[ 　]+(' + shape + ')' + (endsWithSymbol ? '' : '(?=[ 　]|$)'), 'g');
+    var tokenRe = new RegExp(token);
+
+    var rest = marker.rest;
+    var pieces = [];
+    var expect = marker.value + 1;
+    var m;
+    while ((m = re.exec(rest)) !== null) {
+      var found = m[1].match(tokenRe);
+      if (!found) return null;
+      var ch = found[0];
+      var value =
+        marker.kind === 'kana'
+          ? kanaToValue(ch)
+          : marker.kind === 'latin'
+            ? latinToValue(ch)
+            : marker.kind === 'circled'
+              ? circledToValue(ch)
+              : marker.kind === 'parenDigit'
+                ? parenDigitToValue(ch)
+                : circledLatinToValue(ch);
+      if (value !== expect) return null; // 続きになっていなければ、ただの本文
+      pieces.push({ value: value, raw: m[1], at: m.index, after: re.lastIndex });
+      expect++;
+    }
+    if (!pieces.length) return null;
+
+    var out = [{ value: marker.value, raw: marker.raw, text: rest.slice(0, pieces[0].at) }];
+    pieces.forEach(function (piece, index) {
+      var end = index + 1 < pieces.length ? pieces[index + 1].at : rest.length;
+      out.push({ value: piece.value, raw: piece.raw, text: rest.slice(piece.after, end) });
+    });
+    return out;
+  }
+
+  // ------------------------------------------------------------------
+  // 入力をブロックに分解する
+  // ------------------------------------------------------------------
+  //
+  // block = { kind:'question'|'free', marker, parts:[...] , blanksBefore }
+  // part  = { kind:'stem'|'choice'|'text', marker, lines:[{text, lineNo}] }
+
+  function parseDocument(input, settings) {
+    var raw = input === null || input === undefined ? '' : String(input);
+    raw = raw.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); // BOM と改行コード
+    var stripped = stripMarkdown(raw);
+    var rawLines = stripped.text.split('\n');
+
+    // 1回目: マーカー候補を集める
+    var scanned = rawLines.map(function (text, i) {
+      var trimmed = text.replace(/^[ \t　]+|[ \t　]+$/g, '');
+      return {
+        lineNo: i + 1,
+        text: text,
+        blank: trimmed === '',
+        marker: trimmed === '' ? null : parseMarker(text)
+      };
+    });
+
+    var markers = [];
+    scanned.forEach(function (l) {
+      if (l.marker) {
+        l.marker.index = markers.length;
+        l.marker.lineNo = l.lineNo;
+        markers.push(l.marker);
+      }
+    });
+
+    var detection = detectLevels(markers, settings.inputQuestionMarker);
+    var levelOf = detection.levelOf;
+
+    function levelFor(marker) {
+      var level = levelOf[marker.family];
+      return level === undefined ? detection.levelCount : level;
+    }
+
+    // 2回目: 弱いマーカーの検算。連番として辻褄が合わないものは本文に戻す。
+    var expect = [1, 1, 1, 1, 1];
+    scanned.forEach(function (l) {
+      var m = l.marker;
+      if (!m) return;
+      var level = levelFor(m);
+      if (m.weak) {
+        // 数字だけの弱いマーカーは本文と紛れやすいので、ぴったり次の番号のときだけ
+        // 認める。カタカナ・英字はそこまで紛れないので、少し飛んでいても番号として
+        // 拾う(「ウがありません」を検出できるようにするため)。
+        var want = expect[level] || 1;
+        var fits =
+          m.cls === 'num'
+            ? m.value === want
+            : m.value === 1 || (m.value >= want && m.value <= want + 3);
+        if (!fits) {
+          l.marker = null;
+          return;
+        }
+      }
+      m.level = level;
+      expect[level] = m.value + 1;
+      // 上の階層が進んだら、その下の番号は振り出しに戻る
+      for (var deeper = level + 1; deeper < expect.length; deeper++) expect[deeper] = 1;
+    });
+
+    // 3回目: ブロックを組み立てる
+    var blocks = [];
+    var current = null;
+    var currentPart = null;
+    var pendingBlanks = 0;
+
+    function startBlock(kind, marker, blanks) {
+      current = { kind: kind, marker: marker, parts: [], blanksBefore: blanks, flags: [] };
+      blocks.push(current);
+      currentPart = null;
+      return current;
+    }
+
+    scanned.forEach(function (l) {
+      if (stripped.dropped[l.lineNo]) return; // Markdown の表の区切り行
+      if (l.blank) {
+        pendingBlanks++;
+        return;
+      }
+      var m = l.marker;
+      if (m && m.level === 0) {
+        startBlock('question', m, pendingBlanks);
+        currentPart = {
+          kind: 'stem',
+          level: 0,
+          marker: m,
+          lines: [{ text: m.rest, lineNo: l.lineNo }],
+          blanksBefore: 0,
+          flags: []
+        };
+        current.parts.push(currentPart);
+      } else if (m) {
+        if (!current) startBlock('free', null, pendingBlanks);
+        var inline = splitInlineChoices(m);
+        if (inline) {
+          // 1行に横並びになっていたものを、1つずつの選択肢に戻す
+          inline.forEach(function (piece, index) {
+            currentPart = {
+              kind: 'choice',
+              level: m.level,
+              marker: {
+                family: m.family,
+                cls: m.cls,
+                kind: m.kind,
+                value: piece.value,
+                raw: piece.raw,
+                lineNo: l.lineNo
+              },
+              lines: [{ text: piece.text.replace(/^[ 　]+/, ''), lineNo: l.lineNo }],
+              blanksBefore: index === 0 ? pendingBlanks : 0,
+              flags: []
+            };
+            current.parts.push(currentPart);
+          });
+        } else {
+          currentPart = {
+            kind: 'choice',
+            level: m.level,
+            marker: m,
+            lines: [{ text: m.rest, lineNo: l.lineNo }],
+            blanksBefore: pendingBlanks,
+            flags: []
+          };
+          current.parts.push(currentPart);
+        }
+      } else {
+        if (!current) startBlock('free', null, pendingBlanks);
+        if (currentPart && pendingBlanks === 0 && !looksLikeAnswerField(l.text)) {
+          currentPart.lines.push({ text: l.text, lineNo: l.lineNo });
+        } else {
+          currentPart = {
+            kind: 'text',
+            level: null,
+            marker: null,
+            lines: [{ text: l.text, lineNo: l.lineNo }],
+            blanksBefore: pendingBlanks,
+            flags: []
+          };
+          current.parts.push(currentPart);
+        }
+      }
+      pendingBlanks = 0;
+    });
+
+    return {
+      blocks: blocks,
+      detection: detection,
+      markdownStripped: stripped.changed,
+      trailingBlanks: pendingBlanks
+    };
+  }
+
+  // ------------------------------------------------------------------
+  // 本文の整形
+  // ------------------------------------------------------------------
+
+  /** 数字にはさまれた小数点・桁区切りだけ、数字と同じ幅にそろえる。 */
+  function alignNumberPunctuation(text, wide) {
+    var pairs = wide ? [['.', '．'], [',', '，']] : [['．', '.'], ['，', ',']];
+    var out = text;
+    pairs.forEach(function (pair) {
+      out = out.replace(
+        new RegExp('([0-9０-９])\\' + pair[0] + '(?=[0-9０-９])', 'g'),
+        '$1' + pair[1]
+      );
+    });
+    return out;
+  }
+
+  function convertWidths(text, settings) {
+    var out = text;
+    if (settings.toFullWidth) {
+      out = kanaToFull(out);
+      if (settings.digitWidth === 'full') out = digitsToFull(out);
+      if (settings.alphaWidth === 'full') out = alphaToFull(out);
+      if (settings.parenWidth === 'full') out = parensToFull(out);
+    }
+    if (settings.toHalfWidth) {
+      if (settings.digitWidth === 'half') out = digitsToHalf(out);
+      if (settings.alphaWidth === 'half') out = alphaToHalf(out);
+      if (settings.parenWidth === 'half') out = parensToHalf(out);
+    }
+    if (settings.toFullWidth && settings.digitWidth === 'full') {
+      out = alignNumberPunctuation(out, true);
+    }
+    if (settings.toHalfWidth && settings.digitWidth === 'half') {
+      out = alignNumberPunctuation(out, false);
+    }
+    return out;
+  }
+
+  var ASCII_ALNUM = /[0-9A-Za-z]/;
+  var ANY_ALNUM = /[0-9A-Za-z０-９Ａ-Ｚａ-ｚ]/;
+  var OPENING = /[（(［\[｛{「『【〔]/;
+  var INDENTED = /^[ \t]*　/;
+  var CLOSING = /[）)］\]｝}」』】〕]/;
+
+  var ANY_DIGIT = /[0-9０-９]/;
+  // 「ア．東京　イ．大阪」のように横に並べた選択肢の記号。ここのピリオドを
+  // 句点に変えてしまうと、整形済みのものをもう一度整形したときに壊れる。
+  var CHOICE_LETTER = /[ア-ンＡ-Ｚａ-ｚA-Za-z]/;
+  // 空白のうしろが選択肢の記号なら、そこは区切りなので詰めない
+  var INLINE_CHOICE_AHEAD = /^(?:[ア-ンＡ-Ｚａ-ｚA-Za-z][．.]|[①-⑳⑴-⒇])/;
+
+  function unifyPunctuation(text, style) {
+    var comma = style === 'en' ? '，' : '、';
+    var period = style === 'en' ? '．' : '。';
+    var out = '';
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      var prev = text.charAt(i - 1);
+      var next = text.charAt(i + 1);
+      var isComma = c === '、' || c === '，' || c === ',';
+      var isPeriod = c === '。' || c === '．' || c === '.';
+      if (!isComma && !isPeriod) {
+        out += c;
+        continue;
+      }
+      // 1,000 / 1.5 / １，０００ / １．５ のような数字の中の記号は触らない。
+      if (ANY_DIGIT.test(prev) && ANY_DIGIT.test(next)) {
+        out += c;
+        continue;
+      }
+      if (c === '.' || c === ',') {
+        // 英単語のあとの半角記号(pen. や Mr. や Hello,)は英文のものなので残す。
+        // 「です.」のように直前が日本語なら日本語の句読点に直す。
+        if (ASCII_ALNUM.test(prev) || next === c || prev === c) {
+          out += c;
+          continue;
+        }
+      }
+      if (isPeriod && CHOICE_LETTER.test(prev)) {
+        // 直前が1文字だけの記号(前が空白か行頭)なら、選択肢の記号とみなして残す
+        var before = text.charAt(i - 2);
+        if (before === '' || before === '　' || before === ' ' || before === '\t') {
+          out += c;
+          continue;
+        }
+      }
+      out += isComma ? comma : period;
+    }
+    return out;
+  }
+
+  /**
+   * 空白の整理。ただの詰め込みではなく、消してよい空白と残すべき空白を分ける。
+   *   （　　　）や答（　　）のような空欄・解答欄 …… そのまま残す
+   *   英単語の間                                 …… 半角スペース1つ
+   *   「1600 年」のような数字と日本語の間        …… 貼り付け時のごみなので消す
+   *   それ以外                                   …… 全角スペース1つ
+   */
+  function tidySpaces(text) {
+    var out = text.replace(/[ \t　]+/g, function (run, offset, whole) {
+      var prev = whole.charAt(offset - 1);
+      var next = whole.charAt(offset + run.length);
+      if (prev === '' || next === '') return ''; // 行頭・行末
+      // （　　　）のような空欄はそのまま。括弧の外側の空白は1つに詰める。
+      if (OPENING.test(prev) || CLOSING.test(next)) return run.replace(/\t/g, WIDE_SPACE);
+      if (CLOSING.test(prev) || OPENING.test(next)) return WIDE_SPACE;
+      var prevAlnum = ANY_ALNUM.test(prev);
+      var nextAlnum = ANY_ALNUM.test(next);
+      if (prevAlnum && nextAlnum) {
+        return ASCII_ALNUM.test(prev) && ASCII_ALNUM.test(next) ? ' ' : WIDE_SPACE;
+      }
+      // タブは Excel などの列の区切り。消すと語がくっついてしまう。
+      if (run.indexOf('\t') >= 0) return WIDE_SPACE;
+      // 「ア．東京　イ．大阪」のように横に並べた選択肢の区切りも消さない
+      if (INLINE_CHOICE_AHEAD.test(whole.slice(offset + run.length))) return WIDE_SPACE;
+      if (prevAlnum !== nextAlnum) return '';
+      return WIDE_SPACE;
+    });
+    return out.replace(/^[ \t　]+/, '').replace(/[ \t　]+$/, '');
+  }
+
+  function transformText(text, settings) {
+    var out = convertWidths(text, settings);
+    if (settings.unifyPunctuation) out = unifyPunctuation(out, settings.punctuation);
+    if (settings.tidySpaces) out = tidySpaces(out);
+    else out = out.replace(/[ \t　]+$/, '');
+    return out;
+  }
+
+  // ------------------------------------------------------------------
+  // マーカーの再生成
+  // ------------------------------------------------------------------
+
+  /**
+   * 番号の見た目を作る。style は下の名前のどれか。
+   *   mon 問N ／ plain N ／ dot N． ／ paren （N） ／ parenChar ⑴ ／ circled ①
+   *   bracket 【N】 ／ kana ア ／ kanaDot ア． ／ kanaParen （ア） ／ latin Ａ ／ latinDot Ａ．
+   */
+  function renderMarker(n, style, settings) {
+    var wide = settings.digitWidth === 'full';
+    var d = wide ? digitsToFull(String(n)) : String(n);
+    var lp = settings.parenWidth === 'full' ? '（' : '(';
+    var rp = settings.parenWidth === 'full' ? '）' : ')';
+    var dot = wide ? '．' : '.';
+    var alphaWide = settings.alphaWidth === 'full';
+    var letter = alphaWide ? alphaToFull(valueToLatin(n)) : valueToLatin(n);
+    switch (style) {
+      case 'plain':
+        return d;
+      case 'dot':
+        return d + dot;
+      case 'paren':
+        return lp + d + rp;
+      case 'parenChar':
+        return valueToParenDigit(n);
+      case 'circled':
+        return valueToCircled(n);
+      case 'bracket':
+        return '【' + d + '】';
+      case 'kana':
+        return valueToKana(n);
+      case 'kanaDot':
+        return valueToKana(n) + dot;
+      case 'kanaParen':
+        return lp + valueToKana(n) + rp;
+      case 'latin':
+        return letter;
+      case 'latinDot':
+        return letter + dot;
+      case 'circledLatin':
+        return valueToCircledLatin(n, false);
+      case 'mon':
+      default:
+        return '問' + d;
+    }
+  }
+
+  /**
+   * 階層ごとの番号の形。いちばん深い階層は選択肢とみなす。
+   * 大問→中問→小問と下りていき、末端が ア・イ・ウ になる。
+   */
+  function styleForLevel(level, levelCount, settings) {
+    if (levelCount > 1 && level === levelCount - 1) return settings.choiceStyle;
+    if (level === 0) return settings.questionStyle;
+    if (level === 1) return settings.mediumStyle;
+    return settings.minorStyle;
+  }
+
+  /** 階層ごとの字下げ。選択肢は問題文より半角スペース1つ分だけ下げる。 */
+  function indentForLevel(level, levelCount, settings) {
+    if (settings.indentStyle === 'none' || !level) return '';
+    var isChoice = levelCount > 1 && level === levelCount - 1;
+    var steps = isChoice ? level - 1 : level;
+    var indent = new Array(Math.max(0, steps) + 1).join(WIDE_SPACE);
+    return isChoice ? indent + ' ' : indent;
+  }
+
+  function renderQuestionMarker(n, settings) {
+    return renderMarker(n, settings.questionStyle, settings);
+  }
+
+  function renderChoiceMarker(n, settings) {
+    return renderMarker(n, settings.choiceStyle, settings);
+  }
+
+  // すでに解答欄が書かれている行。整形済みのものをもう一度整形しても
+  // 解答欄が二重にならないように見分ける。
+  var ANSWER_FIELD_RE = /^(?:答[：:　 ]*)?(?:[（(][　 ]*[）)]|[＿_]{2,})$/;
+
+  function looksLikeAnswerField(text) {
+    return ANSWER_FIELD_RE.test(String(text).replace(/^[ \t　]+/, '').replace(/[ \t　]+$/, ''));
+  }
+
+  function renderAnswerField(settings) {
+    var width = Math.max(1, Math.min(30, settings.answerFieldWidth || 8));
+    var gap = new Array(width + 1).join(WIDE_SPACE);
+    switch (settings.answerFieldStyle) {
+      case 'paren':
+        return '（' + gap + '）';
+      case 'underline':
+        return '答：' + new Array(width + 1).join('＿');
+      case 'answer':
+      default:
+        return '答（' + gap + '）';
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // チェック(警告)
+  // ------------------------------------------------------------------
+
+  var POINT_RE = /[（(\[［]?[ 　]*(各)?[ 　]*([0-9０-９]+)[ 　]*点/g;
+
+  /** その部分に書かれた配点を拾う。 */
+  function collectPointsIn(part) {
+    var found = [];
+    part.lines.forEach(function (line) {
+      var text = (part.marker ? part.marker.raw : '') + line.text;
+      POINT_RE.lastIndex = 0;
+      var m;
+      while ((m = POINT_RE.exec(text)) !== null) {
+        found.push({ each: !!m[1], value: toInt(m[2]), lineNo: line.lineNo });
+      }
+    });
+    return found;
+  }
+
+  /** 警告文に出す番号の呼び名。入力に書かれていた形で呼ぶほうが探しやすい。 */
+  function describeValue(marker, value) {
+    if (!marker) return value + '番';
+    switch (marker.kind) {
+      case 'circled':
+        return valueToCircled(value);
+      case 'parenDigit':
+        return valueToParenDigit(value);
+      case 'dotDigit':
+        return value >= 1 && value <= 20 ? String.fromCodePoint(0x2488 + value - 1) : value + '．';
+      case 'circledLatin':
+        return valueToCircledLatin(value, false);
+      case 'circledKana':
+        return valueToKana(value);
+      case 'kana':
+        return valueToKana(value);
+      case 'latin':
+        return valueToLatin(value);
+      default:
+        break;
+    }
+    switch (marker.family) {
+      case 'mon':
+        return '問' + value;
+      case 'parenNum':
+        return '（' + value + '）';
+      case 'bracketNum':
+        return '【' + value + '】';
+      case 'dotNum':
+        return value + '．';
+      case 'rparenNum':
+        return value + '）';
+      default:
+        return value + '番';
+    }
+  }
+
+  /** 警告に並べる番号が多すぎるときは、先頭だけ出して残りは件数で伝える。 */
+  function summarize(items, limit) {
+    var max = limit || 10;
+    if (items.length <= max) return items.join('、');
+    return items.slice(0, max).join('、') + ' ほか' + (items.length - max) + '件';
+  }
+
+  function runChecks(blocks, settings, detection) {
+    var detectionChoiceLevel = detection ? detection.choiceLevel : -1;
+    var warnings = [];
+    var questionBlocks = blocks.filter(function (b) {
+      return b.kind === 'question';
+    });
+
+    function warn(level, code, message, lineNo) {
+      warnings.push({ level: level, code: code, message: message, line: lineNo || null });
+    }
+
+    function flag(target, name) {
+      if (target.flags.indexOf(name) < 0) target.flags.push(name);
+    }
+
+    // --- 問題番号: 欠番・重複・順序 ---
+    if (settings.checkNumbering && questionBlocks.length) {
+      var seen = {};
+      var maxValue = 0;
+      var prev = null;
+      questionBlocks.forEach(function (b) {
+        var v = b.marker.value;
+        maxValue = Math.max(maxValue, v);
+        if (seen[v]) {
+          flag(b, 'duplicate');
+          flag(seen[v].block, 'duplicate');
+          warn('error', 'duplicate-question', describeValue(b.marker, v) + 'が重複しています', b.marker.lineNo);
+        } else {
+          seen[v] = { block: b };
+        }
+        if (prev !== null && v < prev) {
+          flag(b, 'order');
+          warn('warn', 'order-question', describeValue(b.marker, v) + 'の順序が前後しています', b.marker.lineNo);
+        }
+        prev = v;
+      });
+      // 欠番は「いちばん小さい番号からいちばん大きい番号まで」の間だけを見る。
+      // 問15〜問20 のように途中の一部だけを整形することがあり、そこで
+      // 問1〜問14 がないと言われても意味がないため。
+      var minValue = maxValue;
+      Object.keys(seen).forEach(function (key) {
+        minValue = Math.min(minValue, Number(key));
+      });
+      var missing = [];
+      for (var v = minValue; v <= maxValue; v++) {
+        if (!seen[v]) missing.push(describeValue(questionBlocks[0].marker, v));
+      }
+      if (missing.length) {
+        warn(
+          'error',
+          'missing-question',
+          summarize(missing) + 'がありません' +
+            (settings.unifyQuestionNumbers ? '（整形後は連番に振り直されています）' : '')
+        );
+      }
+    }
+
+    // --- 中問・小問・選択肢: 欠番・重複 ---
+    // 階層ごとに、同じ親の下にあるものだけをひとまとまりとして見る。
+    // ⑴①アイ⑵①アイ をひとつづきの列として数えてしまわないように。
+    if (settings.checkNumbering) {
+      blocks.forEach(function (b) {
+        // 「大問1．」のように記号が重ならないよう、大問は番号だけで呼ぶ
+        var label =
+          b.kind !== 'question'
+            ? 'この問題'
+            : b.marker.family === 'mon'
+              ? describeValue(b.marker, b.marker.value)
+              : '大問' + b.marker.value;
+        var open = {}; // 階層 → いま開いているまとまり
+        var groups = [];
+
+        function closeFrom(level) {
+          Object.keys(open).forEach(function (key) {
+            if (Number(key) >= level) {
+              groups.push(open[key]);
+              delete open[key];
+            }
+          });
+        }
+
+        b.parts.forEach(function (part) {
+          if (part.kind !== 'choice') return;
+          var level = part.level;
+          closeFrom(level + 1); // 下の階層のまとまりはここで終わり
+          if (!open[level]) open[level] = { level: level, parts: [] };
+          open[level].parts.push(part);
+        });
+        closeFrom(0);
+
+        groups.forEach(function (group) {
+          if (group.parts.length < 2) return;
+          var levelName =
+            group.level === detectionChoiceLevel
+              ? '選択肢'
+              : LEVEL_NAMES[Math.min(group.level, MAX_LEVEL)];
+          var seenC = {};
+          var maxC = 0;
+          var minC = Infinity;
+          group.parts.forEach(function (p) {
+            var val = p.marker.value;
+            maxC = Math.max(maxC, val);
+            minC = Math.min(minC, val);
+            if (seenC[val]) {
+              flag(p, 'duplicate');
+              flag(seenC[val], 'duplicate');
+              warn(
+                'error',
+                'duplicate-choice',
+                label + '：' + levelName + describeValue(p.marker, val) + 'が重複しています',
+                p.marker.lineNo
+              );
+            } else {
+              seenC[val] = p;
+            }
+          });
+          var missingC = [];
+          var from = group.level === detectionChoiceLevel ? 1 : minC;
+          for (var i = from; i <= maxC; i++) {
+            if (!seenC[i]) missingC.push(describeValue(group.parts[0].marker, i));
+          }
+          if (missingC.length) {
+            flag(b, 'choice-gap');
+            warn(
+              'error',
+              'missing-choice',
+              label + '：' + levelName + summarize(missingC) + 'がありません',
+              group.parts[0].marker.lineNo
+            );
+          }
+        });
+      });
+    }
+
+    // --- 重複した問題文 ---
+    if (settings.checkNumbering) {
+      var stems = {};
+      questionBlocks.forEach(function (b) {
+        var stem = b.parts.filter(function (p) {
+          return p.kind === 'stem';
+        })[0];
+        if (!stem) return;
+        var key = stem.lines
+          .map(function (l) {
+            return l.text;
+          })
+          .join('')
+          .replace(/[ \t　]/g, '');
+        if (!key) return;
+        // 「次の問いに答えなさい。」のような柱書きは、下に中問・小問がぶら下がる。
+        // 同じ文言が並ぶのは当たり前なので、重複とは言わない。
+        // (ぶら下がっているのが選択肢だけなら、それは1つの問題なので見る)
+        var hasSubQuestions = b.parts.some(function (p) {
+          return p.kind === 'choice' && detectionChoiceLevel >= 0 && p.level < detectionChoiceLevel;
+        });
+        if (hasSubQuestions) return;
+        if (stems[key]) {
+          flag(b, 'duplicate');
+          warn('warn', 'duplicate-stem', describeValue(b.marker, b.marker.value) + 'は' + describeValue(stems[key].marker, stems[key].marker.value) + 'と同じ問題文です', b.marker.lineNo);
+        } else {
+          stems[key] = b;
+        }
+      });
+    }
+
+    // --- 配点 ---
+    // 配点は大問に書く人も、中問（⑴）に書く人もいる。いちばん多く書かれている
+    // 階層を「配点を書く場所」とみなして、そこの抜けを知らせる。
+    var stats = { questionCount: questionBlocks.length, pointTotal: 0, pointEstimated: false, withoutPoints: 0 };
+    if (settings.checkPoints) {
+      var scorable = [];
+      blocks.forEach(function (b) {
+        b.parts.forEach(function (part) {
+          if (part.kind === 'text') return;
+          var level = part.kind === 'stem' ? 0 : part.level;
+          // 「ア　5点だと思う」のような選択肢の本文を配点と読み違えない
+          if (detectionChoiceLevel >= 0 && level >= detectionChoiceLevel) return;
+          scorable.push({ block: b, part: part, level: level, points: collectPointsIn(part) });
+        });
+      });
+
+      var perLevel = {};
+      scorable.forEach(function (item) {
+        if (item.points.length) perLevel[item.level] = (perLevel[item.level] || 0) + 1;
+      });
+      var pointLevel = 0;
+      var best = -1;
+      Object.keys(perLevel).forEach(function (key) {
+        if (perLevel[key] > best) {
+          best = perLevel[key];
+          pointLevel = Number(key);
+        }
+      });
+
+      var noPoints = [];
+      var noPointParts = [];
+      scorable.forEach(function (item) {
+        if (item.points.length) {
+          // 「各N点」が掛かるのは小問。ア・イ・ウ・エは選択肢なので掛けない。
+          var subCount = item.block.parts.filter(function (p) {
+            return p.kind === 'choice' && p.marker.cls === 'num';
+          }).length;
+          item.points.forEach(function (p) {
+            if (p.each && subCount > 1) {
+              stats.pointEstimated = true;
+              stats.pointTotal += p.value * subCount;
+            } else {
+              stats.pointTotal += p.value;
+            }
+          });
+        } else if (item.level === pointLevel) {
+          noPoints.push(describeValue(item.part.marker, item.part.marker.value));
+          noPointParts.push(item.part);
+        }
+      });
+
+      var scored = scorable.filter(function (item) {
+        return item.level === pointLevel;
+      }).length;
+      stats.withoutPoints = noPoints.length;
+      if (noPoints.length && noPoints.length < scored) {
+        // 一部にだけ配点がない＝書き忘れ。全部にない場合は配点を使わない
+        // テストなので、赤くせずお知らせにとどめる。
+        noPointParts.forEach(function (part) {
+          flag(part, 'no-points');
+        });
+        warn('warn', 'missing-points', summarize(noPoints) + 'に配点がありません');
+      } else if (scorable.length && !stats.pointTotal) {
+        warn('info', 'no-points-at-all', '配点の記載が見つかりませんでした');
+      }
+      if (stats.pointTotal > 0) {
+        var perfect = toInt(settings.perfectScore);
+        var totalMsg = '配点の合計は' + stats.pointTotal + '点です' + (stats.pointEstimated ? '（「各N点」は小問数から推定）' : '');
+        if (perfect && perfect > 0 && stats.pointTotal !== perfect) {
+          warn('error', 'point-total', totalMsg + '。満点' + perfect + '点と' + Math.abs(perfect - stats.pointTotal) + '点ずれています');
+        } else {
+          warn('info', 'point-total', totalMsg);
+        }
+      }
+    }
+
+    return { warnings: warnings, stats: stats };
+  }
+
+  // ------------------------------------------------------------------
+  // 出力の組み立て
+  // ------------------------------------------------------------------
+
+  /** 短い選択肢を1行に並べてよいか。 */
+  function canInline(texts, settings) {
+    var limit = Math.max(1, toInt(settings.inlineChoiceMax) || 12);
+    var perLine = settings.choiceLayout === 'grid2' ? 2 : texts.length;
+    var total = 0;
+    for (var i = 0; i < texts.length; i++) {
+      if (texts[i].indexOf('\n') >= 0) return false;
+      if (texts[i].length > limit) return false;
+      total += texts[i].length;
+    }
+    return texts.length >= 2 && total <= limit * Math.max(2, perLine);
+  }
+
+  /** 階層の名前(いちばん深いところは選択肢)。 */
+  function levelName(level, levelCount) {
+    if (levelCount > 1 && level === levelCount - 1) return '選択肢';
+    return LEVEL_NAMES[Math.min(level, MAX_LEVEL)];
+  }
+
+  /**
+   * 別々の階層に同じ記号を割り当てていないか。
+   * 同じにすると、印刷したものを見ても、もう一度整形しても階層が分からなくなる。
+   */
+  function findStyleClashes(settings, levelCount) {
+    var seen = {};
+    var clashes = [];
+    for (var level = 0; level < levelCount; level++) {
+      var style = styleForLevel(level, levelCount, settings);
+      if (seen[style] !== undefined) clashes.push([seen[style], level]);
+      else seen[style] = level;
+    }
+    return clashes;
+  }
+
+  function renderDocument(blocks, settings, detection) {
+    var out = [];
+    var levelCount = Math.max(1, detection ? detection.levelCount : 1);
+    // 階層ごとの番号。上の階層が進んだら、その下は振り出しに戻す。
+    var counters = [0, 0, 0, 0, 0];
+
+    // source は、その行がもとの入力の何行目から来たか。整形で新しく足した行
+    // (空行・解答欄)は null。Word へ書き戻すときに、どの段落を書き換えれば
+    // よいかを知るために使う。
+    function push(text, flags, source) {
+      out.push({ text: text, flags: flags || [], source: source === undefined ? null : source });
+    }
+
+    function pushBlank(n) {
+      for (var i = 0; i < n; i++) push('', [], null);
+    }
+
+    function nextNumber(level) {
+      counters[level] = (counters[level] || 0) + 1;
+      for (var deeper = level + 1; deeper < counters.length; deeper++) counters[deeper] = 0;
+      return counters[level];
+    }
+
+    blocks.forEach(function (block, blockIndex) {
+      var gap;
+      if (blockIndex === 0) {
+        gap = 0;
+      } else if (settings.unifyBlockSpacing) {
+        gap = Math.max(0, toInt(settings.blockSpacing) || 1);
+      } else {
+        gap = block.blanksBefore;
+        if (settings.tidySpaces) gap = Math.min(gap, 2);
+      }
+      pushBlank(gap);
+
+      var blockStart = out.length;
+
+      // 選択肢を横に並べるときのために、あらかじめ組み立てておく
+      var rendered = block.parts.map(function (part) {
+        var level = part.kind === 'stem' ? 0 : part.level;
+        var head = '';
+        if (part.kind === 'stem') {
+          head = settings.unifyQuestionNumbers
+            ? renderMarker(nextNumber(0), styleForLevel(0, levelCount, settings), settings)
+            : transformText(part.marker.raw, settings);
+          if (!settings.unifyQuestionNumbers) nextNumber(0);
+        } else if (part.kind === 'choice') {
+          var value = nextNumber(level);
+          head = settings.unifyChoices
+            ? renderMarker(value, styleForLevel(level, levelCount, settings), settings)
+            : transformText(part.marker.raw, settings);
+        }
+        return { part: part, level: level, head: head };
+      });
+
+      var isChoiceLevel = function (level) {
+        return levelCount > 1 && level === levelCount - 1;
+      };
+
+      var index = 0;
+      while (index < rendered.length) {
+        var item = rendered[index];
+        var part = item.part;
+
+        if (index > 0) {
+          // 問題文と選択肢の間は詰める。ただし前書きや長文問題の段落の切れ目
+          // (地の文どうしの空行)は文章の一部なので、間隔統一でも残す。
+          var inner = part.blanksBefore;
+          if (settings.unifyBlockSpacing && part.kind !== 'text') inner = 0;
+          if (settings.tidySpaces) inner = Math.min(inner, 2);
+          pushBlank(inner);
+        }
+
+        var lineIndent = indentForLevel(item.level, levelCount, settings);
+        // 2行目以降の位置。ここに解答欄も置くと、もう一度整形しても動かない。
+        var hanging =
+          settings.indentStyle === 'levelHanging' && item.head
+            ? lineIndent + new Array(item.head.length + 2).join(WIDE_SPACE)
+            : lineIndent;
+        // 選択肢が続いているところは、設定によって横に並べる
+        if (
+          part.kind === 'choice' &&
+          isChoiceLevel(item.level) &&
+          settings.choiceLayout &&
+          settings.choiceLayout !== 'vertical'
+        ) {
+          var group = [];
+          var scan = index;
+          while (
+            scan < rendered.length &&
+            rendered[scan].part.kind === 'choice' &&
+            isChoiceLevel(rendered[scan].level) &&
+            rendered[scan].part.lines.length === 1
+          ) {
+            group.push(rendered[scan]);
+            scan++;
+          }
+          var texts = group.map(function (g) {
+            return transformText(g.part.lines[0].text, settings);
+          });
+          // どちらの並べ方でも、長い選択肢は無理に横に並べない
+          var fits = canInline(texts, settings);
+          var perLine = settings.choiceLayout === 'grid2' ? (fits ? 2 : 0) : fits ? group.length : 0;
+          if (group.length >= 2 && perLine >= 2) {
+            var indent = lineIndent;
+            for (var g = 0; g < group.length; g += perLine) {
+              var pieces = [];
+              for (var k = g; k < Math.min(g + perLine, group.length); k++) {
+                pieces.push(group[k].head + WIDE_SPACE + texts[k]);
+              }
+              var flags = [];
+              group.slice(g, g + perLine).forEach(function (member) {
+                flags = flags.concat(member.part.flags);
+              });
+              push(indent + pieces.join(WIDE_SPACE), flags, group[g].part.lines[0].lineNo);
+            }
+            index = scan;
+            continue;
+          }
+        }
+
+        part.lines.forEach(function (line, lineIndex) {
+          var text = transformText(line.text, settings);
+          if (lineIndex === 0 && item.head) {
+            text = text ? item.head + WIDE_SPACE + text : item.head;
+            text = lineIndent + text;
+          } else if (text) {
+            // 段落頭の一字下げは日本語の文章の作法なので、空白整理でも残す。
+            // ただし階層で字下げするときは、そちらの字下げが正なので重ねない。
+            if (settings.indentStyle === 'none' && settings.tidySpaces && INDENTED.test(line.text)) {
+              text = WIDE_SPACE + text;
+            }
+            text = (item.head ? hanging : lineIndent) + text;
+          }
+          // 赤表示は問題の見出し行と、問題のある選択肢の行だけに付ける。
+          // ブロック全体を塗ると、どこを直せばよいのか分からなくなるため。
+          var flags = [];
+          if (lineIndex === 0) {
+            flags = part.flags;
+            if (out.length === blockStart) flags = block.flags.concat(flags);
+          }
+          push(text, flags, line.lineNo);
+        });
+        index++;
+      }
+
+      if (settings.addAnswerField && block.kind === 'question') {
+        var tail = out.length ? out[out.length - 1].text : '';
+        if (!looksLikeAnswerField(tail)) push(renderAnswerField(settings), [], null);
+      }
+    });
+
+    // 末尾の空行を落とす
+    while (out.length && out[out.length - 1].text === '') out.pop();
+    return out;
+  }
+
+  // ------------------------------------------------------------------
+  // 公開 API
+  // ------------------------------------------------------------------
+
+  function format(input, userSettings) {
+    var settings = assign(defaultSettings(), userSettings || {});
+    var parsed = parseDocument(input, settings);
+    var checked = runChecks(parsed.blocks, settings, parsed.detection);
+    if (settings.unifyQuestionNumbers || settings.unifyChoices) {
+      var usedLevels = Math.max(1, parsed.detection.levelCount);
+      findStyleClashes(settings, usedLevels).forEach(function (pair) {
+        checked.warnings.push({
+          level: 'error',
+          code: 'style-clash',
+          message:
+            levelName(pair[0], usedLevels) +
+            'と' +
+            levelName(pair[1], usedLevels) +
+            'に同じ記号を指定しています。階層が見分けられなくなるので、詳細設定で別の記号にしてください',
+          line: null
+        });
+      });
+    }
+    if (parsed.markdownStripped) {
+      checked.warnings.push({
+        level: 'info',
+        code: 'markdown-stripped',
+        message: 'Markdown の記号（**、#、- など）を取り除きました',
+        line: null
+      });
+    }
+    var lines = renderDocument(parsed.blocks, settings, parsed.detection);
+    return {
+      text: lines
+        .map(function (l) {
+          return l.text;
+        })
+        .join('\n'),
+      lines: lines,
+      warnings: checked.warnings,
+      stats: assign(checked.stats, {
+        blockCount: parsed.blocks.length,
+        lineCount: lines.length
+      }),
+      detection: parsed.detection
+    };
+  }
+
+  return {
+    format: format,
+    defaultSettings: defaultSettings,
+    // テストと再利用のために内部関数も出しておく
+    _internals: {
+      parseMarker: parseMarker,
+      parseDocument: parseDocument,
+      detectLevels: detectLevels,
+      transformText: transformText,
+      stripMarkdown: stripMarkdown,
+      splitInlineChoices: splitInlineChoices,
+      alignNumberPunctuation: alignNumberPunctuation,
+      looksLikeAnswerField: looksLikeAnswerField,
+      summarize: summarize,
+      unifyPunctuation: unifyPunctuation,
+      tidySpaces: tidySpaces,
+      kanaToFull: kanaToFull,
+      digitsToFull: digitsToFull,
+      digitsToHalf: digitsToHalf,
+      valueToCircled: valueToCircled,
+      circledToValue: circledToValue,
+      valueToParenDigit: valueToParenDigit,
+      parenDigitToValue: parenDigitToValue,
+      valueToCircledLatin: valueToCircledLatin,
+      valueToKana: valueToKana,
+      styleForLevel: styleForLevel,
+      findStyleClashes: findStyleClashes,
+      renderQuestionMarker: renderQuestionMarker,
+      renderChoiceMarker: renderChoiceMarker,
+      tables: {
+        HK_BASE: HK_BASE,
+        FW_BASE: FW_BASE,
+        HK_DAKU: HK_DAKU,
+        FW_DAKU: FW_DAKU,
+        HK_HANDAKU: HK_HANDAKU,
+        FW_HANDAKU: FW_HANDAKU,
+        KANA_ORDER: KANA_ORDER
+      }
+    }
+  };
+});
+
+</script>
+    <script>
+/*
+ * テストフォーマッター Pro — Word(.docx)読み込み
+ *
+ * .docx は ZIP の中に XML が入っただけのファイルなので、外部ライブラリを使わずに
+ * 中身を取り出せる。学校のパソコンにインストールが要らないことを優先して、
+ * ZIP の展開(DEFLATE)も自前で持っている。
+ *
+ *   docxToText(arrayBuffer) -> Promise<string>
+ *
+ * ブラウザからは <script src="docx.js">(window.TestFormatterDocx)、
+ * Node からは require() で読み込む。
+ */
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.TestFormatterDocx = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  // ------------------------------------------------------------------
+  // DEFLATE の展開 (RFC 1951)
+  // ------------------------------------------------------------------
+  //
+  // 新しいブラウザには DecompressionStream があるのでそちらを使い、
+  // 古いブラウザのためにこの実装を残してある。
+
+  var MAXBITS = 15;
+
+  var LENGTH_BASE = [
+    3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131,
+    163, 195, 227, 258
+  ];
+  var LENGTH_EXTRA = [
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0
+  ];
+  var DIST_BASE = [
+    1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049,
+    3073, 4097, 6145, 8193, 12289, 16385, 24577
+  ];
+  var DIST_EXTRA = [
+    0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13
+  ];
+  var CLEN_ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+
+  function buildHuffman(lengths) {
+    var count = new Int32Array(MAXBITS + 1);
+    var i;
+    for (i = 0; i < lengths.length; i++) count[lengths[i]]++;
+    count[0] = 0;
+    var offs = new Int32Array(MAXBITS + 2);
+    for (i = 1; i <= MAXBITS; i++) offs[i + 1] = offs[i] + count[i];
+    var symbol = new Int32Array(lengths.length);
+    for (i = 0; i < lengths.length; i++) {
+      if (lengths[i]) symbol[offs[lengths[i]]++] = i;
+    }
+    return { count: count, symbol: symbol };
+  }
+
+  var FIXED_LIT = null;
+  var FIXED_DIST = null;
+
+  function fixedTables() {
+    if (FIXED_LIT) return;
+    var lengths = new Int32Array(288);
+    var i;
+    for (i = 0; i < 144; i++) lengths[i] = 8;
+    for (; i < 256; i++) lengths[i] = 9;
+    for (; i < 280; i++) lengths[i] = 7;
+    for (; i < 288; i++) lengths[i] = 8;
+    FIXED_LIT = buildHuffman(lengths);
+    var dl = new Int32Array(30);
+    for (i = 0; i < 30; i++) dl[i] = 5;
+    FIXED_DIST = buildHuffman(dl);
+  }
+
+  function inflateRaw(data) {
+    var pos = 0;
+    var bitBuf = 0;
+    var bitCnt = 0;
+    var out = new Uint8Array(Math.max(1024, data.length * 4));
+    var outLen = 0;
+
+    function grow(need) {
+      if (outLen + need <= out.length) return;
+      var size = out.length;
+      while (size < outLen + need) size *= 2;
+      var bigger = new Uint8Array(size);
+      bigger.set(out.subarray(0, outLen));
+      out = bigger;
+    }
+
+    function bits(n) {
+      while (bitCnt < n) {
+        if (pos >= data.length) throw new Error('圧縮データが途中で終わっています');
+        bitBuf |= data[pos++] << bitCnt;
+        bitCnt += 8;
+      }
+      var v = bitBuf & ((1 << n) - 1);
+      bitBuf >>>= n;
+      bitCnt -= n;
+      return v;
+    }
+
+    function decode(huff) {
+      var code = 0;
+      var first = 0;
+      var index = 0;
+      for (var len = 1; len <= MAXBITS; len++) {
+        code |= bits(1);
+        var count = huff.count[len];
+        if (code - first < count) return huff.symbol[index + (code - first)];
+        index += count;
+        first = (first + count) << 1;
+        code <<= 1;
+      }
+      throw new Error('圧縮データが壊れています');
+    }
+
+    function block(lit, dist) {
+      for (;;) {
+        var sym = decode(lit);
+        if (sym < 256) {
+          grow(1);
+          out[outLen++] = sym;
+        } else if (sym === 256) {
+          return;
+        } else {
+          sym -= 257;
+          if (sym >= LENGTH_BASE.length) throw new Error('圧縮データが壊れています');
+          var length = LENGTH_BASE[sym] + bits(LENGTH_EXTRA[sym]);
+          var dsym = decode(dist);
+          if (dsym >= DIST_BASE.length) throw new Error('圧縮データが壊れています');
+          var distance = DIST_BASE[dsym] + bits(DIST_EXTRA[dsym]);
+          if (distance > outLen) throw new Error('圧縮データが壊れています');
+          grow(length);
+          var from = outLen - distance;
+          for (var i = 0; i < length; i++) out[outLen++] = out[from + i];
+        }
+      }
+    }
+
+    for (;;) {
+      var last = bits(1);
+      var type = bits(2);
+      if (type === 0) {
+        // 無圧縮ブロック
+        bitBuf = 0;
+        bitCnt = 0;
+        if (pos + 4 > data.length) throw new Error('圧縮データが途中で終わっています');
+        var len = data[pos] | (data[pos + 1] << 8);
+        pos += 4; // LEN と NLEN
+        if (pos + len > data.length) throw new Error('圧縮データが途中で終わっています');
+        grow(len);
+        out.set(data.subarray(pos, pos + len), outLen);
+        outLen += len;
+        pos += len;
+      } else if (type === 1) {
+        fixedTables();
+        block(FIXED_LIT, FIXED_DIST);
+      } else if (type === 2) {
+        var hlit = bits(5) + 257;
+        var hdist = bits(5) + 1;
+        var hclen = bits(4) + 4;
+        var clens = new Int32Array(19);
+        for (var i = 0; i < hclen; i++) clens[CLEN_ORDER[i]] = bits(3);
+        var clenHuff = buildHuffman(clens);
+        var lengths = new Int32Array(hlit + hdist);
+        var n = 0;
+        while (n < lengths.length) {
+          var sym = decode(clenHuff);
+          if (sym < 16) {
+            lengths[n++] = sym;
+          } else if (sym === 16) {
+            if (n === 0) throw new Error('圧縮データが壊れています');
+            var prev = lengths[n - 1];
+            for (var r = 3 + bits(2); r > 0 && n < lengths.length; r--) lengths[n++] = prev;
+          } else if (sym === 17) {
+            for (var r2 = 3 + bits(3); r2 > 0 && n < lengths.length; r2--) lengths[n++] = 0;
+          } else {
+            for (var r3 = 11 + bits(7); r3 > 0 && n < lengths.length; r3--) lengths[n++] = 0;
+          }
+        }
+        block(buildHuffman(lengths.subarray(0, hlit)), buildHuffman(lengths.subarray(hlit)));
+      } else {
+        throw new Error('圧縮データが壊れています');
+      }
+      if (last) break;
+    }
+
+    return out.subarray(0, outLen);
+  }
+
+  /** DecompressionStream があればそれを使い、なければ上の実装で展開する。 */
+  function inflate(data) {
+    var Native = typeof DecompressionStream !== 'undefined' ? DecompressionStream : null;
+    if (!Native) {
+      try {
+        return Promise.resolve(inflateRaw(data));
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    }
+    try {
+      var stream = new Response(data).body.pipeThrough(new Native('deflate-raw'));
+      return new Response(stream).arrayBuffer().then(
+        function (buf) {
+          return new Uint8Array(buf);
+        },
+        function () {
+          return inflateRaw(data); // 念のため自前の実装で読み直す
+        }
+      );
+    } catch (e) {
+      try {
+        return Promise.resolve(inflateRaw(data));
+      } catch (e2) {
+        return Promise.reject(e2);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // ZIP の読み取り
+  // ------------------------------------------------------------------
+
+  function u16(b, i) {
+    return b[i] | (b[i + 1] << 8);
+  }
+
+  function u32(b, i) {
+    return (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | (b[i + 3] << 24)) >>> 0;
+  }
+
+  function asciiName(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    if (typeof TextDecoder !== 'undefined') {
+      try {
+        return new TextDecoder('utf-8').decode(bytes);
+      } catch (e) {
+        return s;
+      }
+    }
+    return s;
+  }
+
+  /** ZIP の中身の一覧を作る。返り値: { 名前: {method, start, size} } */
+  function readZipIndex(bytes) {
+    // 末尾から End Of Central Directory を探す
+    var eocd = -1;
+    var limit = Math.max(0, bytes.length - 66000);
+    for (var i = bytes.length - 22; i >= limit; i--) {
+      if (u32(bytes, i) === 0x06054b50) {
+        eocd = i;
+        break;
+      }
+    }
+    if (eocd < 0) throw new Error('ZIP形式ではありません（.docx ファイルか確認してください）');
+
+    var count = u16(bytes, eocd + 10);
+    var dirOffset = u32(bytes, eocd + 16);
+    if (dirOffset === 0xffffffff) throw new Error('ZIP64 形式には対応していません');
+
+    var index = {};
+    var p = dirOffset;
+    for (var n = 0; n < count; n++) {
+      if (p + 46 > bytes.length || u32(bytes, p) !== 0x02014b50) break;
+      var method = u16(bytes, p + 10);
+      var flags = u16(bytes, p + 8);
+      var crc = u32(bytes, p + 16);
+      var compressedSize = u32(bytes, p + 20);
+      var uncompressedSize = u32(bytes, p + 24);
+      var nameLen = u16(bytes, p + 28);
+      var extraLen = u16(bytes, p + 30);
+      var commentLen = u16(bytes, p + 32);
+      var localOffset = u32(bytes, p + 42);
+      var name = asciiName(bytes.subarray(p + 46, p + 46 + nameLen));
+      // crc と展開後の大きさは、中身を展開せずにそのまま詰め直すときに要る
+      index[name] = {
+        method: method,
+        flags: flags,
+        size: compressedSize,
+        uncompressedSize: uncompressedSize,
+        crc: crc,
+        localOffset: localOffset
+      };
+      p += 46 + nameLen + extraLen + commentLen;
+    }
+    return index;
+  }
+
+  function readZipEntry(bytes, entry) {
+    var p = entry.localOffset;
+    if (u32(bytes, p) !== 0x04034b50) throw new Error('ZIPの中身が壊れています');
+    // ローカルヘッダのファイル名長・拡張領域長は中央ディレクトリと違うことがある
+    var nameLen = u16(bytes, p + 26);
+    var extraLen = u16(bytes, p + 28);
+    var start = p + 30 + nameLen + extraLen;
+    var data = bytes.subarray(start, start + entry.size);
+    if (entry.method === 0) return Promise.resolve(data);
+    if (entry.method !== 8) {
+      return Promise.reject(new Error('対応していない圧縮方式です（method ' + entry.method + '）'));
+    }
+    return inflate(data);
+  }
+
+  function utf8(bytes) {
+    if (typeof TextDecoder !== 'undefined') return new TextDecoder('utf-8').decode(bytes);
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    try {
+      return decodeURIComponent(escape(s));
+    } catch (e) {
+      return s;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 箇条書きの番号 (numbering.xml)
+  // ------------------------------------------------------------------
+
+  var IROHA = 'イロハニホヘトチリヌルヲワカヨタレソツネナラム';
+  var AIUEO = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヰヱヲン';
+  var IDEOGRAPH = '甲乙丙丁戊己庚辛壬癸';
+  var KANJI = '〇一二三四五六七八九';
+  var ROMAN = [
+    [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'],
+    [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']
+  ];
+
+  function toRoman(n) {
+    if (n < 1 || n > 3999) return String(n);
+    var out = '';
+    for (var i = 0; i < ROMAN.length; i++) {
+      while (n >= ROMAN[i][0]) {
+        out += ROMAN[i][1];
+        n -= ROMAN[i][0];
+      }
+    }
+    return out;
+  }
+
+  function toKanjiNumber(n) {
+    if (n < 1) return String(n);
+    if (n < 10) return KANJI.charAt(n);
+    if (n < 100) {
+      var tens = Math.floor(n / 10);
+      var ones = n % 10;
+      return (tens > 1 ? KANJI.charAt(tens) : '') + '十' + (ones ? KANJI.charAt(ones) : '');
+    }
+    return String(n);
+  }
+
+  function fromSeq(seq, n) {
+    return n >= 1 && n <= seq.length ? seq.charAt(n - 1) : String(n);
+  }
+
+  function formatCounter(n, numFmt) {
+    switch (numFmt) {
+      case 'decimalFullWidth':
+      case 'decimalFullWidth2':
+        return String(n).replace(/[0-9]/g, function (c) {
+          return String.fromCharCode(c.charCodeAt(0) + 0xfee0);
+        });
+      case 'decimalEnclosedCircle':
+      case 'decimalEnclosedCircleChinese':
+        if (n >= 1 && n <= 20) return String.fromCodePoint(0x2460 + n - 1);
+        if (n >= 21 && n <= 35) return String.fromCodePoint(0x3251 + n - 21);
+        if (n >= 36 && n <= 50) return String.fromCodePoint(0x32b1 + n - 36);
+        return String(n);
+      case 'aiueo':
+      case 'aiueoFullWidth':
+        return fromSeq(AIUEO, n);
+      case 'iroha':
+      case 'irohaFullWidth':
+        return fromSeq(IROHA, n);
+      case 'ideographTraditional':
+        return fromSeq(IDEOGRAPH, n);
+      case 'japaneseCounting':
+      case 'japaneseLegal':
+      case 'chineseCounting':
+        return toKanjiNumber(n);
+      case 'upperLetter':
+        return n >= 1 && n <= 26 ? String.fromCharCode(64 + n) : String(n);
+      case 'lowerLetter':
+        return n >= 1 && n <= 26 ? String.fromCharCode(96 + n) : String(n);
+      case 'upperRoman':
+        return toRoman(n);
+      case 'lowerRoman':
+        return toRoman(n).toLowerCase();
+      case 'none':
+      case 'bullet':
+        return '';
+      default:
+        return String(n);
+    }
+  }
+
+  function attr(tag, name) {
+    var m = new RegExp('\\sw:' + name + '="([^"]*)"').exec(tag);
+    return m ? m[1] : null;
+  }
+
+  /** numbering.xml から numId → レベルごとの番号の書式 を読む。 */
+  function parseNumbering(xml) {
+    var abstracts = {};
+    var re = /<w:abstractNum\b([^>]*)>([\s\S]*?)<\/w:abstractNum>/g;
+    var m;
+    while ((m = re.exec(xml)) !== null) {
+      var id = attr(m[1], 'abstractNumId');
+      if (id === null) continue;
+      var levels = {};
+      var lvlRe = /<w:lvl\b([^>]*)>([\s\S]*?)<\/w:lvl>/g;
+      var lm;
+      while ((lm = lvlRe.exec(m[2])) !== null) {
+        var ilvl = attr(lm[1], 'ilvl') || '0';
+        var body = lm[2];
+        var startM = /<w:start\b[^>]*\/?>/.exec(body);
+        var fmtM = /<w:numFmt\b[^>]*\/?>/.exec(body);
+        var textM = /<w:lvlText\b[^>]*\/?>/.exec(body);
+        levels[ilvl] = {
+          start: startM ? parseInt(attr(startM[0], 'val'), 10) || 1 : 1,
+          numFmt: fmtM ? attr(fmtM[0], 'val') || 'decimal' : 'decimal',
+          lvlText: textM ? attr(textM[0], 'val') || '%1.' : '%1.'
+        };
+      }
+      abstracts[id] = levels;
+    }
+
+    var nums = {};
+    var numRe = /<w:num\b([^>]*)>([\s\S]*?)<\/w:num>/g;
+    while ((m = numRe.exec(xml)) !== null) {
+      var numId = attr(m[1], 'numId');
+      var absM = /<w:abstractNumId\b[^>]*\/?>/.exec(m[2]);
+      var absId = absM ? attr(absM[0], 'val') : null;
+      if (numId !== null && absId !== null && abstracts[absId]) nums[numId] = abstracts[absId];
+    }
+    return nums;
+  }
+
+  function makeNumberer(numbering) {
+    var counters = {};
+    return function (numId, ilvl) {
+      var levels = numbering[numId];
+      if (!levels) return '';
+      var level = levels[String(ilvl)];
+      if (!level || level.numFmt === 'bullet' || level.numFmt === 'none') return '';
+
+      var state = counters[numId] || (counters[numId] = {});
+      state[ilvl] = state[ilvl] === undefined ? level.start : state[ilvl] + 1;
+      // 上の階層が進んだら、その下の番号は振り出しに戻す
+      Object.keys(state).forEach(function (k) {
+        if (Number(k) > ilvl) delete state[k];
+      });
+
+      return level.lvlText.replace(/%(\d)/g, function (whole, digit) {
+        var target = Number(digit) - 1;
+        var lv = levels[String(target)];
+        var value = state[target];
+        if (!lv || value === undefined) return '';
+        return formatCounter(value, lv.numFmt);
+      });
+    };
+  }
+
+  // ------------------------------------------------------------------
+  // document.xml → テキスト
+  // ------------------------------------------------------------------
+
+  /**
+   * 開始タグに対応する閉じタグの位置を返す(入れ子に対応)。
+   *
+   * 図形(テキストボックス)の中には段落が入る。単純に最初の </w:p> を探すと、
+   * 内側の段落の閉じタグで切ってしまい、閉じていない XML ができる。それを
+   * 書き戻すと Word がファイルを開けなくなる。
+   *
+   * @param from 開始タグの直後の位置
+   * @returns 対応する閉じタグの開始位置。見つからなければ -1
+   */
+  function findClose(xml, tag, from) {
+    var re = new RegExp('<(/?)' + tag + '(?:\\s[^>]*?)?(/?)>', 'g');
+    re.lastIndex = from;
+    var depth = 0;
+    var m;
+    while ((m = re.exec(xml)) !== null) {
+      if (m[1] === '/') {
+        if (depth === 0) return m.index;
+        depth--;
+      } else if (m[2] !== '/') {
+        depth++;
+      }
+    }
+    return -1;
+  }
+
+  var ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+  function decodeEntities(s) {
+    return s.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, function (whole, body) {
+      if (body.charAt(0) === '#') {
+        var code =
+          body.charAt(1) === 'x' || body.charAt(1) === 'X'
+            ? parseInt(body.slice(2), 16)
+            : parseInt(body.slice(1), 10);
+        if (isNaN(code) || code < 0 || code > 0x10ffff) return whole;
+        try {
+          return String.fromCodePoint(code);
+        } catch (e) {
+          return whole;
+        }
+      }
+      return ENTITIES[body] !== undefined ? ENTITIES[body] : whole;
+    });
+  }
+
+  function paragraphText(inner) {
+    var body = inner
+      // 書式の指定は本文ではない。とくに <w:pPr><w:tabs><w:tab .../></w:tabs> は
+      // タブ位置の設定であって本文のタブ文字ではないので、必ず先に落とす。
+      .replace(/<w:pPr\b[\s\S]*?<\/w:pPr>/g, '')
+      .replace(/<w:rPr\b[\s\S]*?<\/w:rPr>/g, '')
+      .replace(/<w:sectPr\b[\s\S]*?<\/w:sectPr>/g, '')
+      // 図形(テキストボックス)の中の文字は、本文の流れとは別物なので触らない
+      .replace(/<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g, '')
+      // ルビ(ふりがな)。読みではなく、ふられている側の文字だけが本文
+      .replace(/<w:rt\b[\s\S]*?<\/w:rt>/g, '')
+      // 変更履歴で消された文字と、目次などのフィールド命令も本文ではない
+      .replace(/<w:delText\b[\s\S]*?<\/w:delText>/g, '')
+      .replace(/<w:instrText\b[\s\S]*?<\/w:instrText>/g, '');
+
+    var out = '';
+    var re = /<w:(t|tab|br|cr)\b([^>]*?)(\/?)>/g;
+    var m;
+    while ((m = re.exec(body)) !== null) {
+      var tag = m[1];
+      if (tag === 'tab') {
+        out += '\t';
+      } else if (tag === 'br' || tag === 'cr') {
+        out += '\n';
+      } else if (m[3] !== '/') {
+        // <w:t> の中身を終了タグまで読む
+        var close = body.indexOf('</w:t>', re.lastIndex);
+        if (close < 0) break;
+        out += decodeEntities(body.slice(re.lastIndex, close));
+        re.lastIndex = close + 6;
+      }
+    }
+    return out;
+  }
+
+  /**
+   * document.xml を段落の一覧と、テキストの行の一覧に分ける。
+   * 行には「もとの何番目の段落から来たか」を持たせておく。Word へ書き戻すとき、
+   * どの段落を書き換えればよいかを、この対応表でたどる。
+   *
+   * 返り値: {
+   *   paragraphs: [{ start, end, xml, marker }],   // start/end は document.xml 上の位置
+   *   lines: [{ text, paragraph }]
+   * }
+   */
+  function documentToLines(documentXml, numbering) {
+    var numberOf = makeNumberer(numbering || {});
+    var paragraphs = [];
+    var lines = [];
+    var re = /<w:p\b([^>]*?)(\/)?>/g;
+    var m;
+    while ((m = re.exec(documentXml)) !== null) {
+      var start = m.index;
+      if (m[2] === '/') {
+        // <w:p/> は空の段落
+        paragraphs.push({ start: start, end: re.lastIndex, xml: m[0], marker: '' });
+        lines.push({ text: '', paragraph: paragraphs.length - 1 });
+        continue;
+      }
+      var close = findClose(documentXml, 'w:p', re.lastIndex);
+      if (close < 0) break;
+      var inner = documentXml.slice(re.lastIndex, close);
+      var end = close + 6;
+      re.lastIndex = end;
+
+      var text = paragraphText(inner);
+      var marker = '';
+      var numPr = /<w:numPr\b[\s\S]*?<\/w:numPr>/.exec(inner);
+      if (numPr) {
+        var numIdM = /<w:numId\b[^>]*\/?>/.exec(numPr[0]);
+        var ilvlM = /<w:ilvl\b[^>]*\/?>/.exec(numPr[0]);
+        var numId = numIdM ? attr(numIdM[0], 'val') : null;
+        var ilvl = ilvlM ? parseInt(attr(ilvlM[0], 'val'), 10) || 0 : 0;
+        if (numId !== null) marker = numberOf(numId, ilvl);
+      }
+      if (marker) text = text ? marker + '\t' + text : marker;
+
+      paragraphs.push({
+        start: start,
+        end: end,
+        xml: documentXml.slice(start, end),
+        marker: marker
+      });
+      var pIndex = paragraphs.length - 1;
+      // 段落の途中改行(<w:br/>)は、そのまま別の行にする
+      text.split('\n').forEach(function (piece) {
+        lines.push({ text: piece, paragraph: pIndex });
+      });
+    }
+    return { paragraphs: paragraphs, lines: lines };
+  }
+
+  function documentToText(documentXml, numbering) {
+    return documentToLines(documentXml, numbering)
+      .lines.map(function (l) {
+        return l.text;
+      })
+      .join('\n');
+  }
+
+  // ------------------------------------------------------------------
+  // 公開 API
+  // ------------------------------------------------------------------
+
+  var MAX_BYTES = 30 * 1024 * 1024;
+
+  /** .docx を開いて、書き戻しにも使えるひとそろいを返す。 */
+  function readDocx(buffer) {
+    return new Promise(function (resolve) {
+      var bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+      if (!bytes.length) throw new Error('ファイルが空です');
+      if (bytes.length > MAX_BYTES) throw new Error('ファイルが大きすぎます（30MBまで）');
+      if (bytes[0] === 0xd0 && bytes[1] === 0xcf) {
+        throw new Error('古い形式（.doc）です。Wordで「.docx」として保存し直してください');
+      }
+      if (!(bytes[0] === 0x50 && bytes[1] === 0x4b)) {
+        throw new Error('.docx ファイルではないようです');
+      }
+
+      var index = readZipIndex(bytes);
+      if (!index['word/document.xml']) {
+        throw new Error('Word文書の本文が見つかりません（.docx ファイルか確認してください）');
+      }
+
+      var jobs = [
+        readZipEntry(bytes, index['word/document.xml']),
+        index['word/numbering.xml']
+          ? readZipEntry(bytes, index['word/numbering.xml'])
+          : Promise.resolve(null)
+      ];
+      resolve(
+        Promise.all(jobs).then(function (parts) {
+          var documentXml = utf8(parts[0]);
+          var numbering = parts[1] ? parseNumbering(utf8(parts[1])) : {};
+          var split = documentToLines(documentXml, numbering);
+          return {
+            bytes: bytes,
+            index: index,
+            documentXml: documentXml,
+            numbering: numbering,
+            paragraphs: split.paragraphs,
+            lines: split.lines,
+            text: split.lines
+              .map(function (l) {
+                return l.text;
+              })
+              .join('\n')
+          };
+        })
+      );
+    });
+  }
+
+  function docxToText(buffer) {
+    return readDocx(buffer).then(function (doc) {
+      return doc.text;
+    });
+  }
+
+  return {
+    docxToText: docxToText,
+    readDocx: readDocx,
+    _internals: {
+      inflateRaw: inflateRaw,
+      inflate: inflate,
+      readZipIndex: readZipIndex,
+      readZipEntry: readZipEntry,
+      parseNumbering: parseNumbering,
+      documentToLines: documentToLines,
+      documentToText: documentToText,
+      paragraphText: paragraphText,
+      decodeEntities: decodeEntities,
+      formatCounter: formatCounter,
+      findClose: findClose,
+      utf8: utf8
+    }
+  };
+});
+
+</script>
+    <script>
+/*
+ * テストフォーマッター Pro — Word(.docx)書き出し
+ *
+ * 2通りある。
+ *
+ *  1. 書き戻し(editDocx)
+ *     読み込んだ .docx の段落を、その場で書き換えて出し直す。フォント・太字・
+ *     表・図・ページ設定など、こちらが触っていない部分は元のまま残る。
+ *     document.xml 以外の中身は、圧縮されたバイト列のまま素通しする。
+ *
+ *  2. 新規作成(createDocx)
+ *     貼り付けた文章など、もとの .docx がないときに、指定のフォント・文字サイズで
+ *     新しい文書を組み立てる。
+ *
+ * ブラウザからは <script src="docx-write.js">(window.TestFormatterDocxWrite)、
+ * Node からは require() で読み込む。docx.js を先に読み込んでおくこと。
+ */
+(function (root, factory) {
+  'use strict';
+  var dep =
+    typeof module === 'object' && module.exports ? require('./docx.js') : root.TestFormatterDocx;
+  var api = factory(dep);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.TestFormatterDocxWrite = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (DOCX) {
+  'use strict';
+
+  // ------------------------------------------------------------------
+  // ZIP の書き出し
+  // ------------------------------------------------------------------
+
+  var CRC_TABLE = null;
+
+  function crcTable() {
+    if (CRC_TABLE) return CRC_TABLE;
+    CRC_TABLE = new Int32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      CRC_TABLE[n] = c;
+    }
+    return CRC_TABLE;
+  }
+
+  function crc32(bytes) {
+    var table = crcTable();
+    var c = 0xffffffff;
+    for (var i = 0; i < bytes.length; i++) c = table[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function toUtf8(text) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(text);
+    var escaped = unescape(encodeURIComponent(text));
+    var out = new Uint8Array(escaped.length);
+    for (var i = 0; i < escaped.length; i++) out[i] = escaped.charCodeAt(i);
+    return out;
+  }
+
+  /** 標準の CompressionStream があれば縮める。なければ無圧縮(ZIPとして正しい)。 */
+  function deflate(bytes) {
+    var Native = typeof CompressionStream !== 'undefined' ? CompressionStream : null;
+    if (!Native || !bytes.length) return Promise.resolve(null);
+    try {
+      var stream = new Response(bytes).body.pipeThrough(new Native('deflate-raw'));
+      return new Response(stream)
+        .arrayBuffer()
+        .then(function (buf) {
+          var packed = new Uint8Array(buf);
+          // 縮まないなら、そのまま入れたほうが速くて確実
+          return packed.length < bytes.length ? packed : null;
+        })
+        .catch(function () {
+          return null;
+        });
+    } catch (e) {
+      return Promise.resolve(null);
+    }
+  }
+
+  function writeU16(out, pos, value) {
+    out[pos] = value & 0xff;
+    out[pos + 1] = (value >>> 8) & 0xff;
+  }
+
+  function writeU32(out, pos, value) {
+    out[pos] = value & 0xff;
+    out[pos + 1] = (value >>> 8) & 0xff;
+    out[pos + 2] = (value >>> 16) & 0xff;
+    out[pos + 3] = (value >>> 24) & 0xff;
+  }
+
+  var DOS_DATE = 0x0021; // 1980-01-01。日時は文書の中身に関係しないので固定
+  var DOS_TIME = 0x0000;
+
+  /**
+   * entries: [{ name, data, method, crc, uncompressedSize }]
+   *   data は「そのまま書き込むバイト列」(method 8 なら圧縮済み)。
+   */
+  function buildZip(entries) {
+    var names = entries.map(function (e) {
+      return toUtf8(e.name);
+    });
+    var size = 0;
+    var i;
+    for (i = 0; i < entries.length; i++) {
+      size += 30 + names[i].length + entries[i].data.length; // ローカルヘッダ＋中身
+      size += 46 + names[i].length; // 中央ディレクトリ
+    }
+    size += 22; // 終端レコード
+
+    var out = new Uint8Array(size);
+    var offsets = [];
+    var pos = 0;
+
+    for (i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      offsets.push(pos);
+      writeU32(out, pos, 0x04034b50);
+      writeU16(out, pos + 4, 20); // 展開に必要なバージョン
+      writeU16(out, pos + 6, 0x0800); // ファイル名は UTF-8
+      writeU16(out, pos + 8, e.method);
+      writeU16(out, pos + 10, DOS_TIME);
+      writeU16(out, pos + 12, DOS_DATE);
+      writeU32(out, pos + 14, e.crc);
+      writeU32(out, pos + 18, e.data.length);
+      writeU32(out, pos + 22, e.uncompressedSize);
+      writeU16(out, pos + 26, names[i].length);
+      writeU16(out, pos + 28, 0); // 拡張領域なし
+      out.set(names[i], pos + 30);
+      pos += 30 + names[i].length;
+      out.set(e.data, pos);
+      pos += e.data.length;
+    }
+
+    var dirStart = pos;
+    for (i = 0; i < entries.length; i++) {
+      var entry = entries[i];
+      writeU32(out, pos, 0x02014b50);
+      writeU16(out, pos + 4, 20); // 作成したバージョン
+      writeU16(out, pos + 6, 20);
+      writeU16(out, pos + 8, 0x0800);
+      writeU16(out, pos + 10, entry.method);
+      writeU16(out, pos + 12, DOS_TIME);
+      writeU16(out, pos + 14, DOS_DATE);
+      writeU32(out, pos + 16, entry.crc);
+      writeU32(out, pos + 20, entry.data.length);
+      writeU32(out, pos + 24, entry.uncompressedSize);
+      writeU16(out, pos + 28, names[i].length);
+      writeU16(out, pos + 30, 0); // 拡張領域
+      writeU16(out, pos + 32, 0); // コメント
+      writeU16(out, pos + 34, 0); // ディスク番号
+      writeU16(out, pos + 36, 0); // 内部属性
+      writeU32(out, pos + 38, 0); // 外部属性
+      writeU32(out, pos + 42, offsets[i]);
+      out.set(names[i], pos + 46);
+      pos += 46 + names[i].length;
+    }
+
+    writeU32(out, pos, 0x06054b50);
+    writeU16(out, pos + 8, entries.length);
+    writeU16(out, pos + 10, entries.length);
+    writeU32(out, pos + 12, pos - dirStart);
+    writeU32(out, pos + 16, dirStart);
+    return out;
+  }
+
+  /** バイト列を、圧縮できるものは圧縮して ZIP の入口の形に整える。 */
+  function packBytes(name, raw) {
+    var sum = crc32(raw);
+    return deflate(raw).then(function (packed) {
+      return packed
+        ? { name: name, data: packed, method: 8, crc: sum, uncompressedSize: raw.length }
+        : { name: name, data: raw, method: 0, crc: sum, uncompressedSize: raw.length };
+    });
+  }
+
+  function packEntry(name, text) {
+    return packBytes(name, toUtf8(text));
+  }
+
+  // ------------------------------------------------------------------
+  // 段落の書き換え
+  // ------------------------------------------------------------------
+
+  function escapeXml(s) {
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /** 文字列を <w:t> / <w:tab/> / <w:br/> の並びにする。 */
+  function runContent(text) {
+    var out = '';
+    var buf = '';
+    function flush() {
+      if (buf) {
+        out += '<w:t xml:space="preserve">' + escapeXml(buf) + '</w:t>';
+        buf = '';
+      }
+    }
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (c === '\n') {
+        flush();
+        out += '<w:br/>';
+      } else if (c === '\t') {
+        flush();
+        out += '<w:tab/>';
+      } else {
+        buf += c;
+      }
+    }
+    flush();
+    return out;
+  }
+
+  /** 段落の中の <w:r>…</w:r> を、位置と中の文字つきで拾う。 */
+  function parseRuns(paragraphXml) {
+    var runs = [];
+    var re = /<w:r(?:\s[^>]*)?>/g;
+    var m;
+    while ((m = re.exec(paragraphXml)) !== null) {
+      var close = DOCX._internals.findClose(paragraphXml, 'w:r', re.lastIndex);
+      if (close < 0) break;
+      var inner = paragraphXml.slice(re.lastIndex, close);
+      runs.push({
+        start: m.index,
+        end: close + 6,
+        open: m[0],
+        inner: inner,
+        text: DOCX._internals.paragraphText(inner),
+        // 図・数式・ルビ・脚注番号などが入った run は中身を組み立て直せない。
+        // 改ページ(w:type つきの w:br)も、ただの改行に化けると版面が変わる。
+        // タブやふつうの改行だけの run は文字の一部なので書き換えてよい。
+        editable:
+          !/<w:(drawing|pict|object|fldChar|footnoteReference|endnoteReference|ruby)\b/.test(inner) &&
+          !/<w:br\b[^>]*w:type=/.test(inner)
+      });
+      re.lastIndex = close + 6;
+    }
+    return runs;
+  }
+
+  function rPrOf(runInner) {
+    var m = /<w:rPr\b[\s\S]*?<\/w:rPr>/.exec(runInner) || /<w:rPr\b[^>]*\/>/.exec(runInner);
+    return m ? m[0] : '';
+  }
+
+  function commonPrefix(a, b) {
+    var n = Math.min(a.length, b.length);
+    var i = 0;
+    while (i < n && a.charAt(i) === b.charAt(i)) i++;
+    return i;
+  }
+
+  function commonSuffix(a, b, floor) {
+    var i = 0;
+    var max = Math.min(a.length - floor, b.length - floor);
+    while (i < max && a.charAt(a.length - 1 - i) === b.charAt(b.length - 1 - i)) i++;
+    return i;
+  }
+
+  // 差分表がこれより大きくなるときは、細かい対応付けをあきらめて丸ごと入れ替える
+  var DIFF_LIMIT = 250000;
+
+  /**
+   * 2つの文字列の対応を取る(最長共通部分列)。
+   * 返り値は '='(共通) / '-'(消えた) / '+'(増えた) の並び。
+   */
+  function diffChars(a, b) {
+    var n = a.length;
+    var m = b.length;
+    var width = m + 1;
+    var dp = new Uint32Array((n + 1) * width);
+    var i;
+    var j;
+    for (i = n - 1; i >= 0; i--) {
+      for (j = m - 1; j >= 0; j--) {
+        dp[i * width + j] =
+          a.charAt(i) === b.charAt(j)
+            ? dp[(i + 1) * width + j + 1] + 1
+            : Math.max(dp[(i + 1) * width + j], dp[i * width + j + 1]);
+      }
+    }
+    var ops = [];
+    i = 0;
+    j = 0;
+    while (i < n && j < m) {
+      if (a.charAt(i) === b.charAt(j)) {
+        ops.push({ t: '=', a: i, b: j });
+        i++;
+        j++;
+      } else if (dp[(i + 1) * width + j] >= dp[i * width + j + 1]) {
+        ops.push({ t: '-', a: i });
+        i++;
+      } else {
+        ops.push({ t: '+', b: j });
+        j++;
+      }
+    }
+    while (i < n) ops.push({ t: '-', a: i++ });
+    while (j < m) ops.push({ t: '+', b: j++ });
+    return ops;
+  }
+
+  /**
+   * 段落の文字を newText に差し替える。
+   *
+   * 段落をまるごと作り直すと、文の途中だけ太字といった書式が消えてしまう。
+   * そこで元の文字と新しい文字の対応を取り、元の文字が生き残っている限り、
+   * その文字が入っていた run(＝書式)に置き直す。増えた文字は直前の run に付ける。
+   */
+  function setParagraphText(paragraphXml, newText) {
+    var runs = parseRuns(paragraphXml);
+    var editable = runs.filter(function (r) {
+      return r.editable;
+    });
+
+    if (!editable.length) {
+      // 書き換えられる run がない(空の段落など)。新しく1つ入れる。
+      var run = '<w:r>' + runContent(newText) + '</w:r>';
+      if (/<w:p\b[^>]*\/>/.test(paragraphXml)) {
+        return paragraphXml.replace(/<w:p\b([^>]*)\/>/, '<w:p$1>' + run + '</w:p>');
+      }
+      return paragraphXml.replace(/<\/w:p>\s*$/, run + '</w:p>');
+    }
+
+    var oldText = runs
+      .map(function (r) {
+        return r.text;
+      })
+      .join('');
+    if (oldText === newText) return paragraphXml;
+
+    // 文字の位置から run をひく表
+    var owner = [];
+    runs.forEach(function (r, index) {
+      for (var k = 0; k < r.text.length; k++) owner.push(index);
+    });
+
+    var pre = commonPrefix(oldText, newText);
+    var suf = commonSuffix(oldText, newText, pre);
+    var oldMid = oldText.slice(pre, oldText.length - suf);
+    var newMid = newText.slice(pre, newText.length - suf);
+
+    // 前後の変わらない部分と、真ん中の対応を、ひと続きの手順にまとめる
+    var ops = [];
+    var i;
+    for (i = 0; i < pre; i++) ops.push({ t: '=', a: i, b: i });
+    if (oldMid.length * newMid.length > DIFF_LIMIT) {
+      for (i = 0; i < oldMid.length; i++) ops.push({ t: '-', a: pre + i });
+      for (i = 0; i < newMid.length; i++) ops.push({ t: '+', b: pre + i });
+    } else {
+      diffChars(oldMid, newMid).forEach(function (op) {
+        ops.push({
+          t: op.t,
+          a: op.a === undefined ? undefined : pre + op.a,
+          b: op.b === undefined ? undefined : pre + op.b
+        });
+      });
+    }
+    for (i = 0; i < suf; i++) {
+      ops.push({ t: '=', a: oldText.length - suf + i, b: newText.length - suf + i });
+    }
+
+    // run ごとの新しい文字と、run と run のあいだに割り込ませる文字
+    var perRun = runs.map(function () {
+      return '';
+    });
+    var between = [];
+    for (i = 0; i <= runs.length; i++) between.push('');
+
+    var lastOld = -1;
+    ops.forEach(function (op) {
+      if (op.t === '=') {
+        perRun[owner[op.a]] += newText.charAt(op.b);
+        lastOld = op.a;
+      } else if (op.t === '-') {
+        lastOld = op.a;
+      } else {
+        var k = lastOld < 0 ? 0 : owner[lastOld];
+        if (k === undefined) k = 0;
+        if (runs[k] && runs[k].editable) {
+          perRun[k] += newText.charAt(op.b);
+        } else {
+          // 図やルビの run には文字を入れられない。その前後に新しい run を置く。
+          between[lastOld < 0 ? k : k + 1] += newText.charAt(op.b);
+        }
+      }
+    });
+
+    /** 割り込ませる run の書式は、いちばん近い書き換えられる run から借りる。 */
+    function nearbyRPr(index) {
+      var k;
+      for (k = index; k < runs.length; k++) {
+        if (runs[k].editable) return rPrOf(runs[k].inner);
+      }
+      for (k = index - 1; k >= 0; k--) {
+        if (runs[k].editable) return rPrOf(runs[k].inner);
+      }
+      return '';
+    }
+
+    var out = '';
+    var cursor = 0;
+    runs.forEach(function (r, index) {
+      out += paragraphXml.slice(cursor, r.start);
+      cursor = r.end;
+      if (between[index]) out += '<w:r>' + nearbyRPr(index) + runContent(between[index]) + '</w:r>';
+      if (!r.editable || perRun[index] === r.text) {
+        out += paragraphXml.slice(r.start, r.end); // 触らなくてよい run はそのまま
+      } else {
+        out += r.open + rPrOf(r.inner) + runContent(perRun[index]) + '</w:r>';
+      }
+      // 最後の run のうしろは、段落の閉じタグより前に置く
+      if (index === runs.length - 1 && between[runs.length]) {
+        out += '<w:r>' + nearbyRPr(index) + runContent(between[runs.length]) + '</w:r>';
+      }
+    });
+    out += paragraphXml.slice(cursor);
+    return out;
+  }
+
+  /** 自動連番を外す。番号は文字として本文に入るので、二重になるのを防ぐ。 */
+  function stripNumbering(paragraphXml) {
+    return paragraphXml.replace(/<w:numPr\b[\s\S]*?<\/w:numPr>/g, '');
+  }
+
+  /** ある段落を下敷きにして、新しい段落(空行や解答欄)を作る。 */
+  function cloneParagraph(paragraphXml, text) {
+    // セクション区切りは1つの文書に何度も置けないので、写しには持ち込まない
+    var template = paragraphXml.replace(/<w:sectPr\b[\s\S]*?<\/w:sectPr>/g, '');
+    return setParagraphText(stripNumbering(emptyRuns(template)), text);
+  }
+
+  /** 下敷きにするために、段落から文字だけを抜く(書式と最初の run は残す)。 */
+  function emptyRuns(paragraphXml) {
+    var runs = parseRuns(paragraphXml);
+    var out = '';
+    var cursor = 0;
+    var kept = false;
+    runs.forEach(function (r) {
+      out += paragraphXml.slice(cursor, r.start);
+      cursor = r.end;
+      if (!r.editable) return; // 図などは持ち込まない
+      if (!kept) {
+        out += r.open + rPrOf(r.inner) + '</w:r>';
+        kept = true;
+      }
+    });
+    out += paragraphXml.slice(cursor);
+    return out;
+  }
+
+  // 段落を消すと一緒に失われてしまうもの。図・テキストボックス・ルビ・
+  // ページ設定・しおりなど、文字からは作り直せない部品。
+  var PRECIOUS = /<w:(drawing|pict|object|txbxContent|ruby|sectPr|footnoteReference|endnoteReference)\b/;
+
+  /**
+   * この段落を消してよいか。
+   * 図だけの段落は本文が空になるが、消すと図まで消えてしまう。
+   */
+  function mustKeep(xml, paragraphXml, pos) {
+    return PRECIOUS.test(paragraphXml) || insideTableCell(xml, pos);
+  }
+
+  /** その位置が表のセルの中かどうか。セルは空にできないので消してはいけない。 */
+  function insideTableCell(xml, pos) {
+    var head = xml.slice(0, pos);
+    var opens = (head.match(/<w:tc(?=[\s>])/g) || []).length;
+    var closes = (head.match(/<\/w:tc>/g) || []).length;
+    return opens > closes;
+  }
+
+  // ------------------------------------------------------------------
+  // 書き戻し
+  // ------------------------------------------------------------------
+
+  /**
+   * 整形後の行を、もとの段落に割り当てる。
+   * 返り値: [{ paragraph: 段落番号 | null, texts: [行…] }] を段落順に並べたもの
+   */
+  function planParagraphs(outputLines, sourceLines) {
+    var items = [];
+    outputLines.forEach(function (line) {
+      var src = line.source === null || line.source === undefined ? null : sourceLines[line.source - 1];
+      var p = src ? src.paragraph : null;
+      var last = items[items.length - 1];
+      // 同じ段落から来た行(段落内改行)は、1つの段落に戻す
+      if (last && p !== null && last.paragraph === p) {
+        last.texts.push(line.text);
+      } else {
+        items.push({ paragraph: p, texts: [line.text] });
+      }
+    });
+    return items;
+  }
+
+  /** 行と段落の対応が信用できるか。並びが崩れていたら書き戻さない。 */
+  function canRoundTrip(outputLines, sourceLines) {
+    var previous = -1;
+    for (var i = 0; i < outputLines.length; i++) {
+      var no = outputLines[i].source;
+      if (no === null || no === undefined) continue;
+      if (no < 1 || no > sourceLines.length) return false;
+      var p = sourceLines[no - 1].paragraph;
+      if (p < previous) return false; // 順番が入れ替わっている
+      previous = p;
+    }
+    return true;
+  }
+
+  function buildDocumentXml(doc, outputLines) {
+    var items = planParagraphs(outputLines, doc.lines);
+    var paragraphs = doc.paragraphs;
+
+    // 段落ごとに、書き出す内容を集める。行の順番は保たれている前提。
+    var byParagraph = [];
+    for (var i = 0; i < paragraphs.length; i++) byParagraph.push([]);
+    var attachTo = 0;
+    items.forEach(function (item) {
+      if (item.paragraph !== null) {
+        attachTo = item.paragraph;
+        byParagraph[item.paragraph].push(item);
+      } else {
+        // 整形で足した行(空行・解答欄)は、直前の段落のうしろに置く
+        byParagraph[attachTo].push(item);
+      }
+    });
+
+    if (!paragraphs.length) throw new Error('もとのWord文書に段落がありません');
+
+    var xml = doc.documentXml;
+    var out = '';
+    var cursor = 0;
+    paragraphs.forEach(function (p, index) {
+      out += xml.slice(cursor, p.start);
+      cursor = p.end;
+
+      var plan = byParagraph[index];
+      if (!plan.length) {
+        // どの行にもならなかった段落は消す。ただし図やページ設定を抱えた段落と、
+        // 表のセルの中の段落(セルは空にできない決まり)は、空にして残す。
+        if (mustKeep(xml, p.xml, p.start)) out += setParagraphText(stripNumbering(p.xml), '');
+        return;
+      }
+
+      plan.forEach(function (item, order) {
+        var text = item.texts.join('\n');
+        if (order === 0 && item.paragraph === index) {
+          var edited = setParagraphText(p.xml, text);
+          if (p.marker) edited = stripNumbering(edited);
+          out += edited;
+        } else {
+          out += cloneParagraph(p.xml, text);
+        }
+      });
+    });
+    out += xml.slice(cursor);
+    return out;
+  }
+
+  /**
+   * 読み込んだ .docx に整形結果を書き戻し、新しい .docx のバイト列を返す。
+   * document.xml だけを作り直し、ほかの中身は圧縮されたまま素通しする。
+   */
+  function editDocx(doc, outputLines) {
+    return new Promise(function (resolve) {
+      if (!canRoundTrip(outputLines, doc.lines)) {
+        throw new Error('もとのWord文書との対応が取れませんでした');
+      }
+      var documentXml = buildDocumentXml(doc, outputLines);
+      resolve(
+        packEntry('word/document.xml', documentXml).then(function (fresh) {
+          var jobs = [];
+          Object.keys(doc.index).forEach(function (name) {
+            if (name === 'word/document.xml') {
+              jobs.push(Promise.resolve(fresh));
+              return;
+            }
+            var e = doc.index[name];
+            var raw = rawEntryBytes(doc.bytes, e);
+            if (raw) {
+              // 展開も再圧縮もせず、そのまま詰め替える(図などが劣化しない)
+              jobs.push(
+                Promise.resolve({
+                  name: name,
+                  data: raw,
+                  method: e.method,
+                  crc: e.crc,
+                  uncompressedSize: e.uncompressedSize
+                })
+              );
+              return;
+            }
+            // そのまま持って行けない形。展開して詰め直す。
+            jobs.push(
+              DOCX._internals.readZipEntry(doc.bytes, e).then(function (plain) {
+                return packBytes(name, plain);
+              })
+            );
+          });
+          return Promise.all(jobs).then(buildZip);
+        })
+      );
+    });
+  }
+
+  /**
+   * ZIP の中身を、展開せずに圧縮されたバイト列のまま取り出す。
+   * 取り出せない形のときは null を返す(呼び出し側で展開し直す)。
+   */
+  function rawEntryBytes(bytes, entry) {
+    var p = entry.localOffset;
+    if (p + 30 > bytes.length) return null;
+    var sig = (bytes[p] | (bytes[p + 1] << 8) | (bytes[p + 2] << 16) | (bytes[p + 3] << 24)) >>> 0;
+    if (sig !== 0x04034b50) return null;
+    // 大きさや CRC を後ろに書く形式(データ記述子)で、中央目録も 0 のものは信用できない
+    if ((entry.flags & 8) !== 0 && (entry.size === 0 || entry.crc === 0) && entry.uncompressedSize) {
+      return null;
+    }
+    var nameLen = bytes[p + 26] | (bytes[p + 27] << 8);
+    var extraLen = bytes[p + 28] | (bytes[p + 29] << 8);
+    var start = p + 30 + nameLen + extraLen;
+    if (start + entry.size > bytes.length) return null;
+    return bytes.subarray(start, start + entry.size);
+  }
+
+  // ------------------------------------------------------------------
+  // 新規作成
+  // ------------------------------------------------------------------
+
+  var CONTENT_TYPES =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+    '</Types>';
+
+  var ROOT_RELS =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+    '</Relationships>';
+
+  var DOC_RELS =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    '</Relationships>';
+
+  var W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+
+  function stylesXml(fontName, halfPoints) {
+    return (
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:styles ' +
+      W_NS +
+      '><w:docDefaults><w:rPrDefault><w:rPr>' +
+      '<w:rFonts w:ascii="' +
+      escapeXml(fontName) +
+      '" w:hAnsi="' +
+      escapeXml(fontName) +
+      '" w:eastAsia="' +
+      escapeXml(fontName) +
+      '"/>' +
+      '<w:sz w:val="' +
+      halfPoints +
+      '"/><w:szCs w:val="' +
+      halfPoints +
+      '"/>' +
+      '</w:rPr></w:rPrDefault>' +
+      '<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault>' +
+      '</w:docDefaults></w:styles>'
+    );
+  }
+
+  // A4 縦、余白 20mm / 18mm(トゥイップ単位: 1mm ≒ 56.7)
+  var SECTION =
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
+    '<w:pgMar w:top="1134" w:right="1021" w:bottom="1134" w:left="1021" ' +
+    'w:header="709" w:footer="709" w:gutter="0"/></w:sectPr>';
+
+  function generatedDocumentXml(lines) {
+    var body = lines
+      .map(function (text) {
+        return '<w:p>' + (text ? '<w:r>' + runContent(text) + '</w:r>' : '') + '</w:p>';
+      })
+      .join('');
+    return (
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document ' +
+      W_NS +
+      '><w:body>' +
+      body +
+      SECTION +
+      '</w:body></w:document>'
+    );
+  }
+
+  /**
+   * もとの .docx がないときに、整形後の文字から新しい .docx を組み立てる。
+   * options: { fontName, fontSize }
+   */
+  function createDocx(lines, options) {
+    var opts = options || {};
+    var fontName = opts.fontName || 'ＭＳ 明朝';
+    var halfPoints = Math.round((Number(opts.fontSize) || 11) * 2);
+    var parts = [
+      ['[Content_Types].xml', CONTENT_TYPES],
+      ['_rels/.rels', ROOT_RELS],
+      ['word/_rels/document.xml.rels', DOC_RELS],
+      ['word/styles.xml', stylesXml(fontName, halfPoints)],
+      ['word/document.xml', generatedDocumentXml(lines)]
+    ];
+    return Promise.all(
+      parts.map(function (part) {
+        return packEntry(part[0], part[1]);
+      })
+    ).then(buildZip);
+  }
+
+  return {
+    editDocx: editDocx,
+    createDocx: createDocx,
+    canRoundTrip: canRoundTrip,
+    _internals: {
+      crc32: crc32,
+      diffChars: diffChars,
+      mustKeep: mustKeep,
+      rawEntryBytes: rawEntryBytes,
+      packBytes: packBytes,
+      buildZip: buildZip,
+      packEntry: packEntry,
+      setParagraphText: setParagraphText,
+      cloneParagraph: cloneParagraph,
+      stripNumbering: stripNumbering,
+      parseRuns: parseRuns,
+      runContent: runContent,
+      planParagraphs: planParagraphs,
+      buildDocumentXml: buildDocumentXml,
+      insideTableCell: insideTableCell,
+      generatedDocumentXml: generatedDocumentXml
+    }
+  };
+});
+
+</script>
+    <script>
+/*
+ * テストフォーマッター Pro — 画面まわり
+ */
+(function () {
+  'use strict';
+
+  var TF = window.TestFormatter;
+  var DOCX = window.TestFormatterDocx;
+  var DOCXW = window.TestFormatterDocxWrite;
+
+  var STORAGE_SETTINGS = 'testFormatterPro.settings.v1';
+  var STORAGE_STYLES = 'testFormatterPro.schoolStyles.v1';
+  var STORAGE_ACTIVE = 'testFormatterPro.activeStyle.v1';
+
+  var FONT_STACKS = {
+    ud: '"UD デジタル 教科書体 NK-R", "UD Digi Kyokasho NK-R", "UDデジタル教科書体", "BIZ UDMincho", "Yu Mincho", serif',
+    mincho: '"Yu Mincho", "游明朝", "Hiragino Mincho ProN", "MS Mincho", serif',
+    gothic: '"Yu Gothic", "游ゴシック", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif',
+    msmincho: '"MS Mincho", "ＭＳ 明朝", "Hiragino Mincho ProN", serif',
+    meiryo: 'Meiryo, "メイリオ", "Hiragino Kaku Gothic ProN", sans-serif'
+  };
+
+  // フォント指定は整形エンジンではなく表示側の設定なので、こちらで既定値を持つ。
+  var VIEW_DEFAULTS = { fontFamily: 'ud', fontSize: '11' };
+
+  var SAMPLE = [
+    '次の問いに答えなさい｡',
+    '',
+    '1.  江戸幕府を開いた人物はだれか(5点)',
+    'ア．  徳川家康',
+    'イ)   豊臣秀吉',
+    'ウ    ｵﾀﾞ ﾉﾌﾞﾅｶﾞ',
+    '',
+    '',
+    '',
+    '2.次のうち,日本で最も長い川はどれか(5点)',
+    '①信濃川',
+    '②   利根川',
+    '④石狩川',
+    '',
+    '4. 1600 年に起きた戦いの名前を書きなさい.'
+  ].join('\n');
+
+  // 最初から入っている書式。よく使う日本の定期テストの体裁に合わせてある。
+  var BUILT_IN_STYLES = {
+    '階層つき（１．⑴①ア．）': {
+      questionStyle: 'dot',
+      mediumStyle: 'parenChar',
+      minorStyle: 'circled',
+      choiceStyle: 'kanaDot',
+      indentStyle: 'level',
+      choiceLayout: 'inline',
+      inlineChoiceMax: 12,
+      punctuation: 'ja',
+      digitWidth: 'full',
+      alphaWidth: 'full',
+      parenWidth: 'full',
+      blockSpacing: 1,
+      unifyQuestionNumbers: true,
+      unifyChoices: true,
+      toFullWidth: true,
+      toHalfWidth: false,
+      unifyPunctuation: true,
+      tidySpaces: true,
+      unifyBlockSpacing: true,
+      checkPoints: true,
+      checkNumbering: true,
+      fontFamily: 'ud',
+      fontSize: '11'
+    }
+  };
+
+  var els = {};
+  var lastResult = null;
+  var loadedFileName = '';
+  // 読み込んだ .docx。書き戻すときに、もとの書式ごと使う。
+  var loadedDocx = null;
+  var loadedLineCount = 0;
+  var activeStyleName = null;
+  var toastTimer = null;
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function ready() {
+    els = {
+      input: $('input'),
+      inputHint: $('input-hint'),
+      output: $('output'),
+      preview: $('preview'),
+      warnings: $('warnings'),
+      detection: $('detection'),
+      stats: $('stats'),
+      toast: $('toast'),
+      printArea: $('print-area'),
+      styleList: $('style-list'),
+      styleDelete: $('style-delete'),
+      fileInput: $('file-input'),
+      inputPanel: document.querySelector('.panel--input')
+    };
+
+    bindSettings();
+    restoreSettings();
+    try {
+      activeStyleName = localStorage.getItem(STORAGE_ACTIVE) || null;
+    } catch (e) {
+      activeStyleName = null;
+    }
+    renderStyleList();
+
+    els.input.addEventListener('input', function () {
+      scheduleRun();
+    });
+
+    $('run').addEventListener('click', run);
+    $('clear-input').addEventListener('click', function () {
+      els.input.value = '';
+      forgetLoadedFile();
+      run();
+      els.input.focus();
+    });
+    $('paste-sample').addEventListener('click', function () {
+      els.input.value = SAMPLE;
+      forgetLoadedFile();
+      run();
+    });
+
+    bindFileLoading();
+
+    $('copy').addEventListener('click', function () {
+      copyPlain();
+    });
+    $('copy-word').addEventListener('click', function () {
+      copyRich('Word');
+    });
+    $('copy-gdocs').addEventListener('click', function () {
+      copyRich('Googleドキュメント');
+    });
+    $('save-docx').addEventListener('click', saveDocx);
+    $('print').addEventListener('click', printOutput);
+
+    $('tab-text').addEventListener('click', function () {
+      showTab('text');
+    });
+    $('tab-preview').addEventListener('click', function () {
+      showTab('preview');
+    });
+
+    $('style-save').addEventListener('click', saveStyle);
+    els.styleDelete.addEventListener('click', deleteStyle);
+
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        run();
+      }
+    });
+
+    run();
+  }
+
+  // ------------------------------------------------------------------
+  // Word(.docx)の読み込み
+  // ------------------------------------------------------------------
+
+  function bindFileLoading() {
+    $('open-docx').addEventListener('click', function () {
+      els.fileInput.click();
+    });
+
+    els.fileInput.addEventListener('change', function () {
+      if (els.fileInput.files && els.fileInput.files[0]) openFile(els.fileInput.files[0]);
+      // 同じファイルをもう一度選んでも change が起きるように空にしておく
+      els.fileInput.value = '';
+    });
+
+    var panel = els.inputPanel;
+    ['dragenter', 'dragover'].forEach(function (type) {
+      panel.addEventListener(type, function (e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        panel.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'dragend'].forEach(function (type) {
+      panel.addEventListener(type, function (e) {
+        if (e.target !== panel && panel.contains(e.relatedTarget)) return;
+        panel.classList.remove('is-dragover');
+      });
+    });
+    panel.addEventListener('drop', function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      panel.classList.remove('is-dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]);
+    });
+    // 画面のほかの場所に落としたファイルをブラウザが開いてしまわないように
+    ['dragover', 'drop'].forEach(function (type) {
+      document.addEventListener(type, function (e) {
+        if (hasFiles(e)) e.preventDefault();
+      });
+    });
+  }
+
+  function hasFiles(e) {
+    var dt = e.dataTransfer;
+    if (!dt) return false;
+    if (dt.types && Array.prototype.indexOf.call(dt.types, 'Files') >= 0) return true;
+    return !!(dt.files && dt.files.length);
+  }
+
+  function readAsArrayBuffer(file) {
+    if (file.arrayBuffer) return file.arrayBuffer();
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        resolve(reader.result);
+      };
+      reader.onerror = function () {
+        reject(new Error('ファイルを読めませんでした'));
+      };
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  /** テキストファイルの文字コードを見分ける。日本語の原稿は Shift_JIS も多い。 */
+  function decodeTextFile(bytes) {
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch (e) {
+      try {
+        return new TextDecoder('shift_jis').decode(bytes);
+      } catch (e2) {
+        return new TextDecoder('utf-8').decode(bytes);
+      }
+    }
+  }
+
+  function forgetLoadedFile() {
+    loadedFileName = '';
+    loadedDocx = null;
+    loadedLineCount = 0;
+  }
+
+  var loadToken = 0;
+
+  function openFile(file) {
+    var name = file.name || '';
+    var isDocx = /\.docx$/i.test(name);
+    var isText = /\.(txt|md|csv)$/i.test(name) || file.type === 'text/plain';
+    if (!isDocx && !isText) {
+      if (/\.doc$/i.test(name)) {
+        toast('古い形式（.doc）です。Wordで「.docx」として保存し直してください');
+      } else {
+        toast('読み込めるのは Word（.docx）とテキストファイルです');
+      }
+      return;
+    }
+
+    // 読み込みに失敗しても、いま開いているファイルの情報は消さない。
+    // 消してしまうと、そのまま保存したときに書式が引き継がれなくなる。
+    var token = ++loadToken;
+    var opened = null;
+
+    toast(name + ' を読み込んでいます…');
+    readAsArrayBuffer(file)
+      .then(function (buffer) {
+        if (!isDocx) return decodeTextFile(new Uint8Array(buffer));
+        return DOCX.readDocx(buffer).then(function (doc) {
+          opened = doc; // 書式を保ったまま書き戻すために取っておく
+          return doc.text;
+        });
+      })
+      .then(function (text) {
+        if (token !== loadToken) return; // 続けて別のファイルを開いたので、これは捨てる
+        els.input.value = text;
+        loadedDocx = opened;
+        loadedFileName = name;
+        loadedLineCount = text.split('\n').length;
+        run();
+        var count = lastResult ? lastResult.stats.questionCount : 0;
+        toast(name + ' を読み込みました（' + count + ' 問）');
+      })
+      .catch(function (e) {
+        if (token !== loadToken) return;
+        toast('読み込めませんでした：' + e.message);
+      });
+  }
+
+  // ------------------------------------------------------------------
+  // 設定の読み書き
+  // ------------------------------------------------------------------
+
+  function settingInputs() {
+    return Array.prototype.slice.call(document.querySelectorAll('[data-setting]'));
+  }
+
+  function bindSettings() {
+    settingInputs().forEach(function (el) {
+      el.addEventListener('change', function () {
+        // 「半角→全角」「全角→半角」を押したときは変換先もまとめて合わせる。
+        if (el.dataset.setting === 'toFullWidth' && el.checked) setWidthTargets('full');
+        if (el.dataset.setting === 'toHalfWidth' && el.checked) setWidthTargets('half');
+        markStyleDirty();
+        persistSettings();
+        run();
+      });
+    });
+  }
+
+  function setWidthTargets(value) {
+    ['digitWidth', 'alphaWidth', 'parenWidth'].forEach(function (name) {
+      var el = document.querySelector('[data-setting="' + name + '"]');
+      if (el) el.value = value;
+    });
+  }
+
+  function readSettings() {
+    var s = {};
+    settingInputs().forEach(function (el) {
+      var name = el.dataset.setting;
+      if (el.type === 'checkbox') s[name] = el.checked;
+      else if (el.type === 'number') s[name] = Number(el.value);
+      else s[name] = el.value;
+    });
+    return s;
+  }
+
+  function applySettings(s) {
+    if (!s) return;
+    settingInputs().forEach(function (el) {
+      var name = el.dataset.setting;
+      if (!(name in s)) return;
+      if (el.type === 'checkbox') el.checked = !!s[name];
+      else el.value = String(s[name]);
+    });
+  }
+
+  function persistSettings() {
+    try {
+      localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(readSettings()));
+    } catch (e) {
+      /* プライベートモードなどで保存できなくても動作は続ける */
+    }
+  }
+
+  function restoreSettings() {
+    try {
+      var raw = localStorage.getItem(STORAGE_SETTINGS);
+      if (raw) applySettings(JSON.parse(raw));
+    } catch (e) {
+      /* 壊れた保存内容は無視して既定値のまま使う */
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 学校スタイル
+  // ------------------------------------------------------------------
+
+  function savedStyles() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_STYLES) || '{}');
+    } catch (e) {
+      return {};
+    }
+  }
+
+  /** 出荷時の書式と、先生が保存した書式を合わせたもの。 */
+  function loadStyles() {
+    return assign({}, BUILT_IN_STYLES, savedStyles());
+  }
+
+  function assign(target) {
+    for (var i = 1; i < arguments.length; i++) {
+      var src = arguments[i];
+      for (var k in src) {
+        if (Object.prototype.hasOwnProperty.call(src, k)) target[k] = src[k];
+      }
+    }
+    return target;
+  }
+
+  function storeStyles(styles) {
+    try {
+      localStorage.setItem(STORAGE_STYLES, JSON.stringify(styles));
+      return true;
+    } catch (e) {
+      toast('このブラウザでは保存できませんでした');
+      return false;
+    }
+  }
+
+  function renderStyleList() {
+    var styles = loadStyles();
+    var names = Object.keys(styles).sort();
+    els.styleList.textContent = '';
+    names.forEach(function (name) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'style-chip' + (name === activeStyleName ? ' is-active' : '');
+      chip.textContent = name;
+      chip.addEventListener('click', function () {
+        applySettings(styles[name]);
+        activeStyleName = name;
+        persistSettings();
+        renderStyleList();
+        run();
+        toast(name + ' を読み込みました');
+      });
+      els.styleList.appendChild(chip);
+    });
+    if (activeStyleName && !styles[activeStyleName]) activeStyleName = null;
+    els.styleDelete.disabled = !activeStyleName;
+    try {
+      if (activeStyleName) localStorage.setItem(STORAGE_ACTIVE, activeStyleName);
+      else localStorage.removeItem(STORAGE_ACTIVE);
+    } catch (e) {
+      /* 保存できなくても動作は続ける */
+    }
+  }
+
+  function saveStyle() {
+    var suggested = activeStyleName || '';
+    var name = window.prompt('学校スタイルの名前（例: 中央中学校）', suggested);
+    if (name === null) return;
+    name = name.replace(/^\s+|\s+$/g, '');
+    if (!name) return;
+    var styles = savedStyles();
+    if (loadStyles()[name] && !window.confirm('「' + name + '」を上書きしますか？')) return;
+    styles[name] = readSettings();
+    if (!storeStyles(styles)) return;
+    activeStyleName = name;
+    renderStyleList();
+    toast(name + ' を保存しました');
+  }
+
+  function deleteStyle() {
+    if (!activeStyleName) return;
+    if (BUILT_IN_STYLES[activeStyleName] && !savedStyles()[activeStyleName]) {
+      toast('はじめから入っている書式は削除できません');
+      return;
+    }
+    if (!window.confirm('「' + activeStyleName + '」を削除しますか？')) return;
+    var styles = savedStyles();
+    delete styles[activeStyleName];
+    storeStyles(styles);
+    activeStyleName = null;
+    renderStyleList();
+  }
+
+  function markStyleDirty() {
+    if (!activeStyleName) return;
+    var styles = loadStyles();
+    var saved = styles[activeStyleName];
+    if (!saved) return;
+    var current = readSettings();
+    var same = Object.keys(current).every(function (k) {
+      return String(current[k]) === String(saved[k]);
+    });
+    if (!same) {
+      activeStyleName = null;
+      renderStyleList();
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 整形の実行
+  // ------------------------------------------------------------------
+
+  var runTimer = null;
+
+  function scheduleRun() {
+    clearTimeout(runTimer);
+    runTimer = setTimeout(run, 160);
+  }
+
+  function run() {
+    clearTimeout(runTimer);
+    var settings = readSettings();
+    var result;
+    try {
+      result = TF.format(els.input.value, settings);
+    } catch (e) {
+      // 古い結果が残っていると、それをコピーしてしまう。
+      lastResult = null;
+      els.output.value = '';
+      els.preview.textContent = '';
+      showWarnings([{ level: 'error', message: '整形中に問題が起きました：' + e.message, line: null }]);
+      return;
+    }
+    lastResult = result;
+
+    els.output.value = result.text;
+    els.inputHint.textContent =
+      (loadedFileName ? loadedFileName + ' ／ ' : '') + els.input.value.length + ' 文字';
+    renderPreview(result, settings);
+    showWarnings(result.warnings);
+
+    els.detection.hidden = !result.detection.reason || !els.input.value;
+    els.detection.textContent = result.detection.reason;
+
+    var parts = [result.stats.questionCount + ' 問', result.stats.lineCount + ' 行'];
+    if (result.stats.pointTotal > 0) {
+      parts.push('配点合計 ' + result.stats.pointTotal + ' 点' + (result.stats.pointEstimated ? '（推定）' : ''));
+    }
+    els.stats.textContent = els.input.value ? parts.join(' ／ ') : '';
+  }
+
+  function showWarnings(warnings) {
+    els.warnings.textContent = '';
+    if (!warnings || !warnings.length) {
+      els.warnings.hidden = true;
+      return;
+    }
+    var order = { error: 0, warn: 1, info: 2 };
+    warnings
+      .slice()
+      .sort(function (a, b) {
+        return order[a.level] - order[b.level];
+      })
+      .forEach(function (w) {
+        var row = document.createElement('div');
+        row.className = 'warning warning--' + w.level;
+        var msg = document.createElement('span');
+        msg.textContent = w.message;
+        row.appendChild(msg);
+        if (w.line) {
+          var line = document.createElement('span');
+          line.className = 'warning__line';
+          line.textContent = '入力 ' + w.line + ' 行目';
+          row.appendChild(line);
+        }
+        els.warnings.appendChild(row);
+      });
+    els.warnings.hidden = false;
+  }
+
+  function fontStyle(settings) {
+    return {
+      fontFamily: FONT_STACKS[settings.fontFamily] || FONT_STACKS[VIEW_DEFAULTS.fontFamily],
+      fontSize: (settings.fontSize || VIEW_DEFAULTS.fontSize) + 'pt'
+    };
+  }
+
+  function renderPreview(result, settings) {
+    var f = fontStyle(settings);
+    els.preview.style.fontFamily = f.fontFamily;
+    els.preview.style.fontSize = f.fontSize;
+    els.preview.style.lineHeight = '1.8';
+    els.preview.textContent = '';
+    result.lines.forEach(function (line) {
+      var p = document.createElement('p');
+      p.className = 'preview__line' + (line.flags.length ? ' is-flagged' : '');
+      p.textContent = line.text;
+      els.preview.appendChild(p);
+    });
+  }
+
+  function showTab(which) {
+    var isPreview = which === 'preview';
+    els.output.hidden = isPreview;
+    els.preview.hidden = !isPreview;
+    $('tab-text').classList.toggle('is-active', !isPreview);
+    $('tab-preview').classList.toggle('is-active', isPreview);
+  }
+
+  // ------------------------------------------------------------------
+  // 出力(コピー・印刷)
+  // ------------------------------------------------------------------
+
+  function escapeHtml(s) {
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildHtml(text, settings) {
+    var f = fontStyle(settings);
+    var body = text
+      .split('\n')
+      .map(function (line) {
+        return line === ''
+          ? '<p style="margin:0"><br></p>'
+          : '<p style="margin:0">' + escapeHtml(line) + '</p>';
+      })
+      .join('');
+    return (
+      '<div style="font-family:' +
+      f.fontFamily.replace(/"/g, "'") +
+      ';font-size:' +
+      f.fontSize +
+      ';line-height:1.8">' +
+      body +
+      '</div>'
+    );
+  }
+
+  function toast(message) {
+    els.toast.textContent = message;
+    els.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      els.toast.hidden = true;
+    }, 2600);
+  }
+
+  function currentText() {
+    return lastResult ? lastResult.text : '';
+  }
+
+  function copyPlain() {
+    var text = currentText();
+    if (!text) {
+      toast('コピーする内容がありません');
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () {
+          toast('コピーしました');
+        },
+        function () {
+          copyViaSelection(null, text);
+        }
+      );
+    } else {
+      copyViaSelection(null, text);
+    }
+  }
+
+  function copyRich(targetName) {
+    var text = currentText();
+    if (!text) {
+      toast('コピーする内容がありません');
+      return;
+    }
+    var html = buildHtml(text, readSettings());
+    var done = function () {
+      toast(targetName + 'に貼り付けられます（書式つき）');
+    };
+
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      var item = new window.ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' })
+      });
+      navigator.clipboard.write([item]).then(done, function () {
+        copyViaSelection(html, text, done);
+      });
+    } else {
+      copyViaSelection(html, text, done);
+    }
+  }
+
+  /** Clipboard API が使えない環境向けの控え。copy イベントに割り込んで書き込む。 */
+  function copyViaSelection(html, text, onDone) {
+    var handler = function (e) {
+      if (html) e.clipboardData.setData('text/html', html);
+      e.clipboardData.setData('text/plain', text);
+      e.preventDefault();
+    };
+    document.addEventListener('copy', handler);
+    var ok = false;
+    try {
+      els.output.hidden = false;
+      els.output.select();
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    document.removeEventListener('copy', handler);
+    window.getSelection().removeAllRanges();
+    showTab($('tab-preview').classList.contains('is-active') ? 'preview' : 'text');
+    if (ok) {
+      if (onDone) onDone();
+      else toast('コピーしました');
+    } else {
+      toast('コピーできませんでした。出力欄を選んで Ctrl+C を押してください');
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Word(.docx)で保存
+  // ------------------------------------------------------------------
+
+  var DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+  function downloadBytes(bytes, fileName) {
+    var url = URL.createObjectURL(new Blob([bytes], { type: DOCX_TYPE }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 1000);
+  }
+
+  function outputFileName() {
+    var base = loadedFileName.replace(/\.[^.]+$/, '') || 'テスト';
+    return base + '_整形済み.docx';
+  }
+
+  /**
+   * ダウンロード時のファイル名は、日本語を含むとブラウザに捨てられて
+   * 「download」(拡張子なし)になってしまうことがある。開けないファイルを
+   * 渡さないよう、その経路では英数字だけの名前にする。
+   */
+  function asciiFileName() {
+    var base = loadedFileName.replace(/\.[^.]+$/, '');
+    return /^[\x20-\x7e]+$/.test(base) ? base + '_formatted.docx' : 'formatted-test.docx';
+  }
+
+  /**
+   * 保存する。保存先を選べるブラウザではダイアログを出す(日本語のファイル名も
+   * そのまま使える)。使えないブラウザでは、そのままダウンロードする。
+   *
+   * ダイアログは押した直後にしか開けないので、中身を作るより先に呼ぶ。
+   */
+  function saveBytes(job, onSaved) {
+    var wanted = outputFileName();
+    var picker = null;
+    if (window.showSaveFilePicker) {
+      try {
+        var accept = {};
+        accept[DOCX_TYPE] = ['.docx'];
+        picker = window.showSaveFilePicker({
+          suggestedName: wanted,
+          types: [{ description: 'Word 文書', accept: accept }]
+        });
+      } catch (e) {
+        picker = null;
+      }
+    }
+
+    if (!picker) {
+      return job.then(function (bytes) {
+        var name = asciiFileName();
+        downloadBytes(bytes, name);
+        onSaved(name);
+      });
+    }
+
+    return Promise.all([picker, job])
+      .then(function (both) {
+        var handle = both[0];
+        var bytes = both[1];
+        return handle.createWritable().then(function (writable) {
+          return writable.write(bytes).then(function () {
+            return writable.close();
+          });
+        });
+      })
+      .then(function () {
+        onSaved(wanted);
+      })
+      .catch(function (e) {
+        if (e && e.name === 'AbortError') {
+          toast('保存をやめました');
+          return;
+        }
+        return job.then(function (bytes) {
+          var name = asciiFileName();
+          downloadBytes(bytes, name);
+          onSaved(name);
+        });
+      });
+  }
+
+  /**
+   * 読み込んだ .docx があれば、その中身を書き換えて出す(書式はそのまま)。
+   * 貼り付けた文章のときは、指定のフォントで新しい文書を作る。
+   */
+  function saveDocx() {
+    if (!lastResult || !lastResult.text) {
+      toast('保存する内容がありません');
+      return;
+    }
+    var settings = readSettings();
+    // 読み込んだあとに行を増やしたり減らしたりすると、段落との対応が取れない
+    var lineCountKept = loadedLineCount === els.input.value.split('\n').length;
+    var canEdit =
+      loadedDocx && lineCountKept && DOCXW.canRoundTrip(lastResult.lines, loadedDocx.lines);
+
+    var job;
+    var message;
+    if (canEdit) {
+      job = DOCXW.editDocx(loadedDocx, lastResult.lines);
+      message = '書式を保ったまま保存しました';
+    } else {
+      job = DOCXW.createDocx(
+        lastResult.lines.map(function (line) {
+          return line.text;
+        }),
+        { fontName: wordFontName(settings), fontSize: settings.fontSize || VIEW_DEFAULTS.fontSize }
+      );
+      message = loadedDocx
+        ? '行を増減したため、書式は引き継がずに保存しました'
+        : '新しい Word 文書として保存しました';
+    }
+
+    toast('Word文書を作っています…');
+    saveBytes(job, function (name) {
+      toast(message + '（' + name + '）');
+    }).catch(function (e) {
+      toast('保存できませんでした：' + e.message);
+    });
+  }
+
+  /** Word に渡すフォント名(CSS の指定ではなく、フォントそのものの名前)。 */
+  function wordFontName(settings) {
+    switch (settings.fontFamily) {
+      case 'mincho':
+        return '游明朝';
+      case 'gothic':
+        return '游ゴシック';
+      case 'msmincho':
+        return 'ＭＳ 明朝';
+      case 'meiryo':
+        return 'メイリオ';
+      case 'ud':
+      default:
+        return 'UD デジタル 教科書体 NK-R';
+    }
+  }
+
+  function printOutput() {
+    var text = currentText();
+    if (!text) {
+      toast('印刷する内容がありません');
+      return;
+    }
+    var settings = readSettings();
+    var f = fontStyle(settings);
+    els.printArea.style.fontFamily = f.fontFamily;
+    els.printArea.style.fontSize = f.fontSize;
+    els.printArea.style.lineHeight = '1.8';
+    els.printArea.textContent = '';
+    text.split('\n').forEach(function (line) {
+      var p = document.createElement('p');
+      p.textContent = line;
+      els.printArea.appendChild(p);
+    });
+    window.print();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ready);
+  } else {
+    ready();
+  }
+})();
+
+</script>
+  </body>
+</html>
