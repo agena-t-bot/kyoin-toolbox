@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>職員室ツールボックス</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cork-1:#7a5738;
+    --cork-2:#5f4127;
+    --paper:#fbf6ea;
+    --paper-edge:#efe6d2;
+    --ink:#2c2015;
+    --ink-soft:#5c4a37;
+    --tape-a:#e2572b;
+    --tape-b:#2a9d8f;
+    --tape-c:#e3ac1f;
+    --ring:#c9bfa8;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Zen Maru Gothic', sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255,255,255,0.05), transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(0,0,0,0.12), transparent 45%),
+      repeating-linear-gradient(45deg, rgba(0,0,0,0.035) 0px, rgba(0,0,0,0.035) 2px, transparent 2px, transparent 6px),
+      linear-gradient(160deg, var(--cork-1), var(--cork-2));
+    min-height:100vh;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    text-align:center;
+    padding:76px 20px 40px;
+    position:relative;
+  }
+  .pin-title{
+    display:inline-block;
+    position:relative;
+    background:var(--paper);
+    padding:22px 44px 26px;
+    border-radius:2px;
+    box-shadow:0 14px 26px rgba(0,0,0,0.35), 0 2px 0 rgba(0,0,0,0.06) inset;
+    transform:rotate(-1.4deg);
+  }
+  .pin-title::before{
+    content:"";
+    position:absolute;
+    top:-11px; left:50%;
+    width:20px;height:20px;
+    margin-left:-10px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ff8b7a, #c23b23 70%);
+    box-shadow:0 3px 4px rgba(0,0,0,0.4);
+  }
+  h1.brush{
+    font-family:'Yuji Syuku', serif;
+    font-size:clamp(2.1rem, 5.5vw, 3.4rem);
+    margin:0;
+    letter-spacing:.03em;
+    color:var(--ink);
+  }
+  .hero p.sub{
+    margin:16px auto 0;
+    max-width:480px;
+    font-size:.95rem;
+    color:#f1e6d3;
+    font-weight:500;
+    line-height:1.9;
+  }
+
+  /* ---------- CATEGORY BANNER ---------- */
+  .board{
+    max-width:1080px;
+    margin:0 auto;
+    padding:10px 24px 90px;
+  }
+  .category{
+    margin-top:56px;
+  }
+  .category-label{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    font-family:'Yuji Syuku', serif;
+    font-size:1.25rem;
+    color:#fff;
+    padding:7px 22px 9px;
+    position:relative;
+    margin-left:6px;
+  }
+  .category-label::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:var(--tape-color, var(--tape-a));
+    clip-path:polygon(0% 15%, 3% 0%, 97% 0%, 100% 15%, 100% 85%, 97% 100%, 3% 100%, 0% 85%);
+    opacity:.92;
+    transform:rotate(-0.6deg);
+    z-index:-1;
+    box-shadow:0 6px 10px rgba(0,0,0,.25);
+  }
+  .category-count{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-size:.7rem;
+    font-weight:700;
+    opacity:.85;
+  }
+
+  /* ---------- GRID ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));
+    gap:34px 26px;
+    margin-top:30px;
+  }
+
+  .card{
+    --rot:-2deg;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    background:var(--paper);
+    border:1px solid var(--paper-edge);
+    border-radius:3px;
+    padding:26px 20px 20px;
+    min-height:190px;
+    text-decoration:none;
+    color:var(--ink);
+    transform:rotate(var(--rot));
+    box-shadow:0 10px 18px rgba(0,0,0,0.28), 0 1px 0 rgba(255,255,255,.4) inset;
+    transition:transform .28s cubic-bezier(.2,.9,.3,1.2), box-shadow .28s ease;
+  }
+  .card:nth-child(2n){ --rot:1.6deg; }
+  .card:nth-child(3n){ --rot:-0.8deg; }
+  .card:nth-child(4n){ --rot:2.2deg; }
+  .card:nth-child(5n){ --rot:-1.9deg; }
+
+  .card:hover, .card:focus-visible{
+    transform:rotate(0deg) translateY(-6px) scale(1.02);
+    box-shadow:0 20px 30px rgba(0,0,0,0.38);
+    outline:none;
+  }
+  .card:hover .tape, .card:focus-visible .tape{
+    transform:translateX(-50%) rotate(3deg) scaleX(1.06);
+  }
+
+  .tape{
+    position:absolute;
+    top:-13px; left:50%;
+    width:74px; height:26px;
+    transform:translateX(-50%) rotate(-3deg);
+    background:var(--tape-color, var(--tape-a));
+    opacity:.85;
+    box-shadow:0 3px 5px rgba(0,0,0,.25);
+    transition:transform .28s ease;
+  }
+
+  .card-tag{
+    font-size:.68rem;
+    font-weight:700;
+    letter-spacing:.08em;
+    color:#fff;
+    background:var(--tape-color, var(--tape-a));
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:20px;
+    margin-bottom:12px;
+    align-self:flex-start;
+  }
+
+  .card h3{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:900;
+    font-size:1.05rem;
+    margin:0 0 8px;
+    line-height:1.5;
+  }
+  .card p{
+    font-size:.83rem;
+    line-height:1.75;
+    color:var(--ink-soft);
+    margin:0;
+    flex-grow:1;
+  }
+  .card .open{
+    margin-top:16px;
+    font-size:.78rem;
+    font-weight:700;
+    color:var(--tape-color, var(--tape-a));
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+  }
+  .card .open::after{
+    content:"→";
+    transition:transform .2s ease;
+  }
+  .card:hover .open::after{ transform:translateX(4px); }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    text-align:center;
+    padding:20px 20px 50px;
+    color:#e6d9c2;
+    font-size:.75rem;
+    opacity:.75;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card, .tape, .card .open::after{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="pin-title">
+      <h1 class="brush">職員室ツールボックス</h1>
+    </div>
+    <p class="sub">授業準備も、事務仕事も、これ一枚のコルクボードに。<br>気になるカードをめくって、そのままツールへ。</p>
+  </div>
+
+  <div class="board">
+
+    <div class="category">
+      <span class="category-label" style="--tape-color:var(--tape-a)">
+        教材をつくる <span class="category-count">MAKE</span>
+      </span>
+      <div class="grid">
+
+        <a class="card" style="--tape-color:var(--tape-a)" href="terrain_print_maker.html" target="_blank" rel="noopener">
+          <div class="tape"></div>
+          <span class="card-tag">地理</span>
+          <h3>地形プリントメーカー</h3>
+          <p>実際の地形データとSVG地図記号から、白黒印刷にそのまま使える地理プリントを自動生成。解答用紙もA4で一緒に作れます。</p>
+          <span class="open">開く</span>
+        </a>
+
+        <a class="card" style="--tape-color:var(--tape-a)" href="test-formatter-pro.html" target="_blank" rel="noopener">
+          <div class="tape"></div>
+          <span class="card-tag">テスト</span>
+          <h3>テストフォーマッター Pro</h3>
+          <p>手元の問題文をそのまま入力すると、見やすいレイアウトのテスト用紙に整形。入力・整形内容・出力を一気に確認できます。</p>
+          <span class="open">開く</span>
+        </a>
+
+        <a class="card" style="--tape-color:var(--tape-a)" href="kyoin-maker.html" target="_blank" rel="noopener">
+          <div class="tape"></div>
+          <span class="card-tag">文書</span>
+          <h3>教員メーカーエンジン Pro</h3>
+          <p>学校文書や封筒（縦書き・横書き対応）など、先生がよく作る書類をテンプレートから量産できるメーカーエンジン。</p>
+          <span class="open">開く</span>
+        </a>
+
+      </div>
+    </div>
+
+    <div class="category">
+      <span class="category-label" style="--tape-color:var(--tape-b)">
+        資料を整える <span class="category-count">TIDY</span>
+      </span>
+      <div class="grid">
+
+        <a class="card" style="--tape-color:var(--tape-b)" href="PDF万能ツール_Pro.html" target="_blank" rel="noopener">
+          <div class="tape"></div>
+          <span class="card-tag">PDF</span>
+          <h3>PDF万能ツール Pro</h3>
+          <p>PDFの結合・分割・変換など、日々の書類まわりの作業をひとつにまとめたオールインワンPDFツール。</p>
+          <span class="open">開く</span>
+        </a>
+
+        <a class="card" style="--tape-color:var(--tape-b)" href="教材画像クリーナーPro.html" target="_blank" rel="noopener">
+          <div class="tape"></div>
+          <span class="card-tag">画像</span>
+          <h3>教材画像クリーナー Pro</h3>
+          <p>撮影した教科書のページを、授業でそのまま使える教材画像に一瞬で変換。処理はブラウザ内だけで完結し、画像は外部に送信されません。</p>
+          <span class="open">開く</span>
+        </a>
+
+        <a class="card" style="--tape-color:var(--tape-b)" href="rename-drive.html" target="_blank" rel="noopener">
+          <div class="tape"></div>
+          <span class="card-tag">整理</span>
+          <h3>ファイル整理メーカー Re:name</h3>
+          <p>大量のファイル整理を、数分から数秒へ。写真・PDF・Word・Excel・PowerPointなどをまとめてドラッグ＆ドロップし、一括で名前を整えます。</p>
+          <span class="open">開く</span>
+        </a>
+
+      </div>
+    </div>
+
+    <div class="category">
+      <span class="category-label" style="--tape-color:var(--tape-c)">
+        仕事を整理する <span class="category-count">MANAGE</span>
+      </span>
+      <div class="grid">
+
+        <a class="card" style="--tape-color:var(--tape-c)" href="先生仕事カード整理帳.html" target="_blank" rel="noopener">
+          <div class="tape"></div>
+          <span class="card-tag">タスク</span>
+          <h3>先生仕事カード整理帳</h3>
+          <p>頭の中の「やらなきゃ」を30秒でカード化。期限・重要度・次の一歩まで、中学校教員向けに整理できます。</p>
+          <span class="open">開く</span>
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+
+  <footer>職員室ツールボックス — すべてのツールはブラウザ内で完結します</footer>
+
+</body>
+</html>
